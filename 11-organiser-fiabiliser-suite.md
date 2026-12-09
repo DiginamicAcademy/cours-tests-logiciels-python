@@ -4,8 +4,9 @@
 
 ## Objectifs
 
-La suite du TP-02 existe, elle couvre les routes de réservation, et sa recette est écrite.
-Reste ce qui décide de sa durée de vie : où chaque test se range, comment on en lance une
+La suite du TP-02 existe, elle couvre les routes de réservation, et sa recette est écrite. Le TP-02
+est énoncé au chapitre 12, et ce chapitre-ci part de la suite qu'il demande de construire sans la
+redécrire. Reste ce qui décide de sa durée de vie : où chaque test se range, comment on en lance une
 partie, et à quelles conditions on peut croire son résultat. Une suite qui dépend de l'ordre,
 de l'heure ou de la chance ne protège plus rien.
 
@@ -53,10 +54,11 @@ qu'il soit sous `testpaths`. Ce que le rangement change est ailleurs : il rend p
 campagne ciblée (`tests/unit` sans base) et il dit, dans la ligne d'échec du rapport, quel genre
 de défaut chercher.
 
-> ⚠️ **Deux fichiers de même nom.** Sans `__init__.py`, pytest importe chaque module sous un nom
-> tiré de son chemin, et deux `test_reservations.py` se disputent le même nom : la collecte
-> échoue. Deux issues acceptables : des noms de fichiers uniques, ou un `__init__.py` par dossier
-> de niveau pour que le chemin complet compte.
+> ⚠️ **Deux fichiers de même nom.** Sans `__init__.py`, pytest importe chaque module sous son seul
+> nom de fichier, sans son dossier : deux `test_reservations.py` rangés à deux niveaux se disputent
+> alors le même nom de module, et la collecte échoue. Un `__init__.py` par dossier de niveau fait
+> entrer le chemin dans le nom (`api.test_reservations`), et les deux cohabitent. L'autre issue,
+> plus lisible, est de rendre les noms de fichiers uniques.
 
 ### B. Ce qui n'a pas de place claire
 
@@ -156,7 +158,7 @@ passée, sans qu'une ligne ait changé : le cas a changé de classe tout seul.
 ```python
 # tests/api/test_reservations.py
 def test_refuse_annulation_apres_le_debut(client, reservation_passee):
-    reponse = client.delete(f"/reservations/{reservation_passee.id}")
+    reponse = client.delete(f"/reservations/{reservation_passee['id']}")
     assert reponse.status_code == 409
 ```
 
@@ -311,7 +313,8 @@ ajoute une étape, donc un mode de panne, et chacun s'apprend avec l'outil qui l
 ## Exercices
 
 ### Exercice 22 - Réorganiser la suite sans changer un test
-La suite du TP-02 tient dans un dossier `tests/` plat. Voici ses sept fichiers.
+La suite du TP-02, celle qu'énonce le chapitre 12, tient dans un dossier `tests/` plat. Voici ses sept
+fichiers.
 
 | Fichier | Ce que fait le test |
 | --- | --- |
@@ -326,7 +329,8 @@ La suite du TP-02 tient dans un dossier `tests/` plat. Voici ses sept fichiers.
 1. Placez chaque fichier dans un dossier de niveau, avec le critère qui l'y envoie en une phrase.
 2. Deux fichiers sont ambigus au premier regard. Nommez-les et dites ce qui tranche.
 3. Répartissez le `conftest.py` entre la racine et les dossiers, en justifiant chaque descente.
-4. Dites ce qui casse à la première collecte, et les deux façons de le régler.
+4. Si un même nom de fichier existait à deux niveaux, que casserait la première collecte, et
+   quelles sont les deux façons de le régler ?
 
 La consigne est de ne changer aucun test : ni une assertion, ni une signature de fixture, ni un nom
 de fonction. Seul l'emplacement change.
@@ -466,8 +470,10 @@ python -m pytest
 ```
 
 Ce que l'on compare : le nombre de tests passés, la liste des noms en échec, et le code de sortie.
-Deux passes qui rendent le même compte et aucune ligne d'échec prouvent que la suite ne dépend ni de
-l'ordre, ni d'un état laissé par la passe précédente.
+Deux passes identiques, sans ligne d'échec, prouvent la répétabilité : la suite ne dépend pas de l'état
+laissé par la passe précédente. Elles ne disent rien de l'ordre, puisque la seconde rejoue exactement
+l'ordre de la première. La preuve sur ce point se fait autrement : une passe mélangée, comme la
+section III.B l'a posé, ou `--ff` sur un cache amorcé, décrit plus bas.
 
 Ce qui peut légitimement différer : le temps d'exécution, qui n'est pas une preuve et ne se compare
 pas ; la présence du cache de pytest, qui sert à `--lf` et à `--ff` sans changer un verdict ; le

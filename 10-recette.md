@@ -386,8 +386,8 @@ du corps quand ils existent. Ajoutez la valeur ou la borne qui rend le critère
 exécutable.
 
 Terminez par deux réponses courtes : laquelle de ces formulations est satisfaite
-par une API qui n'appliquerait aucune règle, et pourquoi ; et laquelle exige deux
-critères plutôt qu'un.
+par une API qui accepte toute demande valide, et pourquoi ; et lesquelles exigent
+deux critères plutôt qu'un.
 
 <details>
 <summary>Corrigé - Exercice 20</summary>
@@ -405,17 +405,19 @@ capacité de salle entre 1 et 500, un effectif d'au moins 1, une fin strictement
 postérieure au début. Le critère 2 porte les deux côtés de la borne, parce qu'une
 règle de plafond se joue toujours sur la valeur du bord.
 
-La quatrième formulation est satisfaite par une API sans aucune règle : une
-annulation reste possible dans un service qui n'a jamais rien refusé, y compris
-dans un service qui accepte d'annuler une réservation déjà commencée. Le critère ne
-tient que par son second membre, celui qui nomme le refus, et c'est le symptôme
-d'une formulation écrite du point de vue de ce qu'on craint.
+La quatrième formulation est satisfaite par une API qui accepte toute demande
+valide : une annulation reste possible dans un service qui n'a jamais rien refusé,
+y compris dans un service qui accepte d'annuler une réservation déjà commencée. Le
+critère ne tient que par son second membre, celui qui nomme le refus, et c'est le
+symptôme d'une formulation écrite du point de vue de ce qu'on craint. La cinquième
+n'est pas dans ce cas : elle ne parle pas d'accepter ou de refuser, mais du contenu
+d'une réponse, que rien n'oblige à remplir.
 
-La deuxième exige deux critères si l'on veut qu'elle tranche : l'effectif
-au-dessus de la capacité, refusé, et l'effectif à la capacité, accepté. La
-quatrième en demande deux pour la même raison, la règle ayant un côté avant et un
-côté après le début de la plage. Aucun de ces critères ne nomme une fonction ou un
-fichier : ils sont exécutables par qui n'a pas écrit l'API.
+Deux formulations exigent deux critères si l'on veut qu'elles tranchent : la
+deuxième, avec l'effectif au-dessus de la capacité, refusé, et l'effectif à la
+capacité, accepté ; la quatrième, pour la même raison, la règle ayant un côté
+avant et un côté après le début de la plage. Aucun de ces critères ne nomme une
+fonction ou un fichier : ils sont exécutables par qui n'a pas écrit l'API.
 
 </details>
 
@@ -429,7 +431,7 @@ cahier ; tous ont été exécutés.
 | --- | --- | --- |
 | R-01 | `GET /salles` rend les salles du jeu avec `id`, `nom` et `capacite` | conforme |
 | R-02 | une réservation dont la fin précède le début rend `422` | conforme |
-| R-03 | une réservation de 6 personnes dans une salle de capacité 8 rend `201` et cite la plage | conforme |
+| R-03 | une création de réservation nominale rend `201` et cite la plage | conforme |
 | R-04 | une seconde réservation sur la même plage rend `409` avec `salle_indisponible` | la seconde rend `201` |
 | R-05 | une réservation de 9 personnes dans une salle de capacité 8 rend `409` avec `capacite_depassee` | la réservation rend `201` |
 | R-06 | le message d'un refus de capacité est rédigé en français | le message est `Capacity exceeded` |
@@ -438,9 +440,9 @@ Un testeur ajoute une remarque absente du tableau : l'annulation d'une réservat
 commencée rend `409`, alors qu'il attendait `404`.
 
 Remplissez le procès-verbal : le tableau à cinq colonnes, la décision de recette
-et ses réserves, et la rubrique des limites. Justifiez en une phrase la gravité
-de chaque écart, et dites lequel n'empêche pas la livraison. Classez la remarque
-du testeur.
+et, s'il y a lieu, ses réserves, et la rubrique des limites. Justifiez en une phrase
+la gravité de chaque écart, et dites lequel n'empêche pas la livraison. Classez la
+remarque du testeur.
 
 Auto-évaluation, à cocher au fur et à mesure :
 
@@ -476,17 +478,25 @@ défaut, c'est une préférence de lecture, qui peut devenir une demande
 d'évolution dans un autre dossier.
 
 La décision de recette est un refus, le 12 janvier 2027, parce que deux critères
-acceptés sont faux. Les réserves portent sur R-06, avec le porteur et l'échéance
-du prochain lot ; sans ces deux précisions, la réserve n'aurait pas lieu d'être
-écrite comme telle.
+acceptés sont faux. Un refus ne porte pas de réserves : celles que la section V
+nomme sont celles d'une "acceptée avec réserves", et la livraison ne passe pas.
+R-06 reste une anomalie acceptée en réserve, avec son porteur et l'échéance du
+prochain lot ; cette réserve se rattache à la livraison suivante, pas à la
+décision qu'on vient d'écrire.
 
-Deux règles du contrat ne sont pas exercées par ces six cas : l'annulation
-tardive, dont aucun cas ne porte une réservation commencée, et la libération de
-la plage après annulation. Une campagne qui les omet le dit, et la suivante les ajoute.
+Quatre règles du contrat ne sont pas exercées par ces six cas : le `204` d'une
+annulation nominale, et la libération de la plage qu'elle produit ; le `404`
+d'absence, sur un `GET /reservations/{id}` ou un `GET /salles/{id}/reservations`
+d'identifiant inconnu ; le recouvrement partiel de deux plages, aucun cas ne posant
+deux réservations qui se chevauchent sans être identiques ; et l'annulation
+tardive, la remarque du testeur la touchant sans figurer au cahier. Une campagne
+qui les omet le dit, et la suivante les ajoute.
 
-Reste la remarque la plus utile : R-06 montre un écart sans critère accepté
-derrière lui. Le bon geste n'est pas de le classer une fois de plus en réserve,
-c'est d'ajouter le critère, faute de quoi la réserve reviendra à chaque campagne.
+Reste la remarque la plus utile : R-06 a un critère, celui que l'équipe s'est
+donné, mais aucun critère accepté par le commanditaire, le français d'un message
+n'étant pas au contrat. Le bon geste n'est pas de le classer une fois de plus en
+réserve, c'est de faire accepter le critère, faute de quoi la réserve reviendra à
+chaque campagne.
 
 </details>
 

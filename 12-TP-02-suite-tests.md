@@ -53,6 +53,7 @@ Table `reservation` :
 | `fin` | horodatage | obligatoire, strictement postérieure à `debut` |
 | `demandeur` | texte | obligatoire, de 1 à 80 caractères |
 | `effectif` | entier | obligatoire, supérieur ou égal à 1 |
+| `salle_id` et `debut` | le couple des deux colonnes | unique, par un `UniqueConstraint("salle_id", "debut")` : deux réservations ne partagent pas la même salle au même début |
 
 Une salle porte plusieurs réservations, une réservation appartient à une seule salle. Elle ne désigne plus une plage préparée à l'avance : elle porte ses bornes, ce qui rend le créneau inutile et fait de l'absence de chevauchement la règle centrale du domaine. Les horodatages suivent ISO 8601, la norme internationale d'écriture des dates et des heures, édictée par l'ISO (International Organization for Standardization), et s'écrivent avec leur décalage, `2027-01-11T09:00:00+01:00` : sans lui on ne sait pas de quel fuseau on parle, et deux écritures du même instant ne se comparent plus.
 
@@ -167,6 +168,7 @@ Chaque ligne attend un test, et le tableau se lit en entier avant d'écrire la p
 | `capacite` | 500 | 201 |
 | `capacite` | 501 | 422 |
 | `demandeur` | vide | 422 |
+| `demandeur` | 80 caractères | 201 |
 | `demandeur` | 81 caractères | 422 |
 | `effectif` | 0 | 422 |
 | `effectif` | égal à `capacite` | 201 |
@@ -180,7 +182,7 @@ Chaque ligne attend un test, et le tableau se lit en entier avant d'écrire la p
 La règle s'écrit en deux lignes et se prouve en six cas.
 
 ```python
-def se_chevauchent(debut_a, fin_a, debut_b, fin_b):
+def chevauche(debut_a, fin_a, debut_b, fin_b):
     """Deux plages se chevauchent si chacune commence avant que l'autre ne finisse."""
     return debut_a < fin_b and debut_b < fin_a
 ```
@@ -192,7 +194,7 @@ from datetime import datetime
 
 import pytest
 
-from app.services.chevauchement import se_chevauchent
+from app.services.reservations import chevauche
 
 DEBUT = datetime.fromisoformat("2027-01-11T09:00:00+01:00")
 FIN = datetime.fromisoformat("2027-01-11T11:00:00+01:00")
@@ -211,7 +213,7 @@ FIN = datetime.fromisoformat("2027-01-11T11:00:00+01:00")
 )
 def test_chevauchement(debut, fin, attendu):
     plage = (datetime.fromisoformat(debut), datetime.fromisoformat(fin))
-    assert se_chevauchent(DEBUT, FIN, *plage) is attendu
+    assert chevauche(DEBUT, FIN, *plage) is attendu
 ```
 
 Deux `False` et quatre `True`, chaque identifiant de cas lisible dans le rapport : voilà ce que `parametrize` achète, et le chapitre 04 en a donné la mécanique. Reste le cas que la fonction ne tranche pas seule : le chevauchement ne compte que dans la même salle, et deux salles différentes acceptent la même plage. C'est un test d'API, pas un cas de la fonction.
@@ -249,7 +251,7 @@ from datetime import datetime
 
 
 def maintenant():
-    """Heure courante de l'application, seule porte d'entree de l'horloge."""
+    """Heure courante de l'application, seule porte d'entrée de l'horloge."""
     return datetime.now().astimezone()
 ```
 
@@ -288,6 +290,8 @@ tests/
     └── test_reservations.py
 ```
 
+Cette arborescence donne la forme attendue d'un rendu neuf, pas l'inventaire d'un projet existant. Celle du chapitre 11 est un extrait : les seuls fichiers que son exercice nomme, d'où les noms qu'elle porte et que celle-ci ne montre pas. Les deux ne se contredisent donc pas.
+
 Un fichier dont on ne sait pas placer le contenu dans un de ces trois dossiers est un test qui ne sait pas ce qu'il prouve.
 
 ### D. Une commande unique
@@ -309,11 +313,13 @@ D'où `python -m pytest` depuis la racine du projet, et la même commande avec l
 
 Aucun seuil n'est imposé ici, ni dans `pyproject.toml`, ni dans le rapport. Un seuil transforme une mesure en objectif, et un objectif se satisfait en écrivant des tests qui touchent du code sans rien affirmer.
 
+Reste la passe en ordre mélangé, et elle demande un greffon : `pytest-randomly`, déclaré dans `requirements-dev.txt` et épinglé comme le reste. Installé, il mélange l'ordre des tests à chaque campagne et affiche la graine qu'il a tirée ; `python -m pytest --randomly-seed=<graine>` rejoue exactement le même ordre, de quoi reproduire un échec au lieu de le laisser disparaître, et `python -m pytest -p no:randomly` rend l'ordre des fichiers, pour comparer les deux passes. Un test qui ne passe que dans un ordre est un test qui dépend d'un autre, et la graine le nomme.
+
 <a id="12-iv-le-livrable"></a>
 
 ## IV. Le livrable
 
-### A. Les cinq pièces et leur place
+### A. Les quatre pièces et leur place
 
 Le rendu est votre dépôt du TP précédent, mis à jour : même projet, même contrat, une suite qui le prouve.
 
@@ -334,7 +340,7 @@ mon-tp-api/
 └── README.md
 ```
 
-`requirements-dev.txt` gagne `pytest-cov`, épinglé à la version que vous avez réellement installée. Le README porte la commande unique et la sortie recopiée de votre dernière campagne, comme au TP précédent.
+`requirements-dev.txt` gagne `pytest-cov` et `pytest-randomly`, épinglés à la version que vous avez réellement installée. Le README porte la commande unique et la sortie recopiée de votre dernière campagne, comme au TP précédent.
 
 ### B. Le plan de test, une page
 
@@ -357,11 +363,19 @@ Pour chaque famille écartée de la partie II.F, une phrase : ce qui la justifie
 | Ce qui est regardé | Ce qui le montre |
 | --- | --- |
 | La démarche | le plan de test tient sur une page et chaque ligne de la suite s'y rattache |
-| Les règles métier | les cinq règles du socle ont un test qui échouerait si la règle tombait |
+| Les règles métier | les cinq règles du socle, nommées ci-dessous, ont chacune un test qui échouerait si la règle tombait |
 | Les bornes | les contacts de borne sont testés et attendus comme non conflictuels |
 | L'isolation | aucun test ne touche le fichier de développement, les remplacements se nettoient |
-| Le déterminisme | deux passes successives, et une passe en ordre mélangé, rendent le même verdict |
+| Le déterminisme | deux passes successives, et une passe en ordre mélangé par `pytest-randomly`, rendent le même verdict |
 | La couverture | le rapport est commenté, deux lignes manquantes sont jugées et arbitrées |
+
+Les cinq règles du socle, celles que le tableau des refus de la partie I.C énumère, et que la relecture vérifie une par une :
+
+- la salle ou la réservation désignée existe, sinon `404` ;
+- deux réservations d'une même salle ne se chevauchent pas, sinon `409` `salle_indisponible` ;
+- l'effectif d'une réservation ne dépasse pas la capacité de sa salle, sinon `409` `capacite_depassee` ;
+- une réservation déjà commencée ne s'annule pas, sinon `409` `annulation_tardive` ;
+- le corps de la requête est bien formé, sinon `422` `validation`.
 
 La relecture porte sur la pertinence des scénarios avant le taux de couverture : une suite qui couvre beaucoup et rate le contact de borne est à reprendre, quel que soit son chiffre.
 
@@ -372,10 +386,11 @@ La relecture porte sur la pertinence des scénarios avant le taux de couverture 
 Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifiée ne trompe que vous.
 
 - [ ] Ma suite se lance par `python -m pytest` depuis la racine du projet, sans option à retenir.
-- [ ] Elle passe deux fois de suite, et passe encore quand je mélange l'ordre des tests.
+- [ ] Elle passe deux fois de suite, et passe encore quand `pytest-randomly` mélange l'ordre des tests.
 - [ ] Aucun test n'écrit dans le fichier `data/app.db` ; chaque test part d'une base neuve et les remplacements de dépendance sont nettoyés.
 - [ ] Aucun test ne dépend de l'heure qu'il est : l'horloge est remplacée là où l'application la lit.
-- [ ] Les six routes du contrat ont au moins un test de succès et un test de refus.
+- [ ] Les six routes du contrat ont chacune un test de succès : un `200`, `201` ou `204` attendu et vérifié.
+- [ ] Chaque refus listé au tableau des routes de la partie I.B a son test : `422` sur la création d'une salle ; `404`, `409` et `422` sur la création d'une réservation ; `404` sur la lecture d'une réservation ; `404` sur la liste des réservations d'une salle ; `404` et `409` sur l'annulation.
 - [ ] Les deux contacts de borne du chevauchement sont testés et attendus comme non conflictuels.
 - [ ] Une plage qui chevauche, dans la même salle, rend 409 avec le code `salle_indisponible` ; la même plage dans une autre salle rend 201.
 - [ ] Un effectif égal à la capacité passe, un effectif supérieur rend 409 avec `capacite_depassee`.
@@ -391,6 +406,7 @@ Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifi�
 - [ ] `preuves/cahier-de-recette.md` porte cinq critères tranchables par oui ou par non, et leur verdict.
 - [ ] `preuves/tests-non-ecrits.md` nomme trois familles écartées et ce qui les justifie.
 - [ ] Mon README porte la commande unique et la sortie recopiée de ma dernière campagne.
+- [ ] Un fichier `.github/workflows/tests.yml` installe les dépendances et lance la suite, et son premier passage sur le dépôt est vert.
 
 ---
 
