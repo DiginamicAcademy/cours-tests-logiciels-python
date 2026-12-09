@@ -1,4 +1,4 @@
-[← Chapitre précédent](10-recette.md) · [Sommaire](Readme.md)
+[← Chapitre précédent](10-recette.md) · [Sommaire](Readme.md) · [Chapitre suivant →](12-TP-02-suite-tests.md)
 
 # 11 - Organiser et fiabiliser une suite de tests
 
@@ -495,4 +495,4 @@ sort alors de la campagne de travail sans raison, et le marqueur devient un mens
 
 ---
 
-[← Chapitre précédent](10-recette.md) · [Sommaire](Readme.md)
+[← Chapitre précédent](10-recette.md) · [Sommaire](Readme.md) · [Chapitre suivant →](12-TP-02-suite-tests.md)
