@@ -50,6 +50,8 @@ def test_reservation_enregistree():
         "/reservations",
         json={
             "salle_id": salle["id"],
+            "demandeur": "Camille",
+            "effectif": 4,
             "debut": "2027-01-11T09:00:00+01:00",
             "fin": "2027-01-11T12:00:00+01:00",
         },
@@ -57,9 +59,9 @@ def test_reservation_enregistree():
     assert reponse.status_code == 201
 ```
 
-Le second test répète la même préparation avant d'appeler `GET /reservations`, le troisième la répète encore avant de vérifier un refus. Ce qui suit vaut pour les trois.
+Le second test répète la même préparation avant d'appeler la liste des réservations de sa salle, `GET /salles/{salle_id}/reservations`, le troisième la répète encore avant de vérifier un refus. Ce qui suit vaut pour les trois.
 
-1. **Le volume.** Sur les dix lignes du corps, neuf préparent et une seule décide. Le lecteur cherche l'assertion, elle est en bas, et rien ne distingue la préparation de ce que le test affirme.
+1. **Le volume.** Sur les douze lignes du corps, onze préparent et une seule décide. Le lecteur cherche l'assertion, elle est en bas, et rien ne distingue la préparation de ce que le test affirme.
 2. **La divergence.** Une copie a été adaptée un jour pour un cas voisin : elle écrit `"capacite": 9`. Les trois tests passent toujours, donc rien ne signale que le fichier ne raconte plus une seule histoire. C'est le défaut le plus coûteux, parce qu'il est silencieux.
 3. **Le prix du changement.** Que le contrat ajoute un champ obligatoire à la réservation, et il faut modifier trois endroits. En oublier un laisse un test rouge pour une raison qui n'a rien à voir avec ce qu'il vérifie.
 
@@ -91,6 +93,8 @@ def test_reservation_enregistree(client, salle):
         "/reservations",
         json={
             "salle_id": salle["id"],
+            "demandeur": "Camille",
+            "effectif": 4,
             "debut": "2027-01-11T09:00:00+01:00",
             "fin": "2027-01-11T12:00:00+01:00",
         },
@@ -199,6 +203,8 @@ def reservation_valide(salle_id: int, **surcharges: object) -> dict[str, object]
     """
     corps: dict[str, object] = {
         "salle_id": salle_id,
+        "demandeur": "Camille",
+        "effectif": 4,
         "debut": "2027-01-11T09:00:00+01:00",
         "fin": "2027-01-11T12:00:00+01:00",
     }
@@ -206,7 +212,7 @@ def reservation_valide(salle_id: int, **surcharges: object) -> dict[str, object]
     return corps
 ```
 
-La signature répond à la question du plan : **ce qui peut avoir une valeur valide par défaut la reçoit, ce qui dépend d'un autre objet reste un argument obligatoire.** `salle_id` ne peut pas avoir de défaut, parce qu'il désigne une ligne que le test vient de créer ; le figer dans une fabrique obligerait à écrire un identifiant au hasard. Tout le reste se surcharge par son nom : `reservation_valide(salle["id"], fin="2027-01-11T08:00:00+01:00")`. Et `corps.update(surcharges)` ne remplace pas seulement les clés existantes, il en ajoute : c'est ce qu'il faut pour un test qui vérifie le refus d'un champ inconnu, la surcharge disant ce que le cas envoie en plus.
+La signature répond à la question du plan : **ce qui peut avoir une valeur valide par défaut la reçoit, ce qui dépend d'un autre objet reste un argument obligatoire.** `salle_id` ne peut pas avoir de défaut, parce qu'il désigne une ligne que le test vient de créer ; le figer dans une fabrique obligerait à écrire un identifiant au hasard. Tout le reste se surcharge par son nom : `reservation_valide(salle["id"], fin="2027-01-11T08:00:00+01:00")`. Et `corps.update(surcharges)` ne remplace pas seulement les clés existantes, il en ajoute : c'est ce qu'il faut pour un test qui vérifie le refus d'un champ en trop, à la condition que le modèle de la requête déclare `extra="forbid"`. Sans ce réglage, Pydantic ignore le champ inconnu et la requête passe en `201`, ce qui rendrait le test vert pour la mauvaise raison.
 
 Reste la fabrique qui a besoin du client, pour créer réellement la ressource. Elle prend la forme d'une fixture qui rend une fonction.
 
@@ -298,7 +304,7 @@ def moteur_sur_fichier(tmp_path):
     yield moteur
 ```
 
-Cette forme remplace le couple `"sqlite://"` et `StaticPool` quand une base en mémoire ne convient pas, et elle isole mieux : deux tests écrivent dans deux fichiers distincts, sans pool partagé à surveiller. Le fichier disparaît avec son répertoire.
+Cette forme remplace le couple `"sqlite://"` et `StaticPool` quand une base en mémoire ne convient pas, et elle isole mieux : deux tests écrivent dans deux fichiers distincts, sans pool partagé à surveiller. Le fichier n'est pas effacé à la fin du test : il reste dans son répertoire, pour qu'on puisse l'inspecter après coup, et il ne disparaît que lorsque pytest purge les campagnes les plus anciennes, comme le répertoire de la section précédente.
 
 **`monkeypatch`** pose une variable d'environnement, par `setenv`, ou remplace un attribut, par `setattr`, et défait tout à la fin du test.
 
@@ -332,7 +338,7 @@ def client_de_test() -> TestClient:
 
 1. Écrivez `tests/conftest.py` et remplacez `client_de_test()` par une fixture `client`, de portée `function`, qui nettoie après le test au lieu de nettoyer avant.
 2. Ajoutez une fixture `salle` qui rend une salle enregistrée, et une fixture `reservation` qui dépend de `salle` et rend une réservation enregistrée sur cette salle.
-3. Réécrivez trois tests sans une seule ligne de préparation : réservation enregistrée, réservation visible dans `GET /reservations`, et un test qui prouve l'isolation en constatant que la liste des salles est vide.
+3. Réécrivez trois tests sans une seule ligne de préparation : réservation enregistrée, réservation présente dans la liste des réservations de sa salle (`GET /salles/{salle_id}/reservations`), et un test qui prouve l'isolation en constatant que la liste des salles est vide.
 4. Expliquez en une phrase pourquoi le nettoyage passe après le `yield`, quand la version d'origine le faisait avant.
 
 <details>
@@ -353,7 +359,13 @@ def salle(client):
 @pytest.fixture
 def reservation(client, salle):
     """Rend une réservation enregistrée, sur la salle de la fixture salle."""
-    corps = {"salle_id": salle["id"], "debut": "2027-01-11T09:00:00+01:00", "fin": "2027-01-11T12:00:00+01:00"}
+    corps = {
+        "salle_id": salle["id"],
+        "demandeur": "Camille",
+        "effectif": 4,
+        "debut": "2027-01-11T09:00:00+01:00",
+        "fin": "2027-01-11T12:00:00+01:00",
+    }
     reponse = client.post("/reservations", json=corps)
     assert reponse.status_code == 201, reponse.json()
     return reponse.json()
@@ -367,15 +379,21 @@ def reservation(client, salle):
 
 
 def test_reservation_enregistree(client, salle):
-    corps = {"salle_id": salle["id"], "debut": "2027-01-11T10:00:00+01:00", "fin": "2027-01-11T11:00:00+01:00"}
+    corps = {
+        "salle_id": salle["id"],
+        "demandeur": "Camille",
+        "effectif": 4,
+        "debut": "2027-01-11T10:00:00+01:00",
+        "fin": "2027-01-11T11:00:00+01:00",
+    }
     reponse = client.post("/reservations", json=corps)
 
     assert reponse.status_code == 201
     assert reponse.json()["salle_id"] == salle["id"]
 
 
-def test_reservation_visible_dans_la_liste(client, reservation):
-    liste = client.get("/reservations").json()
+def test_reservation_visible_dans_la_liste(client, salle, reservation):
+    liste = client.get(f"/salles/{salle['id']}/reservations").json()
 
     assert [item["id"] for item in liste] == [reservation["id"]]
 
@@ -399,7 +417,7 @@ Le troisième ne vérifie aucune route métier, il vérifie la fixture. Il passe
 Employez-la sur trois cas, sans recopier le corps valide dans aucun des trois :
 
 1. une réservation de neuf heures à midi est acceptée ;
-2. la même salle, même début, réservée une seconde fois, est refusée en `409` ;
+2. la même salle, sur un créneau qui recouvre le premier, est refusée en `409` ;
 3. une réservation dont la `fin` précède le `debut` est refusée en `422`.
 
 <details>
@@ -426,6 +444,8 @@ def reservation_valide(salle_id: int, **surcharges: object) -> dict[str, object]
     """
     corps: dict[str, object] = {
         "salle_id": salle_id,
+        "demandeur": "Camille",
+        "effectif": 4,
         "debut": "2027-01-11T09:00:00+01:00",
         "fin": "2027-01-11T12:00:00+01:00",
     }
@@ -457,20 +477,27 @@ def creer_reservation(client):
 
 ```python
 # tests/test_reservations.py
+from datetime import datetime
+
 from tests.fabriques import reservation_valide
 
 
 def test_reservation_acceptee(client, salle, creer_reservation):
     reservation = creer_reservation(salle["id"])
+    attendu = datetime.fromisoformat("2027-01-11T09:00:00+01:00")
 
     assert reservation["salle_id"] == salle["id"]
-    assert reservation["debut"] == "2027-01-11T09:00:00+01:00"
+    assert datetime.fromisoformat(reservation["debut"]) == attendu
 
 
-def test_meme_debut_refuse(client, salle, creer_reservation):
+def test_chevauchement_refuse(client, salle, creer_reservation):
     creer_reservation(salle["id"])
 
-    corps = reservation_valide(salle["id"], fin="2027-01-11T13:00:00+01:00")
+    corps = reservation_valide(
+        salle["id"],
+        debut="2027-01-11T10:00:00+01:00",
+        fin="2027-01-11T13:00:00+01:00",
+    )
     reponse = client.post("/reservations", json=corps)
 
     assert reponse.status_code == 409
@@ -483,9 +510,9 @@ def test_fin_avant_debut_refusee(client, salle):
     assert reponse.status_code == 422
 ```
 
-**Ce que chaque cas vérifie, et pourquoi il s'écrit ainsi.** Le premier passe par la fabrique : le corps valide vient de `reservation_valide`, et l'assertion porte sur les deux champs que le socle garantit, la salle et l'horaire demandé.
+**Ce que chaque cas vérifie, et pourquoi il s'écrit ainsi.** Le premier passe par la fabrique : le corps valide vient de `reservation_valide`, et l'assertion porte sur les deux champs que le socle garantit, la salle et l'horaire demandé. L'horaire se compare en instants, par `datetime.fromisoformat`, et non en chaînes de caractères : l'API peut rendre le même moment écrit en UTC, et deux écritures d'un même instant ne sont pas égales comme textes.
 
-Le deuxième emploie deux mécanismes, et c'est délibéré. La première réservation est créée par `creer_reservation`, parce qu'on attend qu'elle réussisse. La seconde part directement sur le client, parce qu'on attend qu'elle échoue : la fabrique assertant un `201`, elle ne peut pas servir à provoquer un refus. **Une fabrique est faite pour le chemin qui doit réussir, un corps construit à la main pour le chemin qui doit échouer.** Une seule valeur change, la `fin` : le refus vient donc du chevauchement, pas d'un corps malformé.
+Le deuxième emploie deux mécanismes, et c'est délibéré. La première réservation est créée par `creer_reservation`, parce qu'on attend qu'elle réussisse. La seconde part directement sur le client, parce qu'on attend qu'elle échoue : la fabrique assertant un `201`, elle ne peut pas servir à provoquer un refus. **Une fabrique est faite pour le chemin qui doit réussir, un corps construit à la main pour le chemin qui doit échouer.** Le premier créneau va de neuf heures à midi, le second de dix heures à treize : c'est leur recouvrement qui déclenche le `409`, et non un corps malformé. Un second début identique au premier aurait été attrapé par une autre règle, la contrainte d'unicité `(salle_id, debut)`, et le test aurait alors prouvé autre chose que ce qu'il annonce.
 
 Le troisième cas n'utilise aucune création : le refus arrive avant l'insertion, sur une validation de forme. Y ajouter `creer_reservation` aurait créé une réservation inutile, puis demandé à la base de la porter pendant le test.
 

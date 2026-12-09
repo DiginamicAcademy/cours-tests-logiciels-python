@@ -11,7 +11,7 @@ qu'un échec vous apprend, et de ce qu'un succès vous autorise à affirmer.
 
 À l'issue de ce chapitre, vous serez capable de :
 
-- nommer cinq niveaux de test et dire ce que chacun met en jeu ;
+- nommer les cinq cibles de test du parcours et dire ce que chacune met en jeu ;
 - choisir le niveau le plus bas qui couvre le risque ;
 - distinguer recette métier, recette utilisateur et non-régression ;
 - décider ce qui ne sera pas automatisé.
@@ -60,7 +60,12 @@ Deux plages qui se touchent ne se chevauchent pas : une réservation qui finit �
 dit, le nom de la fonction ne le dit pas. C'est une décision de borne, prise une fois,
 et le test qui la fixe est le seul endroit où elle se relit.
 
-Ce que chaque niveau met en jeu, pour cette règle.
+Ce que chaque cible met en jeu, pour cette règle. Ces cinq noms sont des cibles de test
+du parcours, pas les niveaux de la taxonomie ISTQB (International Software Testing
+Qualifications Board), dont le glossaire du cours donne la référence : les uns nomment la
+quantité de réel engagée (`unitaire`, `intégration`, `bout en bout`), les autres ce que
+le test traverse (`API`, `système`). Le mélange est assumé, il décrit le travail réel
+d'une suite.
 
 | Niveau | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise |
 | --- | --- | --- | --- |
@@ -68,7 +73,7 @@ Ce que chaque niveau met en jeu, pour cette règle.
 | intégration | le code et une vraie base SQLite | le client, le réseau | la requête, la contrainte, la session |
 | API | l'application, le framework, la validation, une base de test | le client extérieur | la route et son contrat d'échange |
 | système | l'application déployée, sa configuration, son fichier de base | l'utilisateur | le déploiement, le câblage, les migrations |
-| bout en bout | toute la chaîne, client et services tiers compris | rien | le parcours, sans dire où |
+| bout en bout | toute la chaîne, le client compris | rien | le parcours, sans dire où |
 
 Le test unitaire de la règle ne prépare rien et n'ouvre aucune ressource.
 
@@ -94,7 +99,10 @@ cause.
 
 Le test d'intégration, lui, ne vérifie pas la comparaison : il vérifie la contrainte
 que la table porte, le couple `(salle_id, debut)` déclaré en `UniqueConstraint` dans
-le modèle de la réservation.
+le modèle de la réservation. Cette contrainte arrête le doublon exact de début, et rien
+de plus : une réservation qui commence à 9 heures et une autre qui commence à 10 heures
+pour la même salle passent la table sans difficulté. Le chevauchement partiel reste au
+code, et c'est la route qui le prouve.
 
 ```python
 # tests/integration/test_reservations_base.py
@@ -106,7 +114,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models import Reservation, Salle
 
 
-def test_la_base_refuse_deux_reservations_sur_la_meme_plage(session) -> None:
+def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
     """session est une session ouverte sur une base SQLite de test, vide au départ."""
     salle = Salle(nom="Arago", capacite=8)
     session.add(salle)
@@ -117,6 +125,8 @@ def test_la_base_refuse_deux_reservations_sur_la_meme_plage(session) -> None:
             salle_id=salle.id,
             debut=datetime(2027, 3, 4, 9, 0),
             fin=datetime(2027, 3, 4, 10, 0),
+            demandeur="Groupe A",
+            effectif=6,
         )
     )
     session.commit()
@@ -126,6 +136,8 @@ def test_la_base_refuse_deux_reservations_sur_la_meme_plage(session) -> None:
             salle_id=salle.id,
             debut=datetime(2027, 3, 4, 9, 0),
             fin=datetime(2027, 3, 4, 11, 0),
+            demandeur="Groupe B",
+            effectif=4,
         )
     )
     with pytest.raises(IntegrityError):
@@ -144,6 +156,8 @@ def test_une_plage_deja_prise_rend_409(client) -> None:
         "salle_id": salle["id"],
         "debut": "2027-03-04T09:00:00+01:00",
         "fin": "2027-03-04T10:00:00+01:00",
+        "demandeur": "Groupe A",
+        "effectif": 6,
     }
     assert client.post("/reservations", json=corps).status_code == 201
 
@@ -153,11 +167,12 @@ def test_une_plage_deja_prise_rend_409(client) -> None:
 ```
 
 Trois tests, une règle, trois affirmations différentes. L'unitaire affirme la
-comparaison. L'intégration affirme que la base refuse. L'API affirme que le refus
-arrive au client sous la forme d'un 409. Aucun ne remplace les autres, et c'est
-précisément l'erreur à ne pas commettre : remplacer la contrainte de la base par une
-vérification en Python laisse le test d'API vert et l'intégration rouge, ce qui est
-exactement l'information qu'on veut.
+comparaison, chevauchement partiel compris. L'intégration affirme que la base refuse le
+doublon exact de début. L'API affirme que le refus arrive au client sous la forme d'un
+409, et c'est à ce niveau, sur la route, qu'un chevauchement partiel se prouve. Aucun ne
+remplace les autres, et c'est précisément l'erreur à ne pas commettre : remplacer la
+contrainte de la base par une vérification en Python laisse le test d'API vert et
+l'intégration rouge, ce qui est exactement l'information qu'on veut.
 
 ### B. Le niveau le plus bas qui couvre le risque
 
@@ -199,10 +214,13 @@ ordonnée et ne rien affirmer.
 ### A. La pyramide comme conséquence, non comme consigne
 
 Le modèle le plus répandu est la pyramide des tests, attribuée à Mike Cohn dans
-*Succeeding with Agile* (2009) : beaucoup de tests unitaires à la base, moins de tests
-d'intégration, très peu de tests de bout en bout au sommet. L'intention d'origine est
-économique, pas esthétique : un niveau haut coûte plus cher par test, donc une équipe
-qui paie ce coût pour chaque risque finit par cette forme.
+*Succeeding with Agile* (2009). Sa version d'origine nomme trois étages : Unit, Service,
+UI. Le découpage unitaire, intégration, bout en bout est une reformulation ultérieure,
+et elle ne dit pas la même chose : le milieu de Cohn est un service complet, pas une
+couture entre le code et sa base. L'intention d'origine est économique, pas esthétique :
+un niveau haut coûte plus cher par test, donc une équipe qui paie ce coût pour chaque
+risque finit par cette forme : beaucoup de tests à la base, moins au milieu, très peu au
+sommet.
 
 C'est un modèle de conséquence, et c'est là qu'il faut le prendre. Une équipe qui
 écrit un test de bout en bout pour chaque règle de comparaison n'obtient pas une
@@ -291,8 +309,8 @@ là où le métier en attend trois, et aucun test automatique ne le dira.
 ### B. Ce qu'un test de non-régression protège
 
 Un défaut est corrigé, un test est écrit pour lui. Ce test ne protège pas le code : il
-protège le comportement qui était faux, et il le fige comme une règle que l'équipe a
-apprise à ses frais.
+protège le comportement attendu, celui que le défaut violait, et il le fige comme une
+règle que l'équipe a apprise à ses frais.
 
 Ce qu'il protège concrètement, c'est le retour du même défaut par une autre main, y
 compris par quelqu'un qui n'a pas connu l'incident. C'est la mémoire de l'équipe,
@@ -396,8 +414,10 @@ Voici six scénarios écrits pour l'API de réservation.
    par la base.
 3. Un corps de réservation sans le champ `fin` rend une 422 dont le `loc` désigne ce
    champ.
-4. Une salle déclarée avec une capacité de zéro est refusée à la création.
-5. La liste des réservations d'une journée sort triée par heure de début.
+4. Une capacité de zéro est refusée par le schéma `Salle` à sa construction, avant toute
+   écriture en base.
+5. Une salle qui porte douze réservations étalées sur trois mois les liste toutes, sans
+   en omettre une.
 6. Une réservation créée est toujours là après un redémarrage de l'application.
 
 Pour chacun, indiquez le niveau retenu parmi unitaire, intégration, API, système et
@@ -413,7 +433,7 @@ phrase qui dit ce que le niveau retenu ne prouve pas.
 | 2 | intégration | la contrainte d'unicité vit dans la table, et un double ne la porterait pas | que le refus est traduit en 409 pour le client |
 | 3 | API | seul le cadre de validation de la route produit ce corps et ce `loc` | que le message est lisible pour un humain |
 | 4 | unitaire | la contrainte `ge=1` est portée par le schéma, et se déclenche à la construction du modèle | que la base refuse une capacité nulle écrite par un autre chemin |
-| 5 | intégration | le tri est écrit dans la requête, donc il n'existe qu'avec une vraie base | que la route expose ce tri sans le défaire |
+| 5 | intégration | la sélection par `salle_id` est écrite dans la requête, donc elle n'existe qu'avec une vraie base | que la route ne tronque pas cette liste, par une pagination ou un filtre de période |
 | 6 | système | la propriété porte sur l'application configurée et son fichier de base, redémarrage compris | ce que devient une donnée ancienne après une migration |
 
 Trois remarques sur ce corrigé.
@@ -422,9 +442,10 @@ Trois remarques sur ce corrigé.
 capacité est validée par un contrôle en base, il devient une intégration. Le niveau
 suit l'endroit où le code vit, il ne se choisit pas une fois pour toutes.
 
-**Le scénario 5 pourrait être unitaire** si le tri était fait en Python après lecture.
-Ici il est dans la requête : le niveau se lit dans le code, pas dans l'intitulé du
-scénario.
+**Le scénario 5 porte sur l'exhaustivité, pas sur l'ordre.** La sélection par salle est
+écrite dans la requête, d'où l'intégration ; si ce que l'on veut affirmer est que la
+route ne tronque pas cette liste, le test remonte au niveau API. Le niveau se lit dans
+le code et dans ce qu'on affirme, pas dans l'intitulé du scénario.
 
 **Le scénario 6 admet une variante d'intégration** si le test ouvre deux fois
 l'application sur une base fichier. Il reste système dès que le redémarrage passe par

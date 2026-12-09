@@ -95,8 +95,9 @@ et pourquoi les autres n'en méritent pas ?
 
 ### A. Découper un domaine en classes
 
-La durée d'une réservation est un entier de minutes : entre 1 et 480, cela fait
-480 valeurs et 480 tests qui traversent le même chemin. Ce qui compte n'est pas la
+La durée d'une réservation ne se stocke pas : elle se déduit des deux bornes
+`debut` et `fin`. Bornée à huit heures, elle va de 1 à 480 minutes, soit 480
+valeurs et 480 tests qui traverseraient le même chemin. Ce qui compte n'est pas la
 valeur, c'est la décision que le code prend à partir d'elle.
 
 Deux valeurs sont équivalentes, du point de vue du test, quand le code les traite
@@ -111,8 +112,12 @@ La méthode tient en trois gestes.
 3. Confronter ces coupures aux comparaisons du code : c'est là que naissent les
    défauts, un seuil que la règle pose et que le code ignore, ou l'inverse.
 
-Le socle porte la règle sans la nommer : une réservation dure au moins une minute
-et au plus huit heures. Deux coupures, trois classes.
+Le socle ne borne pas la durée : il exige seulement que la fin soit strictement
+postérieure au début, si bien qu'une réservation de treize heures y passe sans
+objection. Pour l'exercice, on ajoute au contrat une borne haute de huit heures, et
+c'est cette borne ajoutée qui découpe le domaine : durée nulle refusée, durée d'une
+minute à huit heures acceptée, durée au-delà de huit heures refusée. Deux coupures,
+trois classes.
 
 ![Trois classes d'équivalence de la durée d'une réservation, un représentant par classe et les quatre bornes 0, 1, 480 et 481 minutes testées à part](assets/classes-equivalence.svg)
 
@@ -134,9 +139,9 @@ test de borne la couvrira. Ce n'est pas une faute mais une information : la clas
 est trop étroite pour être testée autrement.
 
 Reste le deuxième représentant. Il prend le même chemin que le premier, donc il ne
-peut échouer que pour la même raison : un seul suffit. Le mot important est
-"presque" : un second représentant qui échoue prouve que la classe n'en était pas
-une et que le code cache une décision que la lecture n'a pas vue.
+peut échouer que pour la même raison : un seul suffit. Un second représentant qui
+échoue prouve que la classe n'en était pas une et que le code cache une décision
+que la lecture n'a pas vue.
 
 Le socle en donne l'exemple. La règle parle d'une classe, "un effectif qui tient
 dans la capacité", soit tout entier de 1 à la capacité. Le code, lui, peut fermer
@@ -160,20 +165,26 @@ place : autour de chaque seuil, les trois valeurs `{seuil - 1, seuil, seuil + 1}
 suffisent, chacune portant une attente explicite. En Python, le `e` de `ge` et de
 `le` signifie "égal" : la borne est incluse.
 
+La borne haute de huit heures, celle que l'exercice ajoute au contrat, s'écrit de
+deux façons, et les deux ne se valent pas :
+
 | Contrainte | Sens | 480 accepté ? | 481 accepté ? |
 | --- | --- | --- | --- |
 | `le=480` | au plus 480 | oui | non |
 | `lt=480` | strictement moins de 480 | non | non |
 
 La règle qui tranche est celle du document écrit, pas celle du code trouvé : si le
-code refuse 480 minutes quand la règle dit "jusqu'à 8 heures", le défaut est dans
-le code, et adapter le test au code le fige pour toutes les campagnes suivantes.
+code refuse 480 minutes quand la règle ajoutée dit "jusqu'à 8 heures", le défaut
+est dans le code, et adapter le test au code le fige pour toutes les campagnes
+suivantes.
 
 ### B. Dates, capacités, doublons : les limites de la réservation
 
-Le socle porte des bornes qu'il n'a jamais nommées. Les rassembler les rend
-visibles, et chaque ligne devient un test. La salle B204 porte la capacité 20 ;
-elle est déjà réservée le 3 février 2027 de 09:00 à 10:00, puis de 14:00 à 16:00.
+Le socle porte des bornes qu'il n'a jamais nommées, et l'exercice en ajoute une.
+Les rassembler les rend visibles, et chaque ligne devient un test. La salle de test
+est celle que crée la fixture : elle fixe sa capacité à 20, reçoit son identifiant
+en retour de la création, et porte déjà deux réservations le 3 février 2027, de
+09:00 à 10:00 puis de 14:00 à 16:00.
 
 | Envoi | Attente | Code | Ce qui décide |
 | --- | --- | --- | --- |
@@ -184,9 +195,9 @@ elle est déjà réservée le 3 février 2027 de 09:00 à 10:00, puis de 14:00 �
 | 15:00 à 15:30, effectif 5 | refusé | 409 | plage incluse dans une autre |
 | 12:00 à 12:00, effectif 5 | refusé | 422 | durée nulle |
 | 13:00 à 12:30, effectif 5 | refusé | 422 | fin antérieure au début |
-| 09:00 à 18:00, effectif 5 | refusé | 422 | au-delà de 8 heures |
+| 09:00 à 18:00, effectif 5 | refusé | 422 | au-delà des 8 heures ajoutées |
 | 11:00 à 12:00, effectif 21 | refusé | 409 | effectif au-delà de la capacité |
-| 11:00 à 12:00, dans la salle 99 | refusé | 404 | la salle n'existe pas |
+| 11:00 à 12:00, dans la salle 99 | refusé | 404 | l'identifiant 99 n'existe pas |
 
 Trois codes, trois natures de refus : `422` pour une charge utile invalide que le
 client corrige, `404` pour une ressource visée qui n'existe pas, `409` pour une
@@ -309,10 +320,14 @@ Ces cas ne se lisent plus dans le modèle, ils se lisent dans la règle.
 
 - **Un nom fait d'une espace.** `min_length=1` compte un caractère : un demandeur
   vide est accepté par le schéma et refusé par le bon sens.
-- **Un début dans le passé.** Déclaré comme contrainte du champ, il rend un `422` ;
-  vérifié contre l'horloge du serveur, il rend un `409`. Le choix se prend une fois.
-- **Une salle fermée.** La salle porte une date de fin de travaux : la réservation
-  antérieure est refusée par une règle d'état, donc un `409`.
+- **Un début dans le passé.** Le contrat ne le refuse pas : rien n'y compare les
+  bornes à l'horloge. Une extension peut l'ajouter, et le choix se prend une fois.
+  Déclaré comme contrainte du champ, il rend un `422` ; vérifié contre l'horloge du
+  serveur, il rend un `409`.
+- **Une salle fermée.** Rien dans le contrat ne porte de date de fin de travaux.
+  Une extension peut ajouter une période d'indisponibilité à la salle : la
+  réservation qui la touche serait alors refusée par une règle d'état, donc un
+  `409`.
 - **Un effectif gigantesque.** `1000000000` est un entier positif, la forme passe,
   et c'est la capacité de la salle qui refuse, avec un `409`.
 - **Un texte qui contient une apostrophe ou un mot du langage.** Ce n'est pas un
@@ -331,12 +346,17 @@ une mesure de charge, une recherche de faille ne se déduisent pas d'un besoin.
 
 ### Exercice 2 - Dériver les classes d'équivalence d'une règle de tarif
 La salle se loue à l'heure, et le tarif horaire baisse avec la durée. La règle,
-telle qu'elle est écrite au contrat :
+telle qu'elle est écrite pour cet exercice :
 
-"Une réservation dure entre 1 et 8 heures. Jusqu'à 2 heures, le tarif horaire est
-plein. De 3 à 5 heures, une remise de 10 pour cent s'applique. De 6 à 8 heures, la
-remise passe à 20 pour cent. En dessous d'une heure comme au-delà de 8 heures, la
-réservation est refusée."
+"Une réservation dure entre 1 et 8 heures, et les durées se comptent en heures
+entières : une demande de 2 h 30 ne relève pas de cette règle. Jusqu'à 2 heures, le
+tarif horaire est plein. De 3 à 5 heures, une remise de 10 pour cent s'applique. De
+6 à 8 heures, la remise passe à 20 pour cent. En dessous d'une heure comme au-delà
+de 8 heures, la réservation est refusée."
+
+Le plancher d'une heure est propre à cet exercice : le socle, lui, accepte une
+réservation dès la minute. Comme la borne haute de huit heures, cette règle de
+tarif est ajoutée au contrat pour les besoins de l'exercice.
 
 1. Découpez le domaine de la durée en classes d'équivalence, avec pour chacune le
    tarif appliqué et la réponse attendue.
@@ -349,7 +369,10 @@ réservation est refusée."
 <details>
 <summary>Corrigé - Exercice 2</summary>
 
-**1. Les classes.** La règle pose quatre seuils : 1, 2, 5 et 8.
+**1. Les classes.** La règle pose quatre seuils : 1, 2, 5 et 8. En heures entières,
+chaque bande contient ses entiers et rien d'autre : 1 et 2 pour C1, 3, 4 et 5 pour
+C2, 6, 7 et 8 pour C3. Aucune durée ne tombe entre deux entiers, donc la règle ne
+laisse aucun trou.
 
 | Classe | Durée en heures | Tarif | Réponse |
 | --- | --- | --- | --- |
@@ -361,12 +384,16 @@ réservation est refusée."
 
 Les deux refus ne se recouvrent pas : C0 teste la borne basse du domaine, C4 la
 borne haute, et une comparaison fausse d'un seul côté ne se voit que dans l'une.
+C0 vient du plancher d'une heure que l'exercice ajoute : hors de cet exercice, le
+socle accepterait une réservation de trente minutes.
 
-**2. Les représentants.** Ils se prennent à l'intérieur de la classe, loin des
-bornes : 0 pour C0, 2 pour C1 (voir la question 4), 4 pour C2 (seul entier qui ne
-soit ni 3 ni 5), 7 pour C3 (seul entier qui ne soit ni 6 ni 8), 9 pour C4.
+**2. Les représentants.** Les durées étant des heures entières, chaque classe a
+des valeurs nommées : le représentant se prend à l'intérieur de la classe, loin des
+bornes, soit 0 pour C0, 2 pour C1 (voir la question 4), 4 pour C2 (le seul qui ne
+soit ni 3 ni 5), 7 pour C3 (le seul qui ne soit ni 6 ni 8), 9 pour C4.
 
-**3. Les valeurs limites.** Autour de chaque seuil, la borne et ses deux voisines.
+**3. Les valeurs limites.** Autour de chaque seuil, la borne et ses voisines
+entières, ce qui couvre toutes les durées de 0 à 9 heures.
 
 | Valeur | Attente | Code | Borne franchie |
 | --- | --- | --- | --- |
@@ -374,8 +401,10 @@ soit ni 3 ni 5), 7 pour C3 (seul entier qui ne soit ni 6 ni 8), 9 pour C4.
 | 1 | accepté, plein tarif | 201 | borne basse incluse |
 | 2 | accepté, plein tarif | 201 | dernier plein tarif |
 | 3 | accepté, remise de 10 | 201 | premier de C2 |
+| 4 | accepté, remise de 10 | 201 | intérieur de C2 |
 | 5 | accepté, remise de 10 | 201 | dernier de C2 |
 | 6 | accepté, remise de 20 | 201 | premier de C3 |
+| 7 | accepté, remise de 20 | 201 | intérieur de C3 |
 | 8 | accepté, remise de 20 | 201 | borne haute incluse |
 | 9 | refusé | 422 | borne haute dépassée |
 
@@ -388,16 +417,18 @@ classe deux fois couverte.
 </details>
 
 ### Exercice 3 - Le tableau des bornes d'une plage de réservation
-La salle B204 porte l'identifiant 2 et la capacité 20. Elle est déjà réservée le
-3 février 2027 de 09:00 à 10:00, puis de 14:00 à 16:00. Une réservation dure au
-moins une minute et au plus 8 heures. Pour chacune des situations, dites si la
-création est acceptée ou refusée, avec quel code, et quelle règle décide : la
-forme, l'existence de la ressource, ou l'état du service.
+La salle de test est celle que crée la fixture : elle fixe sa capacité à 20 et
+reçoit son identifiant en retour de la création. Elle porte déjà deux réservations
+le 3 février 2027, de 09:00 à 10:00 puis de 14:00 à 16:00. Pour cet exercice, le
+contrat reçoit une borne haute de 8 heures ; le socle, lui, n'en porte aucune et
+n'exige que la fin strictement postérieure au début. Pour chacune des situations,
+dites si la création est acceptée ou refusée, avec quel code, et quelle règle
+décide : la forme, l'existence de la ressource, ou l'état du service.
 
-Dix envois, tous sur la salle 2 sauf le dernier, tous à 5 personnes sauf mention
-contraire : 11:00 à 12:00 ; 10:00 à 11:00 ; 09:30 à 11:00 ; 09:00 à 10:00 ; 15:00
-à 15:30 ; 12:00 à 12:00 ; 13:00 à 12:30 ; le 4 février de 08:00 à 17:00 ; 11:00 à
-12:00 avec 21 personnes ; 11:00 à 12:00 dans la salle 99.
+Dix envois, tous sur la salle de test sauf le dernier, tous à 5 personnes sauf
+mention contraire : 11:00 à 12:00 ; 10:00 à 11:00 ; 09:30 à 11:00 ; 09:00 à 10:00 ;
+15:00 à 15:30 ; 12:00 à 12:00 ; 13:00 à 12:30 ; le 4 février de 08:00 à 17:00 ;
+11:00 à 12:00 avec 21 personnes ; 11:00 à 12:00 dans la salle 99.
 
 Ajoutez une ligne : la plage de 10:00 à 14:00, avec un effectif de 20. Que
 rend-elle, et pourquoi ?
@@ -414,15 +445,15 @@ rend-elle, et pourquoi ?
 | 5 | refusé | 409 | plage incluse dans 14:00 à 16:00 |
 | 6 | refusé | 422 | durée nulle, la forme est invalide |
 | 7 | refusé | 422 | fin antérieure au début |
-| 8 | refusé | 422 | neuf heures, au-delà du maximum |
-| 9 | refusé | 409 | effectif au-delà de la capacité de 20 |
-| 10 | refusé | 404 | la salle 99 n'existe pas |
+| 8 | refusé | 422 | neuf heures, au-delà des 8 heures ajoutées |
+| 9 | refusé | 409 | effectif au-delà de la capacité de 20 fixée par la fixture |
+| 10 | refusé | 404 | l'identifiant 99 n'existe pas |
 | ligne ajoutée | accepté | 201 | contiguë aux deux, effectif à la capacité |
 
 La ligne ajoutée coche trois bornes : elle commence à la fin exacte de la première
 réservation et finit au début exact de la seconde, donc elle touche sans recouvrir ;
 l'effectif vaut exactement la capacité, et la règle dit "au plus" ; ses quatre
-heures restent sous le maximum de 8 heures.
+heures restent sous la borne de 8 heures ajoutée pour l'exercice.
 
 Un seul signe suffirait à la faire basculer : `<=` au lieu de `<` dans la condition
 de recouvrement, et la plage est refusée pour un conflit qui n'existe pas ; `>` au

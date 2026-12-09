@@ -39,7 +39,9 @@ sépare est ce qu'elles rendent au test, donc ce que le test peut en conclure.
 ### A. Dummy, stub, fake, spy, mock
 
 Les cinq mots viennent de la littérature du test, pas de la bibliothèque
-standard : `unittest.mock` n'en connaît qu'un, `Mock`.
+standard : `unittest.mock` ne nomme aucune de ces intentions. Elle fournit des
+mécanismes, `Mock`, `MagicMock`, `AsyncMock`, `NonCallableMock`, `PropertyMock`,
+`patch` et `sentinel`, et c'est au test d'annoncer laquelle des cinq il emploie.
 
 | Doublure | Intention | Ce qu'elle rend au test | Dans le socle |
 | --- | --- | --- | --- |
@@ -56,8 +58,10 @@ il retient, et le test l'interroge après coup comme il interrogerait le vrai se
 par un journal. Un simulacre attend, et échoue dès que la réalité s'écarte de sa
 liste d'appels prévus.
 
-> 💡 Choisir la plus faible qui suffit. Un faux couvre la plupart des tests de route ;
-> un simulacre ne se justifie que pour affirmer aussi qu'un appel n'a pas eu lieu.
+> 💡 Choisir la plus faible qui suffit. Un faux couvre la plupart des tests de route.
+> Les affirmations purement interactionnelles, un appel unique avec tels arguments,
+> ou bien aucun appel du tout, se tiennent sur les deux : un faux qui retient ses
+> appels les rend aussi bien qu'un simulacre, sans geler la forme de l'appel.
 
 ### B. Nommer la doublure qu'on emploie
 
@@ -91,12 +95,26 @@ lit l'attribut sur le module à chaque appel, et c'est ce module qu'il faut
 remplacer.
 
 ```python
-def test_envoi_appele(client):
+# tests/api/test_reservations.py
+CHARGE = {  # corps de réservation valide, privé de l'identifiant de salle
+    "debut": "2027-01-11T09:00:00+01:00",
+    "fin": "2027-01-11T11:00:00+01:00",
+    "demandeur": "Camille",
+    "effectif": 4,
+}
+
+
+def test_envoi_appele(client, salle):
     with patch.object(reservations.notification, "service_par_defaut") as fabrique:
-        client.post("/reservations", json={...})
+        client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
 
     fabrique.return_value.envoyer_confirmation.assert_called_once()
 ```
+
+`CHARGE` désigne un corps de réservation valide et ne porte pas l'identifiant de
+salle : celui-ci vient de la fixture `salle` du chapitre 05, qui rend une salle
+enregistrée avec son `id`. Écrit en dur, il ne désignerait aucune ligne et la route
+répondrait `404`.
 
 Écrivez plutôt `from app.services.notification import service_par_defaut` dans le
 routeur, et ce remplacement n'aura plus aucun effet : le nom est lié au chargement
@@ -157,12 +175,15 @@ plus être annulée, et le refus rend 409 `annulation_tardive`.
 
 ```python
 # app/routers/reservations.py
+from app.erreurs import ErreurMetier
+
+
 @router.delete("/reservations/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
 def annuler_reservation(reservation_id: int, session: Session = Depends(get_session)) -> None:
     reservation = session.get(Reservation, reservation_id)
     # la 404 d'une réservation inconnue est écrite juste avant
     if reservation.debut <= horloge.maintenant():
-        raise RefusMetier("annulation_tardive", "Une réservation dont la plage a commencé ne peut plus être annulée.")
+        raise ErreurMetier("annulation_tardive", "Une réservation dont la plage a commencé ne peut plus être annulée.")
     session.delete(reservation)
     session.commit()
 ```
@@ -171,21 +192,24 @@ Un test qui prendrait `datetime.now()` pour fabriquer sa donnée dirait seulemen
 la règle tient aujourd'hui : passé la date choisie, il basculerait d'un côté ou de
 l'autre de la borne sans qu'une ligne ait changé. Le temps se fixe des deux côtés,
 la donnée et l'horloge. Une date naïve, sans décalage, fait lever `TypeError` à la
-comparaison : le défaut est dans la donnée ou dans le modèle, et le corriger dans le
-test ne fait que déplacer l'erreur.
+comparaison. Le décalage ne survit pas au stockage : SQLite n'a pas de type
+horodatage avec fuseau, `DateTime(timezone=True)` y range l'heure sans son décalage
+et rend une date naïve, même quand l'écriture portait `+01:00`. C'est donc la valeur
+relue, et non celle qu'on a écrite, que la comparaison reçoit : le défaut est dans la
+donnée ou dans le modèle, et le corriger dans le test ne fait que déplacer l'erreur.
 
 ```python
 # tests/api/test_reservations.py
-def reserver(client, debut: str, fin: str) -> dict:
-    """Crée une réservation valide et rend le corps de la réponse."""
-    corps = {"salle_id": 1, "debut": debut, "fin": fin, "demandeur": "Camille", "effectif": 4}
+def reserver(client, salle, debut: str, fin: str) -> dict:
+    """Crée une réservation valide sur la salle de la fixture, et rend le corps."""
+    corps = {"salle_id": salle["id"], "debut": debut, "fin": fin, "demandeur": "Camille", "effectif": 4}
     reponse = client.post("/reservations", json=corps)
     assert reponse.status_code == 201
     return reponse.json()
 
 
-def test_annulation_refusee_apres_le_debut(client, monkeypatch):
-    reservation = reserver(client, "2027-01-11T09:00:00+01:00", "2027-01-11T11:00:00+01:00")
+def test_annulation_refusee_apres_le_debut(client, salle, monkeypatch):
+    reservation = reserver(client, salle, "2027-01-11T09:00:00+01:00", "2027-01-11T11:00:00+01:00")
     monkeypatch.setattr(
         horloge, "maintenant", lambda: datetime.fromisoformat("2027-01-11T10:00:00+01:00")
     )
@@ -279,10 +303,10 @@ que le message porte l'identifiant de la réservation créée. Le reste est de l
 formulation.
 
 ```python
-def test_reservation_notifiee(client, monkeypatch):
+def test_reservation_notifiee(client, salle, monkeypatch):
     envoi = EnvoiEnregistre()
     monkeypatch.setattr(notification, "service_par_defaut", lambda: envoi)
-    reponse = client.post("/reservations", json={...})
+    reponse = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
 
     assert reponse.status_code == 201
     assert len(envoi.appels) == 1
@@ -299,25 +323,31 @@ plus, et le passage de la route aux arguments nommés.
 
 ### B. Le mock bavard qui casse à chaque refactor
 
-Le simulacre accepte tout, donc il enregistre exactement la forme de l'appel, et une
-assertion écrite dessus fige cette forme, y compris ce qui n'a aucune importance.
+Un simulacre sans `autospec` ne vérifie rien de ce que le code lui envoie : il
+enregistre l'appel tel qu'il arrive, même si aucun service réel n'accepterait cette
+signature. L'assertion, elle, n'a rien de tolérant : `assert_called_once_with`
+compare forme et contenu, et refuse le moindre écart.
 
 ```python
-def test_reservation_notifiee_mock(client):
+def test_reservation_notifiee_mock(client, salle):
     with patch("app.routers.reservations.notification.service_par_defaut") as fabrique:
-        client.post("/reservations", json={...})
+        client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
 
     fabrique.return_value.envoyer_confirmation.assert_called_once_with(
-        demandeur="Camille",
-        message="Réservation 1 enregistrée le 11/01/2027 à 09:00.",
-        session=ANY,
+        "Camille",
+        "Réservation 1 enregistrée le 11/01/2027 à 09:00.",
     )
 ```
 
-Le paramètre `session` n'existe pas dans l'interface : le simulacre l'accepte quand
-même, et l'assertion passe. Le jour où `demandeur` devient `nom_demandeur`, elle
-échoue alors que le comportement est identique et le contrat tenu : un test qui
-échoue sur un renommage interne apprend à ne plus croire ses rouges.
+Cette assertion passe, parce qu'elle reproduit l'appel réel à la lettre : la route
+appelle `envoyer_confirmation(demandeur, message)`, positionnellement. Nommer un seul
+des deux arguments suffit à la faire échouer ; y ajouter `session`, que l'interface ne
+connaît pas, la fait échouer sur la forme avant même le contenu. La tolérance du
+simulacre est ailleurs, et c'est là qu'elle nuit : il aurait enregistré n'importe
+quel appel, un troisième argument de trop, un mot-clé inventé, sans broncher. Le test
+ne rougit alors que parce que l'assertion avait été recopiée à la main sur l'appel
+précédent ; l'aligner sur le nouvel appel suffit à reverdir un test qui décrit une
+signature que le vrai service refuserait d'un `TypeError`.
 
 Trois remèdes : affirmer par propriétés et décomposer `call_args` ; préférer un faux
 qui enregistre, lequel ignore la forme de l'appel ; poser `autospec`, qui refuse les
@@ -365,8 +395,9 @@ qui dit pourquoi vous n'affirmez pas le texte complet du message.
 <details>
 <summary>Corrigé - Exercice 11</summary>
 
-Les fixtures `client` (base en mémoire, session remplacée) et `salle_id` viennent du
-socle du module précédent ; le chapitre suivant les détaille.
+Les fixtures `client` (base en mémoire, session remplacée) et `salle` (une salle
+enregistrée, rendue avec son `id`) sont celles du chapitre 05, qui les définit et les
+détaille ; aucun test n'écrit d'identifiant en dur.
 
 **La doublure** est un faux, pas un simulacre : il tient l'interface entière.
 
@@ -394,26 +425,26 @@ def fixture_envoi(monkeypatch):
     return envoi
 
 
-def poster(client, salle_id, effectif: int = 4):
-    corps = {"salle_id": salle_id, "demandeur": "Camille", "effectif": effectif,
+def poster(client, salle, effectif: int = 4):
+    corps = {"salle_id": salle["id"], "demandeur": "Camille", "effectif": effectif,
              "debut": "2027-01-11T09:00:00+01:00", "fin": "2027-01-11T11:00:00+01:00"}
     return client.post("/reservations", json=corps)
 
 
-def test_reservation_valide_notifie_une_fois(client, salle_id, envoi):
-    reponse = poster(client, salle_id)
+def test_reservation_valide_notifie_une_fois(client, salle, envoi):
+    reponse = poster(client, salle)
     assert reponse.status_code == 201
     assert len(envoi.appels) == 1
     assert envoi.appels[0][0] == "Camille"
 
 
-def test_message_porte_l_identifiant_cree(client, salle_id, envoi):
-    identifiant = poster(client, salle_id).json()["id"]
+def test_message_porte_l_identifiant_cree(client, salle, envoi):
+    identifiant = poster(client, salle).json()["id"]
     assert str(identifiant) in envoi.appels[0][1]
 
 
-def test_refus_de_capacite_n_envoie_rien(client, salle_id, envoi):
-    reponse = poster(client, salle_id, effectif=9)
+def test_refus_de_capacite_n_envoie_rien(client, salle, envoi):
+    reponse = poster(client, salle, effectif=9)
     assert reponse.status_code == 409
     assert reponse.json()["code"] == "capacite_depassee"
     assert envoi.appels == []
@@ -435,17 +466,16 @@ Voici un test qui passe, et qui cassera pour de mauvaises raisons.
 
 ```python
 # tests/api/test_reservations.py
-def test_reservation_notifiee(client, salle_id):
-    corps = {"salle_id": salle_id, "demandeur": "Camille", "effectif": 4,
+def test_reservation_notifiee(client, salle):
+    corps = {"salle_id": salle["id"], "demandeur": "Camille", "effectif": 4,
              "debut": "2027-01-11T09:00:00+01:00", "fin": "2027-01-11T11:00:00+01:00"}
     with patch("app.routers.reservations.notification.service_par_defaut") as fabrique:
         reponse = client.post("/reservations", json=corps)
 
     assert reponse.status_code == 201
     fabrique.return_value.envoyer_confirmation.assert_called_once_with(
-        demandeur="Camille",
-        message="Réservation 1 enregistrée le 11/01/2027 à 09:00.",
-        session=ANY,
+        "Camille",
+        "Réservation 1 enregistrée le 11/01/2027 à 09:00.",
     )
 ```
 
@@ -465,19 +495,22 @@ def test_reservation_notifiee(client, salle_id):
 | la phrase entière du message | une reformulation du texte | non |
 | le format de date `JJ/MM/AAAA` | un passage à un autre format de date | non |
 | l'identifiant `1` écrit en dur | une ligne de plus dans la base de test | non |
-| les arguments nommés | un passage aux arguments positionnels | non |
-| le paramètre `session` | sa suppression dans l'interface | oui, et le simulacre l'accepte |
+| la forme positionnelle de l'appel | un passage aux arguments nommés | non |
 
-Le dernier point est le plus instructif : le simulacre n'a aucune idée de la
-signature réelle, donc il valide un appel qui n'existe pas. L'assertion est précise
-sur ce qui n'a pas d'importance et muette sur ce qui en a.
+Les quatre points tiennent à la formulation ou à la forme, aucun au contrat. La forme
+n'est pourtant pas un détail : l'appel réel est positionnel, et une assertion nommée
+échouerait avant d'avoir rien prouvé. Aucun des quatre ne dit non plus si l'appel est
+légal, ce que le simulacre ne vérifie pas davantage : sans `autospec`, il enregistre
+ce que le code lui envoie, un argument de trop comme un mot-clé qui n'existe nulle
+part. L'assertion est précise sur ce qui n'a pas d'importance et muette sur ce qui en
+a.
 
 **2. Le test réécrit.** Le faux `EnvoiEnregistre` et la fixture `envoi` sont ceux de
 l'exercice 11 ; seul le test change.
 
 ```python
-def test_reservation_valide_notifie_le_demandeur(client, salle_id, envoi):
-    reponse = poster(client, salle_id)
+def test_reservation_valide_notifie_le_demandeur(client, salle, envoi):
+    reponse = poster(client, salle)
 
     assert reponse.status_code == 201
     assert len(envoi.appels) == 1

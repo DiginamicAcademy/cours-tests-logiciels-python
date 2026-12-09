@@ -119,7 +119,7 @@ if effectif > salle.capacite:
     raise CapaciteDepassee(...)
 
 # le sabotage, à rétablir aussitôt
-if effectif > 500:
+if effectif > 1_000_000:
     raise CapaciteDepassee(...)
 ```
 
@@ -157,9 +157,9 @@ code et le test ont été écrits le même jour et portent la même erreur. Le c
 la correction, il est la reconstitution d'une intention que personne n'a plus en tête. Et
 il faut corriger deux fois: le code, puis le test qui protégeait le défaut.
 
-**En production.** Un groupe de huit se présente pour une session de neuf heures, l'API
-refuse, l'accueil prend la réservation sur un cahier. Puis il faut reproduire, donc
-reconstituer un contexte qu'on n'a pas choisi, à un moment qu'on n'a pas choisi. Enfin il
+**En production.** Un groupe de huit se présente pour l'Atelier, l'API refuse, l'accueil
+prend la réservation sur un cahier. Puis il faut reproduire, donc reconstituer un contexte
+qu'on n'a pas choisi, à un moment qu'on n'a pas choisi. Enfin il
 faut inspecter les données écrites pendant que la règle était fausse, parce que les
 réservations de sept personnes acceptées entre-temps ne prouvent pas que la règle
 fonctionnait.
@@ -266,11 +266,16 @@ Un risque nommé reçoit trois sorties possibles, et il en reçoit toujours une.
   Une salle fermée pour travaux n'est pas testée ici; le jour où elle rouvre sans
   prévenir, la décision se rouvre.
 
-La différence entre une décision et un oubli tient à une ligne. "On ne teste pas
-l'annulation tardive" est un oubli. "L'annulation tardive n'est pas testée dans ce
-périmètre, parce que le report de la date de début n'est pas encore décidé; à réexaminer
-dès que la règle des 24 heures est arbitrée" est une décision: elle porte une raison, elle
-nomme ce qui la rendrait caduque, et elle survit au départ de celui qui l'a prise.
+La différence entre une décision et un oubli tient à une ligne. "On ne teste pas le quota
+par demandeur" est un oubli: le contrat ne fixe aucune limite, et la phrase ne dit pas si
+c'est un trou ou un choix. "Le quota par demandeur n'est pas testé dans ce périmètre,
+parce qu'aucune limite n'est fixée au contrat; à réexaminer dès qu'un quota est arbitré"
+est une décision: elle porte une raison, elle nomme ce qui la rendrait caduque, et elle
+survit au départ de celui qui l'a prise.
+
+L'annulation tardive, elle, est arbitrée depuis le contrat: une annulation est refusée en
+409 `annulation_tardive` dès que le début de la plage est déjà passé. Elle n'a donc rien
+d'une règle en suspens.
 
 Le périmètre se borne aussi vers l'extérieur. Les tests de charge, les mesures de
 performance et les tests d'intrusion ne sont pas dans ce périmètre: ils demandent un

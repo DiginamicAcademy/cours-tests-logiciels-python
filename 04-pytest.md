@@ -61,13 +61,13 @@ def verifie_capacite_nulle():
 ```
 
 `python -m pytest` rend ici `1 passed`, même si le fichier contient deux fonctions. Une
-classe `TestCapacite` à méthodes `test_...` serait collectée ; nommée `TestsCapacite` au
-pluriel, ou pourvue d'un `__init__`, elle est ignorée.
+classe collectée est une classe dont le nom commence par `Test` et qui ne définit pas
+`__init__` ; nommée `CapaciteTest`, ou pourvue d'un constructeur, elle est ignorée.
 
 ### B. Ce qui est ignoré en silence
 
 Les cas de silence se comptent sur une main : un fichier mal nommé, une fonction
-`verifie_...`, une classe au pluriel, un dossier hors de `testpaths` le jour où cette
+`verifie_...`, une classe dont le nom ne commence pas par `Test`, un dossier hors de `testpaths` le jour où cette
 option est posée (section III), et une campagne lancée depuis un autre dossier.
 
 Le symptôme est toujours le même : la ligne `no tests ran`, et un code de sortie 5, que
