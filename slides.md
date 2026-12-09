@@ -17,7 +17,7 @@ style: |
   table { font-size: 0.85em; }
   th { color: #8393f0; }
   pre { background: #17151a; color: #ccc; }
-  pre code, pre code.hljs, .hljs { color: inherit; }
+  pre code, pre code.hljs, .hljs { color: inherit !important; }
   blockquote { border-left: 4px solid #67b26f; padding-left: 16px; color: #b8b8c0; font-style: normal; }
   section.lead { justify-content: center; text-align: center; }
   section.lead h1 { font-size: 60px; }
@@ -35,7 +35,7 @@ style: |
   .hljs-title, .hljs-function { color: #9d6d0e; }
   .hljs-type, .hljs-params { color: #118797; }
 paginate: true
-header: "Tests logiciels avec Python"
+header: "Module 4 - Tests logiciels avec Python"
 footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 ---
 
@@ -91,8 +91,6 @@ Ce module ne réécrit pas cette API. Il apprend à prouver qu'elle fait ce qu'e
 - **Qu'est-ce qui est couvert ?** Un risque nommé, un scénario écrit, une assertion qui peut échouer.
 - **Combien ça coûte ?** Un niveau de test choisi par le risque, pas par habitude.
 - **Est-ce que ça tient ?** Une suite lisible, stable, rejouable en intégration continue.
-
----
 
 ---
 
@@ -172,7 +170,7 @@ Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin.
 - On coupe le domaine à chaque seuil de la règle : chaque morceau est une classe.
 - Une classe se teste une fois, par un représentant pris loin des bornes.
 - Autour d'un seuil, trois valeurs suffisent : seuil moins un, seuil, seuil plus un.
-- `le=480` accepte 480, `lt=480` le refuse : le `e` veut dire égal.
+- `le=500` accepte 500, `lt=500` le refuse : le `e` veut dire égal.
 - Une comparaison décalée d'un cran ne se voit que sur la borne.
 
 ---
@@ -206,7 +204,7 @@ Tous les tests ne se valent pas : choisir le niveau qui rend un échec lisible.
 
 ---
 
-## Les cinq niveaux de test
+## Les cinq cibles de test
 
 - Unitaire : la fonction et ses types, sans base, sans réseau, sans horloge.
 - Intégration : le code et une vraie base, le client et le réseau remplacés.
@@ -261,7 +259,7 @@ L'outil qui exécute les tests : ce qu'il découvre, ce qu'il ignore, ce qu'il m
 
 - Trois filtres, tous sur les noms : fichiers, fonctions, classes.
 - Le filtre porte sur le nom, jamais sur le contenu du fichier.
-- Une fonction `verifie_...` ou une classe au pluriel n'est jamais exécutée.
+- Une fonction `verifie_...`, une classe dont le nom ne commence pas par `Test`, ou une classe qui définit `__init__`, ne sont jamais exécutées.
 - Rien collecté : `no tests ran` et le code de sortie 5.
 - `python -m pytest --collect-only -q` énumère ce qui serait lancé.
 - `--strict-markers` et `filterwarnings = ["error"]` rendent le silence bruyant.
@@ -495,7 +493,7 @@ La dernière ligne n'est pas une politesse : le remplacement survit au test et s
 
 Énoncés et corrigés : [exercices 13 et 14](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/07-tests-integration.md#07-exercices).
 
-Un test de repository sur une base de test, puis une dépendance d'ordre reproduite et supprimée.
+Un test de service sur une base de test, puis une dépendance d'ordre reproduite et supprimée.
 
 ---
 
@@ -537,11 +535,11 @@ L'égalité d'ensembles est stricte : un champ renommé, un champ disparu et un 
 
 ## Le corps d'erreur
 
-- Un refus de validation sort en detail, avec loc qui dit d'où vient la valeur.
-- msg est une phrase de bibliothèque, elle change d'une version à l'autre.
-- Le socle double parfois l'enveloppe : code et message d'un côté, detail de l'autre.
-- Ce qui survit aux deux formes, c'est le nom du champ fautif.
-- On affirme le statut et la présence du code métier, jamais la structure du corps.
+- Une seule enveloppe : code et message, plus details pour une validation.
+- Le message est une prose libre : on affirme qu'il n'est pas vide, jamais sa phrase.
+- Le nom du champ fautif se cherche dans le texte, et c'est un choix qu'on assume.
+- Le 404 fait exception, avec detail : le TP-02 le dit noir sur blanc.
+- On affirme le statut et le code métier ; la forme d'un 201, elle, se vérifie champ par champ.
 - Un refus de validation n'est pas un 400 : exiger le 400 réécrit le contrat.
 
 ---
@@ -615,7 +613,7 @@ python -m pytest --cov=app --cov-branch --cov-report=term-missing
 
 <!-- _class: section -->
 
-# 10. Recette et critères d'acceptation
+# 10. Recette, critères d'acceptation et non-régression
 
 Ce qu'une suite verte ne dit pas, et qui décide qu'une livraison convient.
 
@@ -668,7 +666,7 @@ Ce qu'une suite verte ne dit pas, et qui décide qu'une livraison convient.
 
 <!-- _class: section -->
 
-# 11. Organiser et fiabiliser la suite
+# 11. Organiser et fiabiliser une suite de tests
 
 Où ranger chaque test, comment en lancer une partie, à quelles conditions croire le résultat.
 
@@ -734,7 +732,7 @@ Deux choses et rien de plus : installer les dépendances, lancer les tests.
 - le rendu est le dépôt du TP précédent mis à jour, pas un projet neuf;
 - une commande unique au README, avec la sortie de votre dernière campagne;
 - `preuves/plan-de-test.md` : une page, six colonnes, un scénario par ligne;
-- `preuves/rapport-couverture.md` : le tableau, deux manques jugés, une branche;
+- `preuves/rapport-couverture.md` : le tableau, deux manques utiles, deux qui ne le sont pas;
 - `preuves/cahier-de-recette.md` : cinq critères tranchables, avec leur verdict;
 - `preuves/tests-non-ecrits.md` : trois familles écartées et ce qui les justifie.
 
