@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <!-- QCM formatif Tests logiciels avec Python (M4) - formatif, 20 questions, choix unique, 1 point, réponses mélangées -->
+  <!-- Matière : chapitres 01 à 11 du module 4, dossier cours/cours-tests-logiciels-python du parcours API Python -->
+  <!-- Config Moodle attendue (type formatif) : tentatives illimitées, temps illimité, pas de note. -->
+
+  <question type="category">
+    <category><text>$course$/QCM formatif Tests logiciels (M4)/Jour 5 - Choisir une stratégie et écrire des tests unitaires</text></category>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q01 (J5, ch. 01)</text></name>
+    <questiontext format="markdown">
+      <text>Trois tests passent depuis des mois sans jamais rien attraper. Lequel des gestes suivants permet de savoir qu'un test peut réellement échouer ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>La seule preuve qu'un test peut échouer est de le faire échouer : on casse la ligne surveillée, on relance, et on regarde. Le leurre est la relecture de l'assertion, qui ne dit jamais si elle est vraie par construction. Chapitre à revoir : 01, section I.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Relire chaque assertion avec beaucoup d'attention</text></answer>
+    <answer fraction="0" format="markdown"><text>Augmenter le taux de couverture de toute la suite</text></answer>
+    <answer fraction="100" format="markdown"><text>Casser la ligne surveillée, puis relancer</text></answer>
+    <answer fraction="0" format="markdown"><text>Lancer la même campagne deux fois de suite</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q02 (J5, ch. 01)</text></name>
+    <questiontext format="markdown">
+      <text>L'équipe ne teste pas l'annulation tardive et pose une alerte sur les refus anormaux. Laquelle des trois sorties retient-elle ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Un risque nommé reçoit toujours une sortie, et l'alerte en est une : elle observe en place, sans test automatique. Le leurre est de croire qu'un risque accepté ne se rouvre jamais, alors qu'il porte une raison écrite et une condition de réexamen. Chapitre à revoir : 01, section IV.A.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="markdown"><text>Surveillé : le défaut arrivera, mais on le saura vite</text></answer>
+    <answer fraction="0" format="markdown"><text>Accepté : la décision est écrite et ne se rouvre jamais</text></answer>
+    <answer fraction="0" format="markdown"><text>Testé : l'alerte constate le comportement à chaque campagne</text></answer>
+    <answer fraction="0" format="markdown"><text>Hors périmètre : sans test, le risque ne reçoit aucune sortie</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q03 (J5, ch. 02)</text></name>
+    <questiontext format="markdown">
+      <text>Dans la salle B204, une réservation finit à 10:00 et la suivante commence à 10:00. Quel code la seconde demande reçoit-elle ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Les plages sont semi-ouvertes : le début appartient à la plage, la fin à la suivante, donc deux plages bord à bord ne se recouvrent pas. Le leurre est de lire la borne comme inclusive et de refuser toute réservation contiguë. Chapitre à revoir : 02, section III.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>422, car les deux plages se recouvrent d'une minute</text></answer>
+    <answer fraction="0" format="markdown"><text>409 salle_indisponible, car la salle est déjà prise</text></answer>
+    <answer fraction="0" format="markdown"><text>409 capacite_depassee, car la salle n'a plus de place sur la journée</text></answer>
+    <answer fraction="100" format="markdown"><text>201, car des plages qui se touchent ne se recouvrent pas</text></answer>
+    <answer fraction="0" format="markdown"><text>500, car la contrainte d'unicité lève une erreur non gérée</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q04 (J5, ch. 02)</text></name>
+    <questiontext format="markdown">
+      <text>Une table de décision passe de huit à cinq lignes en fondant quatre combinaisons. À quelle condition cette fusion est-elle légitime ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Fondre deux lignes dont l'action diffère retire un cas de la table. Le leurre est de tenir une condition pour indifférente alors que le calcul de l'action en dépend encore. Chapitre à revoir : 02, section IV.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Quand les lignes fondues se ressemblent à la lecture</text></answer>
+    <answer fraction="100" format="markdown"><text>Quand l'action rendue est identique pour ces lignes</text></answer>
+    <answer fraction="0" format="markdown"><text>Quand la condition déclarée indifférente change le calcul</text></answer>
+    <answer fraction="0" format="markdown"><text>Quand la table réduite tient sur une seule page</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q05 (J5, ch. 03)</text></name>
+    <questiontext format="markdown">
+      <text>Le risque retenu est qu'une même salle accepte deux réservations identiques. Quel niveau de test exécute réellement le code où ce risque se trouve ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>La règle est le niveau le plus bas qui exécute le code en cause sans le remplacer : la contrainte d'unicité n'existe que dans la base, donc à l'intégration. Le leurre est le test unitaire qui double la base, lequel prouve le double et pas la contrainte. Chapitre à revoir : 03, section I.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Unitaire, en doublant la base pour aller vite</text></answer>
+    <answer fraction="0" format="markdown"><text>Bout en bout, en passant par un navigateur</text></answer>
+    <answer fraction="0" format="markdown"><text>Système, en installant l'application complète</text></answer>
+    <answer fraction="0" format="markdown"><text>Par la route, en vérifiant le 409 rendu au client</text></answer>
+    <answer fraction="100" format="markdown"><text>Intégration, sur une base qui la porte</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q06 (J5, ch. 03)</text></name>
+    <questiontext format="markdown">
+      <text>Une suite n'écrit plus que des tests unitaires et quelques tests de route, tous verts. Quelle propriété reste sans preuve à ce niveau ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Ce qu'un test de bout en bout apporte seul, c'est l'assemblage : variable d'environnement absente, dépendance mal branchée, migration oubliée. Le leurre est de lui demander les règles métier, qu'il prouve mal et cher. Chapitre à revoir : 03, section II.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="markdown"><text>L'assemblage réel des composants déployés</text></answer>
+    <answer fraction="0" format="markdown"><text>Le calcul de chaque branche, prise une à une</text></answer>
+    <answer fraction="0" format="markdown"><text>Le code de statut rendu par chaque route</text></answer>
+    <answer fraction="0" format="markdown"><text>Le refus d'un effectif supérieur à la capacité</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q07 (J5, ch. 04)</text></name>
+    <questiontext format="markdown">
+      <text>Une campagne affiche `no tests ran` et se termine sur un code de sortie 5. Quel geste dit ce qu'elle aurait exécuté ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Le code 5 est réservé au cas où rien n'a été collecté, et un nom de fichier ou de fonction hors convention suffit à produire ce silence. Le leurre est de chercher un échec dans le rapport, alors qu'aucun test n'a tourné. Chapitre à revoir : 04, section I.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Relancer avec l'option d'affichage détaillé des échecs</text></answer>
+    <answer fraction="100" format="markdown"><text>Lancer la collecte seule, sans exécuter les tests</text></answer>
+    <answer fraction="0" format="markdown"><text>Vérifier le taux de couverture de la veille</text></answer>
+    <answer fraction="0" format="markdown"><text>Chercher dans le rapport le test qui a échoué</text></answer>
+  </question>
+
+  <question type="category">
+    <category><text>$course$/QCM formatif Tests logiciels (M4)/Jour 6 - Isoler les tests, couvrir les intégrations et vérifier les contrats</text></category>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q08 (J6, ch. 05)</text></name>
+    <questiontext format="markdown">
+      <text>Un test supprime sa salle à la dernière ligne du corps. Quelle doit être la place de ce nettoyage ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Ce qui suit le `yield` s'exécute quel que soit le verdict, y compris quand une assertion tombe avant la fin du corps. Le leurre est le nettoyage en fin de corps, qui ne s'exécute jamais sur un test rouge. Chapitre à revoir : 05, section V.A.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>À la dernière ligne du corps, après l'assertion finale</text></answer>
+    <answer fraction="0" format="markdown"><text>Dans un try enfin autour des assertions du test</text></answer>
+    <answer fraction="100" format="markdown"><text>Après le yield de la fixture qui a créé la salle</text></answer>
+    <answer fraction="0" format="markdown"><text>Dans une fixture séparée, appelée par le test suivant</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q09 (J6, ch. 05)</text></name>
+    <questiontext format="markdown">
+      <text>Un fichier de test importe la fixture depuis `conftest` au lieu de la demander en paramètre. Quel est le défaut ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Un `conftest.py` ne s'importe pas, il s'hérite : déclarer le nom en paramètre suffit. Le leurre est de croire que l'import échoue bruyamment, alors qu'il fonctionne jusqu'au jour où la racine du projet change, et qu'il construit l'objet sans le nettoyage de la fixture. Chapitre à revoir : 05, section III.A.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="markdown"><text>L'import construit l'objet sans le nettoyage de la fixture</text></answer>
+    <answer fraction="0" format="markdown"><text>L'import est refusé dès le premier lancement par pytest</text></answer>
+    <answer fraction="0" format="markdown"><text>L'import empêche la fixture d'être découverte dans le dossier</text></answer>
+    <answer fraction="0" format="markdown"><text>L'import rend la fixture visible aux autres dossiers de tests</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q10 (J6, ch. 06)</text></name>
+    <questiontext format="markdown">
+      <text>Le remplacement d'un service est en place et le test reste vert, alors que l'envoi réel a bien eu lieu. Quelle est la cause la plus probable ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Le remplacement doit porter sur la référence lue au moment de l'appel, pas sur l'endroit où la fonction est définie : un import direct lie le nom au chargement du module. Le leurre est de croire que le test aurait signalé le problème, alors qu'il passe en silence et que l'appel réel a eu lieu. Chapitre à revoir : 06, section II.A.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Le service réel n'a pas été chargé au démarrage de la campagne</text></answer>
+    <answer fraction="100" format="markdown"><text>La cible remplacée n'est pas la référence lue à l'appel</text></answer>
+    <answer fraction="0" format="markdown"><text>Le faux service ne respecte pas la signature attendue</text></answer>
+    <answer fraction="0" format="markdown"><text>La doublure a été retirée avant la fin du bloc de test</text></answer>
+    <answer fraction="0" format="markdown"><text>Le client de test ne passe pas par le routeur concerné</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q11 (J6, ch. 06)</text></name>
+    <questiontext format="markdown">
+      <text>Une doublure retient les messages reçus au lieu de les envoyer, et le test l'interroge après coup. De quelle doublure s'agit-il ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Un faux tient lieu d'implémentation en plus simple et se comporte : il retient, et le test l'interroge comme on lirait un journal. Le leurre est le simulacre, qui n'enregistre pas un comportement mais un verdict sur les appels attendus. Chapitre à revoir : 06, section I.A.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Un espion, qui note l'appel puis laisse faire l'original</text></answer>
+    <answer fraction="0" format="markdown"><text>Un simulacre, qui attend des appels précis et échoue sinon</text></answer>
+    <answer fraction="0" format="markdown"><text>Un bouchon, qui rend une réponse fixée d'avance</text></answer>
+    <answer fraction="100" format="markdown"><text>Un faux, qui tient lieu d'implémentation en plus simple</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q12 (J6, ch. 07)</text></name>
+    <questiontext format="markdown">
+      <text>La table des réservations porte une contrainte d'unicité sur la salle et le début. Quel refus cette contrainte ne produit-elle jamais ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>L'unicité porte sur le couple de la salle et du début : elle attrape le doublon exact, pas un recouvrement d'une minute, qu'aucune contrainte de table n'exprime et qui reste au code. Le leurre est de croire la base capable de vérifier la règle entière. Chapitre à revoir : 07, section I.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Le doublon exact d'une réservation identique</text></answer>
+    <answer fraction="0" format="markdown"><text>La seconde réservation avec le même début</text></answer>
+    <answer fraction="100" format="markdown"><text>Le chevauchement partiel de deux plages</text></answer>
+    <answer fraction="0" format="markdown"><text>L'insertion d'une ligne copiée à l'identique</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q13 (J6, ch. 07)</text></name>
+    <questiontext format="markdown">
+      <text>Une suite verte tourne sur une base SQLite en mémoire. Quelle propriété de la production reste hors de sa portée ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Sans activation explicite des clés étrangères, la base de test accepte une réservation qui pointe vers une salle absente. Le leurre est la contrainte d'unicité, qui s'applique bien sur cette base et s'y vérifie. Chapitre à revoir : 07, section V.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="markdown"><text>Les clés étrangères, sans activation explicite</text></answer>
+    <answer fraction="0" format="markdown"><text>L'application des contraintes d'unicité</text></answer>
+    <answer fraction="0" format="markdown"><text>Le refus d'un effectif supérieur à la capacité</text></answer>
+    <answer fraction="0" format="markdown"><text>Le tri rendu par la clause de tri de la requête</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q14 (J6, ch. 08)</text></name>
+    <questiontext format="markdown">
+      <text>Un test affirme seulement 201 après une création. Un champ du corps est renommé et la suite reste verte. Que faut-il affirmer en plus ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>L'égalité d'ensembles attrape le renommage, la disparition d'un champ et son apparition. Le leurre est d'affirmer l'identifiant ou le message de succès, qui ne sont pas promis au client de la même façon. Chapitre à revoir : 08, section I.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Le nom de la fonction de route appelée</text></answer>
+    <answer fraction="0" format="markdown"><text>L'identifiant attribué à la ressource créée</text></answer>
+    <answer fraction="0" format="markdown"><text>La formulation exacte du message de succès</text></answer>
+    <answer fraction="0" format="markdown"><text>L'ordre des lignes de la collection rendue</text></answer>
+    <answer fraction="100" format="markdown"><text>L'ensemble exact des clés du corps rendu</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q15 (J6, ch. 08)</text></name>
+    <questiontext format="markdown">
+      <text>Un 422 se vérifie sans qu'aucune salle n'existe, tandis qu'un 409 dépend de l'état du service. Que doit faire le test du 409 ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Un 409 n'existe que si l'état s'y oppose : il faut créer la salle, puis la réserver sur la plage visée. Le leurre est de réutiliser la salle d'un test précédent, ce qui rend le 409 dépendant de l'ordre de la campagne. Chapitre à revoir : 08, section II.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="markdown"><text>Créer la salle, puis la réserver sur la plage</text></answer>
+    <answer fraction="0" format="markdown"><text>Réutiliser la salle laissée par un test précédent</text></answer>
+    <answer fraction="0" format="markdown"><text>Se contenter du code de statut, sans construire l'état</text></answer>
+    <answer fraction="0" format="markdown"><text>Lire la réponse d'un test de 422 déjà écrit</text></answer>
+  </question>
+
+  <question type="category">
+    <category><text>$course$/QCM formatif Tests logiciels (M4)/Jour 7 - Mesurer, préparer la recette et organiser la suite</text></category>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q16 (J7, ch. 09)</text></name>
+    <questiontext format="markdown">
+      <text>Toutes les instructions d'une fonction sont exécutées, sauf que l'issue d'un `if` n'a jamais été prise. Quelle mesure voit ce défaut ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Une condition a deux issues, et les instructions d'un `if` sans `else` peuvent toutes être atteintes sans que l'une des issues ait eu lieu. Le leurre est le taux de lignes, déjà à son maximum dans ce cas. Chapitre à revoir : 09, section I.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>La couverture de lignes, qui compte les instructions atteintes</text></answer>
+    <answer fraction="100" format="markdown"><text>La couverture de branches, qui compte les issues prises</text></answer>
+    <answer fraction="0" format="markdown"><text>Le nombre de tests verts, qui compte les promesses tenues</text></answer>
+    <answer fraction="0" format="markdown"><text>La colonne des lignes manquantes du rapport</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q17 (J7, ch. 10)</text></name>
+    <questiontext format="markdown">
+      <text>Un commanditaire écrit que le service doit empêcher les doubles réservations. Quelle reformulation est un critère qu'on peut trancher ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Un critère se tranche par une observation : un code de statut, un champ du corps, un état de la base. Le leurre est la formulation qui garde un mot d'intention comme robuste ou cohérent, qu'aucun test ne peut mettre en défaut. Chapitre à revoir : 10, section II.A.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Le service doit être robuste face aux demandes simultanées</text></answer>
+    <answer fraction="0" format="markdown"><text>Le service doit refuser les réservations en double, sans erreur</text></answer>
+    <answer fraction="100" format="markdown"><text>Une seconde demande sur la même plage rend 409</text></answer>
+    <answer fraction="0" format="markdown"><text>Le service doit rester fiable et cohérent en toutes circonstances</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q18 (J7, ch. 10)</text></name>
+    <questiontext format="markdown">
+      <text>Le cas de recette de la capacité est joué avec un effectif de six dans une salle qui en accueille huit. Pourquoi ne prouve-t-il rien ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>La borne est la seule valeur qui révèle une comparaison décalée : il faut jouer huit, puis neuf. Le leurre est de croire qu'un effectif valide éprouve la règle de capacité, alors qu'il reste sur le chemin normal. Chapitre à revoir : 10, section IV.A.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="100" format="markdown"><text>Il exerce le chemin normal, loin de la borne</text></answer>
+    <answer fraction="0" format="markdown"><text>Il manque la donnée d'un effectif négatif</text></answer>
+    <answer fraction="0" format="markdown"><text>Il aurait fallu une salle de capacité plus grande</text></answer>
+    <answer fraction="0" format="markdown"><text>Il ne vérifie pas le code de statut de la réponse</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q19 (J7, ch. 11)</text></name>
+    <questiontext format="markdown">
+      <text>Un test échoue environ une fois sur cinq. Quelle manipulation dit si le coupable est le test ou le code ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>Si l'échec disparaît à entrée contrôlée, le test est instable ; s'il persiste, le défaut est réel et se corrige dans le code. Le leurre est la marque d'échec attendu, qui range l'instabilité sans jamais la diagnostiquer. Chapitre à revoir : 11, section IV.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>Relancer la suite plusieurs fois et compter les échecs</text></answer>
+    <answer fraction="100" format="markdown"><text>Reproduire l'échec en contrôlant l'entrée du test</text></answer>
+    <answer fraction="0" format="markdown"><text>Marquer le test comme échec attendu pour la suite</text></answer>
+    <answer fraction="0" format="markdown"><text>Augmenter le délai d'attente avant l'assertion</text></answer>
+  </question>
+
+  <question type="multichoice">
+    <name><text>Formatif Tests logiciels - Q20 (J7, ch. 11)</text></name>
+    <questiontext format="markdown">
+      <text>Un test est mis en quarantaine avec la marque d'échec attendu et l'option stricte. Que se passe-t-il le jour où le défaut est corrigé ?</text>
+    </questiontext>
+    <generalfeedback format="markdown"><text>L'option stricte fait échouer la suite si le test se met à passer, ce qui force à lever la marque. Le leurre est de croire la quarantaine définitive : sans cette option, un test réparé reste marqué des mois sans que personne ne le sache. Chapitre à revoir : 11, section IV.B.</text></generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>1</shuffleanswers>
+    <answernumbering>abc</answernumbering>
+    <answer fraction="0" format="markdown"><text>La suite reste verte, et la marque devient obsolète</text></answer>
+    <answer fraction="0" format="markdown"><text>La suite signale une erreur, car le test est devenu inutile</text></answer>
+    <answer fraction="0" format="markdown"><text>Le test est ignoré, la marque le retire de la campagne</text></answer>
+    <answer fraction="100" format="markdown"><text>La suite échoue, car l'échec attendu ne se produit plus</text></answer>
+  </question>
+
+</quiz>
