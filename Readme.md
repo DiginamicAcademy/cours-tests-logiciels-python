@@ -18,9 +18,9 @@ couverture et automatisation.
 - **Titre visé** : concepteur développeur d'applications (CDA), RNCP37873.
 - **Auteur** : Robin Hotton.
 - **Place dans le cursus** : sixième module du cursus Python (7 cours,
-  18 journées). Il s'appuie sur les fondamentaux du langage et sur la
-  construction d'API, et précède le module qualité logicielle, CI/CD et
-  monitoring.
+  20 journées, dont 6 journées de prérequis). Il s'appuie sur les fondamentaux
+  du langage et sur la construction d'API, et précède le module qualité
+  logicielle, CI/CD et monitoring.
 
 ## Objectif
 
