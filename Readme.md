@@ -17,10 +17,11 @@ couverture et automatisation.
 - **Durée** : 3 jours.
 - **Titre visé** : concepteur développeur d'applications (CDA), RNCP37873.
 - **Auteur** : Robin Hotton.
-- **Place dans le cursus** : sixième module du cursus Python (7 cours,
+- **Place dans le cursus** : quatrième module du cursus Python (7 cours,
   20 journées, dont 6 journées de prérequis). Il s'appuie sur les fondamentaux
-  du langage et sur la construction d'API, et précède le module qualité
-  logicielle, CI/CD et monitoring.
+  du langage et sur le module de construction d'API qui le précède, et précède
+  le module qualité logicielle, CI/CD et monitoring ; les modules OWASP et
+  sécurité logicielle viennent ensuite.
 
 ## Objectif
 
@@ -31,6 +32,6 @@ doublures, mesurer la couverture et automatiser l'exécution des tests.
 
 ## État du support
 
-Le séquençage détaillé des trois journées est en cours d'analyse. Les
-chapitres seront publiés après validation du sommaire : cette page ne
-présente volontairement aucun plan de cours à ce stade.
+La place du module et ses trois journées sont fixées. Le découpage des
+chapitres suit la validation des sommaires ; les chapitres seront publiés
+ensuite. Cette page ne présente volontairement aucun plan de cours à ce stade.
