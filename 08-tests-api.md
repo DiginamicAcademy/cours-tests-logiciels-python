@@ -32,7 +32,7 @@ Une route est une promesse publique, fixée en quelques lignes : une méthode, u
 
 ### A. Ce qu'un client peut attendre
 
-Le socle tient en trois ressources. Une salle porte un nom et une capacité. Une réservation porte la salle, l'horodatage de début, celui de fin, un demandeur et un effectif. Il n'y a pas de créneau intermédiaire : une réservation occupe directement une plage dans une salle.
+Le socle tient en deux ressources. Une salle porte un nom et une capacité. Une réservation porte la salle, l'horodatage de début, celui de fin, un demandeur et un effectif. Il n'y a pas de créneau intermédiaire : une réservation occupe directement une plage dans une salle.
 
 | Méthode | Chemin | Corps envoyé | Succès | Refus |
 | --- | --- | --- | --- | --- |
@@ -55,11 +55,22 @@ Un test de contrat affirme la colonne de gauche. Il touche à celle de droite pa
 
 ### B. Un changement de schéma doit faire échouer la suite
 
-Voici le test que le module précédent laisse en héritage, et il est vert ; `CHARGE` y désigne une demande valide.
+Voici le test qu'une suite écrite au fil des chapitres précédents laisse volontiers, et il est vert. `CHARGE` est la constante du module de test, et `salle` la fixture du chapitre 05.
 
 ```python
-def test_reservation_creee_repond_201(client):
-    reponse = client.post("/reservations", json=CHARGE)
+# tests/test_api_reservations.py
+# Demande valide du socle ; salle_id est surcharge par la fixture quand le test cree la salle.
+CHARGE = {
+    "salle_id": 1,
+    "debut": "2027-01-11T09:00:00+01:00",
+    "fin": "2027-01-11T11:00:00+01:00",
+    "demandeur": "Groupe A",
+    "effectif": 6,
+}
+
+
+def test_reservation_creee_repond_201(client, salle):
+    reponse = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
     assert reponse.status_code == 201
 ```
 
@@ -68,8 +79,8 @@ Renommez `debut` en `debut_le` dans le modèle de réponse : ce test reste vert,
 La correction tient en une ligne, et c'est la plus rentable du chapitre : affirmer l'ensemble des clés.
 
 ```python
-def test_reservation_creee_rend_son_contrat(client):
-    reponse = client.post("/reservations", json=CHARGE)
+def test_reservation_creee_rend_son_contrat(client, salle):
+    reponse = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
 
     assert reponse.status_code == 201
     corps = reponse.json()
@@ -90,8 +101,11 @@ Un test de contrat se lit dans l'ordre du contrat : le statut, puis les en-tête
 Un `200` rend la ressource lue ou la collection demandée. Un `201` rend la ressource créée, `id` compris, et porte l'en-tête `Location`, l'adresse de ce qui vient d'être créé. Un `204` ne rend aucun corps.
 
 ```python
-def test_annulation_rend_204_sans_corps(client, reservation_creee):
-    reponse = client.delete(f"/reservations/{reservation_creee['id']}")
+def test_annulation_rend_204_sans_corps(client, salle):
+    creation = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
+    assert creation.status_code == 201
+
+    reponse = client.delete(f"/reservations/{creation.json()['id']}")
 
     assert reponse.status_code == 204
     assert reponse.content == b""
@@ -111,12 +125,12 @@ Trois refus, trois décisions. Un client qui ne les distingue pas ne peut pas se
 
 La distinction qui compte pour un test est celle du `422` et du `409`. Le premier ne dépend d'aucune donnée : on l'éprouve sans qu'aucune salle n'existe. Le second dépend de l'état : il faut avoir créé la salle puis l'avoir réservée sur la plage visée. Un test de `409` qui ne construit pas cet état mesure autre chose que ce qu'il annonce.
 
-Sur ce qu'on affirme du corps, une règle cinglante : le statut et le code métier, jamais la structure.
+Sur le corps d'un refus, une règle cinglante : le statut et le code métier, jamais la structure. Elle ne vaut que pour le refus : sur un `201`, c'est l'ensemble des clés qui s'affirme, comme la section I.B l'a montré.
 
 ```python
-def test_plage_deja_prise_rend_409(client, salle_creee):
+def test_plage_deja_prise_rend_409(client, salle):
     premiere = {
-        "salle_id": salle_creee["id"],
+        "salle_id": salle["id"],
         "debut": "2027-01-11T09:00:00+01:00",
         "fin": "2027-01-11T11:00:00+01:00",
         "demandeur": "Groupe A",
@@ -127,10 +141,12 @@ def test_plage_deja_prise_rend_409(client, salle_creee):
     reponse = client.post("/reservations", json={**premiere, "debut": "2027-01-11T10:00:00+01:00"})
 
     assert reponse.status_code == 409
-    assert "salle_indisponible" in reponse.text
+    corps = reponse.json()
+    assert corps["code"] == "salle_indisponible"
+    assert corps["message"]
 ```
 
-`salle_indisponible` est cherché dans le texte de la réponse, pas dans une clé nommée, et la section III en donne la raison : le socle ne rend pas encore ses erreurs sous une forme unique, et un test qui épingle la structure casse au premier alignement. Ce qui ne casse pas, et qui est la seule chose promise au client, c'est le code métier présent dans le corps. Le `404` échappe à la règle faute de code à porter : on s'y arrête au statut.
+Le code métier se lit sous la clé `code` de l'enveloppe d'erreur du socle, et le message s'affirme comme non vide : il informe, il n'est pas promis mot pour mot. Un programme branche sur `code`, personne ne branche sur une phrase. Le `404` échappe à la règle faute de code à porter : on s'y arrête au statut.
 
 ![Les trois familles de codes HTTP 2xx, 4xx et 5xx, ce que chacune rend, le corps attendu et l'assertion qui va avec](assets/codes-et-corps.svg)
 
@@ -164,13 +180,15 @@ Avant tout gestionnaire, une erreur de validation sort de FastAPI sous cette for
 
 `loc` est le chemin de l'erreur, écrit pour un programme : le premier segment dit d'où vient la valeur (`body`, `query` ou `path`), les suivants nomment le champ, et un indice apparaît dans une liste. `msg` est une phrase pour un humain, produite par la bibliothèque de validation, et qui change d'une version à l'autre : on ne l'affirme jamais.
 
-Le socle ramène parfois ce corps à une enveloppe maison, où `champ` reprend le chemin de `loc` sans son premier segment.
+Le socle ramène ce corps à son enveloppe d'erreur : les deux clés `code` et `message`, plus `details` pour une validation, où `champ` reprend le chemin de `loc` sans son premier segment.
 
 ```json
-{"code": "validation", "details": [{"champ": "effectif", "message": "Input should be greater than or equal to 1"}]}
+{"code": "validation",
+ "message": "Le corps de la requête ne respecte pas le contrat.",
+ "details": [{"champ": "effectif", "message": "Input should be greater than or equal to 1"}]}
 ```
 
-Les deux formes coexistent, et ce chapitre ne tranche pas ce qui n'est pas tranché. Ce qui survit aux deux, c'est le nom du champ fautif : dans `loc` d'un côté, dans `champ` de l'autre. On l'affirme comme une présence dans le texte.
+Le nom du champ fautif vit dans `champ`, et c'est la seule chose qu'affirme un test de refus de forme. Il le cherche dans le texte de la réponse plutôt que dans une clé, et c'est un choix : il porte sur le nom du champ, jamais sur la place que `details` lui donne. Une assertion écrite `details[0]["champ"]` suppose une erreur unique, alors qu'un corps vide en produit une par champ manquant.
 
 ```python
 def test_effectif_nul_signale_le_champ(client):
@@ -180,7 +198,7 @@ def test_effectif_nul_signale_le_champ(client):
     assert "effectif" in reponse.text
 ```
 
-Deux pièges coûtent chacun une heure. L'indexation d'abord : `detail[0]` suppose une seule erreur, alors qu'un corps vide en produit une par champ manquant, dans un ordre que rien ne garantit. Le statut ensuite : un refus de validation n'est pas un `400`. Le `422` dit que la requête est comprise et refusée ; exiger le `400` revient à réécrire le contrat au lieu de le vérifier.
+Deux pièges coûtent chacun une heure. L'indexation d'abord : `details[0]` suppose une seule erreur, alors qu'un corps vide en produit une par champ manquant, dans un ordre que rien ne garantit. Le statut ensuite : un refus de validation n'est pas un `400`. Le `422` dit que la requête est comprise et refusée ; exiger le `400` revient à réécrire le contrat au lieu de le vérifier.
 
 <a id="08-iv-pagination-filtres-et-idempotence"></a>
 
@@ -208,9 +226,9 @@ Un client qui n'a pas reçu de réponse renvoie sa requête : l'API doit s'en ac
 Le contrat tranche pour la réservation. Une salle ne porte qu'une réservation par plage horaire, et une demande qui chevauche une réservation existante rend `409` avec le code `salle_indisponible`. La même requête envoyée deux fois ne produit donc pas deux lignes, et le test affirme trois choses : les deux statuts, le code métier, le compte final.
 
 ```python
-def test_deux_fois_la_meme_reservation_n_en_cree_qu_une(client, salle_creee):
+def test_deux_fois_la_meme_reservation_n_en_cree_qu_une(client, salle):
     charge = {
-        "salle_id": salle_creee["id"],
+        "salle_id": salle["id"],
         "debut": "2027-01-11T09:00:00+01:00",
         "fin": "2027-01-11T11:00:00+01:00",
         "demandeur": "Groupe A",
@@ -222,9 +240,11 @@ def test_deux_fois_la_meme_reservation_n_en_cree_qu_une(client, salle_creee):
 
     assert premiere.status_code == 201
     assert seconde.status_code == 409
-    assert "salle_indisponible" in seconde.text
+    corps = seconde.json()
+    assert corps["code"] == "salle_indisponible"
+    assert corps["message"]
 
-    liste = client.get(f"/salles/{salle_creee['id']}/reservations").json()
+    liste = client.get(f"/salles/{salle['id']}/reservations").json()
     assert len(liste) == 1
     assert liste[0]["id"] == premiere.json()["id"]
 ```
@@ -244,6 +264,9 @@ Tout ce qui précède regarde l'API depuis un client. Ce dernier moment retourne
 Le socle de ce module ne sort pas sur le réseau, mais la frontière existe dès qu'une route dépend d'un service de disponibilité, d'un envoi de courriel ou d'un référentiel externe. Le principe tient en une phrase : une réponse tierce est une donnée non fiable, et elle se valide à l'entrée comme un corps de requête.
 
 ```python
+from app.erreurs import ErreurMetier
+
+
 class ServiceIndisponible(ErreurMetier):
     """Le service tiers a repondu, mais pas selon son contrat."""
 
@@ -253,11 +276,11 @@ class ServiceIndisponible(ErreurMetier):
 
 Un modèle de lecture déclare les quatre champs attendus, et la validation tient en un appel, `DisponibiliteSalle.model_validate(charge)`, qui lève une erreur dès que la forme ne convient pas. L'exercice 17 en écrit l'adaptateur complet et ses tests.
 
-Trois décisions se lisent dans ce dispositif. Le `502` plutôt qu'un `500` : le premier dit que le serveur amont a rendu quelque chose d'inutilisable, le second que votre code a échoué, et le client sait ainsi qu'il peut réessayer. L'exception passe par la classe de base du parcours, si bien que le gestionnaire enregistré une fois rend le corps d'erreur sans que ce service sache rien du transport. Et le message nomme les champs manquants, ce qui distingue un refus exploitable d'un refus décoratif.
+Trois décisions se lisent dans ce dispositif. Le `502` plutôt qu'un `500` est une convention de ce parcours, pas une règle : la RFC 9110 (le document de normalisation de l'Internet Engineering Task Force, l'IETF) réserve `502` à une passerelle qui reçoit d'un amont une réponse inutilisable, et ce service est ici appelé en direct. La convention garde deux usages, elle sépare dans les journaux un amont fautif d'un défaut de votre code, et elle annonce au client qu'un nouvel essai a un sens ; un autre projet prendrait `500`, ou `503` pour dire que le service est momentanément indisponible. L'exception passe ensuite par la classe de base `ErreurMetier`, celle du chapitre 07 importée depuis `app.erreurs`, si bien que le gestionnaire enregistré une fois rend le corps d'erreur sans que ce service sache rien du transport. Et le message nomme les champs manquants, ce qui distingue un refus exploitable d'un refus décoratif.
 
 Le test, lui, porte sur l'adaptateur et non sur une route, puisque aucune route du contrat ne l'appelle : on vérifie le contrat qu'on a écrit à l'endroit où il est écrit, plutôt que d'inventer une route pour avoir un client à interroger.
 
-> ⚠️ Deux formes d'enveloppe dans le socle. Les refus métier sortent avec `code` et `message` à certains endroits du parcours, et avec `detail` seul à d'autres : ce n'est pas une décision, c'est un écart non tranché. Tant qu'il dure, un test de refus affirme le statut et la présence du code métier dans le corps, jamais la structure de ce corps. Le jour où l'enveloppe sera unique, les assertions gagneront en précision sans être réécrites : c'est l'avantage d'avoir affirmé la promesse plutôt que la mise en forme.
+> ℹ️ Une seule enveloppe. Tout refus du socle sort sous la forme `{code, message}`, et un refus de validation y ajoute `details`. Un test de refus affirme donc le statut, le `code` métier et un message non vide, sans crainte d'une prochaine retouche : le code est le contrat, le message est libre. L'absence est la seule exception, elle garde `detail` seul, et c'est pourquoi le `404` se vérifie par son statut.
 
 <a id="08-exercices"></a>
 
@@ -331,7 +354,9 @@ def test_plages_qui_se_chevauchent_rendent_409(client):
     )
 
     assert reponse.status_code == 409
-    assert "salle_indisponible" in reponse.text
+    corps = reponse.json()
+    assert corps["code"] == "salle_indisponible"
+    assert corps["message"]
 
 
 def test_effectif_nul_rend_422_sur_le_champ(client):
@@ -343,7 +368,7 @@ def test_effectif_nul_rend_422_sur_le_champ(client):
     assert "effectif" in reponse.text
 ```
 
-Trois points de méthode. Les appels d'appui affirment eux-mêmes le `201` de la salle, sans quoi une préparation ratée produirait un `404` sur le test suivant et l'échec désignerait la mauvaise ligne. Le test du `422` envoie `salle_id: 1` sans qu'aucune salle n'existe, et c'est volontaire : le refus de validation sort avant votre code, donc l'état du serveur n'a aucune importance, et créer la salle d'abord vérifierait la même chose pour deux appels de plus. Le test du `409` construit son état, une réservation posée puis une seconde qui la chevauche : sa plage commence avant la fin de la première, c'est là que le conflit naît, et c'est cette plage-là qu'un code naïf laisse passer. Enfin, le corps n'est affirmé que là où le contrat le promet : l'ensemble des clés sur un `201`, le code métier sur un `409`, le nom du champ sur un `422`, et rien du tout sur un `404`.
+Trois points de méthode. Les appels d'appui affirment eux-mêmes le `201` de la salle, sans quoi une préparation ratée produirait un `404` sur le test suivant et l'échec désignerait la mauvaise ligne. Le test du `422` envoie `salle_id: 1` sans qu'aucune salle n'existe, et c'est volontaire : le refus de validation sort avant votre code, donc l'état du serveur n'a aucune importance, et créer la salle d'abord vérifierait la même chose pour deux appels de plus. Le test du `409` construit son état, une réservation posée puis une seconde qui la chevauche : sa plage commence avant la fin de la première, c'est là que le conflit naît, et c'est cette plage-là qu'un code naïf laisse passer. Enfin, le corps n'est affirmé que là où le contrat le promet : l'ensemble des clés sur un `201`, le code métier et un message non vide sur un `409`, le nom du champ sur un `422` (cherché dans le texte, par choix), et rien du tout sur un `404`.
 
 </details>
 

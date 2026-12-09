@@ -44,7 +44,7 @@ HTTP (HyperText Transfer Protocol) ni FastAPI :
 ```python
 # app/services/reservations.py - extrait
 def reservations_de_la_salle(session: Session, salle_id: int) -> list[Reservation]:
-    """Rend les réservations d'une salle, de la plus proche à la plus lointaine."""
+    """Rend les réservations d'une salle, de la première à la dernière."""
     requete = select(Reservation).where(Reservation.salle_id == salle_id)
     return list(session.exec(requete.order_by(Reservation.debut)).all())
 ```
@@ -113,13 +113,17 @@ SQLModel.metadata.create_all(MOTEUR_TEST)
 C'est la stratégie du module précédent, et la plus simple à défendre : elle ne suppose rien du
 code traversé, et elle efface aussi bien les lignes que les identifiants.
 
-La transaction par test ouvre une connexion, y rattache la session par
-`Session(bind=connexion)` et laisse la fermeture annuler le travail. Elle est plus rapide, et
-sa condition est stricte : elle ne défait que ce qui n'a pas été validé. Dès qu'une route
-appelle `session.commit()`, la transaction de la connexion est validée, la fermeture ne
-l'annule plus, et le test suivant hérite d'une base qui n'est plus vide. Rattacher une session
-à une transaction extérieure malgré des validations intermédiaires demande un point de
-sauvegarde, hors du programme de ce cours.
+La transaction par test ouvre une connexion, la met en transaction et y rattache la session par
+`Session(bind=connexion)`. Elle est plus rapide, mais sa condition est stricte, et elle ne se
+lit pas comme une fermeture qui annule tout : avec la valeur par défaut de
+`join_transaction_mode`, la session rejoint la transaction de la connexion sans ouvrir la sienne
+et sans poser de point de sauvegarde. Un `session.commit()` dans une route achève donc la
+session sans rien valider de la connexion, et un `session.close()` ne touche pas la transaction
+extérieure. C'est le nettoyage qui doit l'annuler par un `rollback` explicite, puis fermer la
+connexion : sinon la transaction reste ouverte, et le test suivant lit les lignes du précédent.
+Supporter de vraies validations intermédiaires demande l'inverse, une session qui pose son
+propre point de sauvegarde (`join_transaction_mode="create_savepoint"`), hors du programme de ce
+cours.
 
 Une seule stratégie pour toute la suite : deux familles qui cohabitent se contredisent.
 

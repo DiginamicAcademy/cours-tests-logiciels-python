@@ -48,12 +48,9 @@ mesure ne lit pas.
 
 ```python
 # app/services/reservations.py
-from app.models import Salle
-
-
-def places_restantes(salle: Salle, prises: int) -> int:
+def places_restantes(salle: dict, prises: int) -> int:
     """Nombre de places libres pour une salle, jamais négatif."""
-    restantes = salle.capacite - prises
+    restantes = salle["capacite"] - prises
     if restantes < 0:
         restantes = 0
     return restantes
@@ -61,13 +58,13 @@ def places_restantes(salle: Salle, prises: int) -> int:
 
 # tests/test_reservations.py
 def test_places_restantes_sur_une_salle_a_moitie_pleine(salle):
-    assert places_restantes(salle, 10) == 10
+    assert places_restantes(salle, 4) == 4
 ```
 
-Le test exerce la fonction sur une fixture `salle` de vingt places : il exécute
-l'affectation, la condition et le `return`, jamais l'affectation de la seconde ligne
-du corps, faute d'entrées où les prises dépassent la capacité. Le rapport ne dit pas
-que la règle est fausse, il dit qu'elle n'a jamais servi.
+Le test exerce la fonction sur la fixture `salle` du chapitre 05, une salle de huit
+places : il exécute l'affectation, la condition et le `return`, jamais l'affectation
+de la seconde ligne du corps, faute d'entrées où les prises dépassent la capacité. Le
+rapport ne dit pas que la règle est fausse, il dit qu'elle n'a jamais servi.
 
 ### B. La branche qu'aucun test n'a prise
 
@@ -154,22 +151,27 @@ source = ["app"]
 [tool.coverage.report]
 show_missing = true
 fail_under = 80
-exclude_lines = [
-    "pragma: no cover",
-    "if TYPE_CHECKING:",
+exclude_also = [
+    "raise NotImplementedError",
 ]
 ```
 
 `branch = true` demande la mesure de branches pour toute campagne, `show_missing`
 rend la colonne des manques permanente, `fail_under` fixe le seuil : sous le taux
-déclaré, la campagne échoue et l'intégration continue voit un rouge. `exclude_lines`
-énumère les lignes qu'on ne veut pas compter.
+déclaré, la campagne échoue et l'intégration continue voit un rouge. `exclude_also`
+allonge la liste des lignes qu'on ne veut pas compter. Écrite à sa place,
+`exclude_lines` ne l'allonge pas mais la remplace : les exclusions par défaut de
+l'outil, dont `pragma: no cover` et `if TYPE_CHECKING:`, disparaissent alors de la
+mesure.
 
-Le greffon lit `.coveragerc` par défaut, donc pour rester dans `pyproject.toml` il
-faut passer `--cov-config=pyproject.toml`. `--cov-fail-under=80` pose le seuil
-d'une campagne sans toucher au fichier, pour essayer un seuil avant de l'adopter.
-Le seuil se choisit d'ailleurs en regardant le taux obtenu puis en le fixant juste
-en dessous : posé avant la première mesure, ce n'est qu'une opinion.
+coverage lit sa configuration sans qu'on lui dise où : à défaut de `.coveragerc`, il
+essaie `.coveragerc.toml`, `setup.cfg`, `tox.ini` puis `pyproject.toml`, et retient le
+premier fichier qui porte des réglages de couverture. La section `[tool.coverage]` de
+`pyproject.toml` suffit donc, et `--cov-config` ne sert qu'à départager plusieurs de
+ces fichiers dans un même dépôt, en désignant celui qui fait foi. `--cov-fail-under=80`
+pose le seuil d'une campagne sans toucher au fichier, pour essayer un seuil avant de
+l'adopter. Le seuil se choisit d'ailleurs en regardant le taux obtenu puis en le fixant
+juste en dessous : posé avant la première mesure, ce n'est qu'une opinion.
 
 <a id="09-iii-lire-un-rapport-et-trouver-l-angle-mort"></a>
 
@@ -188,29 +190,18 @@ déjà.
 
 ```python
 # app/services/reservations.py
-from app.models import Salle
+from app.erreurs import ErreurMetier
 
 
-class RefusMetier(Exception):
-    """Refus métier, rendu par l'enveloppe code et message du socle."""
-
-    code = "refus"
-    statut = 409
-
-    def __init__(self, message: str) -> None:
-        super().__init__(message)
-        self.message = message
-
-
-class CapaciteDepassee(RefusMetier):
+class CapaciteDepassee(ErreurMetier):
     code = "capacite_depassee"
 
 
-def verifier_effectif(salle: Salle, effectif: int) -> None:
+def verifier_effectif(salle: dict, effectif: int) -> None:
     """Refuse un effectif supérieur à ce que la salle accueille."""
-    if effectif > salle.capacite:
+    if effectif > salle["capacite"]:
         raise CapaciteDepassee(
-            f"La salle {salle.nom} accueille {salle.capacite} personnes au "
+            f"La salle {salle['nom']} accueille {salle['capacite']} personnes au "
             f"maximum, {effectif} demandées."
         )
 ```
@@ -221,22 +212,45 @@ def verifier_effectif(salle: Salle, effectif: int) -> None:
 | le corps du `if not nom` | garde défensive | le modèle accepte-t-il un demandeur vide ? |
 
 La seconde ligne est la plus instructive : le modèle borne `demandeur` entre un et
-quatre-vingts caractères, une chaîne vide n'entre jamais et la garde est
-inatteignable par l'API. Un test unitaire qui la couvre et sa suppression se
-défendent tous deux ; ce qui ne se défend pas, c'est de la laisser sans décision
-écrite. Le rapport contrôle ainsi rétroactivement le plan de test : une instruction
-manquante sans scénario signale un trou dans l'analyse du besoin.
+quatre-vingts caractères, donc une chaîne vide n'entre jamais. Une chaîne faite
+d'espaces, elle, compte pour un caractère : elle passe la validation, puis se réduit
+à rien une fois les espaces retirés, si bien que la garde reste atteignable par
+l'API. Un test qui la couvre et un refus de ces chaînes au modèle se défendent tous
+deux ; ce qui ne se défend pas, c'est de la laisser sans décision écrite. Le rapport
+contrôle ainsi rétroactivement le plan de test : une instruction manquante sans
+scénario signale un trou dans l'analyse du besoin.
 
 ### B. La branche partielle
 
 Les branches partielles se traitent après les lignes manquantes, parce qu'elles
-sont plus difficiles à interpréter. Deux conditions dans une même expression en
-produisent presque toujours une : la fonction `reservation_annulable` du socle
-s'écrit `return reservation.debut > maintenant and reservation.effectif > 0`.
+sont plus difficiles à interpréter. Une condition dont les deux issues mènent à
+deux endroits différents du fichier en produit une dès qu'une seule de ces issues
+est exercée. Le socle en donne le cas courant : une réservation dont la plage a
+commencé ne s'annule plus, et le refus rend 409 `annulation_tardive`.
 
-Une campagne dont tous les tests portent sur un effectif positif produit une
-branche partielle sur la seconde condition : l'issue `effectif <= 0` n'a jamais
-été évaluée, sans qu'aucune instruction ne manque.
+```python
+# app/services/reservations.py
+from datetime import datetime
+
+from app.erreurs import AnnulationTardive
+from app.models import Reservation
+
+
+def verifier_annulation(reservation: Reservation, maintenant: datetime) -> None:
+    """Refuse l'annulation d'une réservation dont la plage a commencé."""
+    if reservation.debut <= maintenant:
+        raise AnnulationTardive(
+            "Une réservation dont la plage a commencé ne peut plus être annulée."
+        )
+```
+
+Écrite sur une seule ligne, la condition ne montrerait rien de tel : un `return`
+unique n'offre qu'une destination, et les deux issues y aboutissent au même endroit.
+Une campagne dont tous les tests annulent une plage à venir n'exerce que la sortie
+silencieuse : la condition est notée à issue incomplète, et la levée du refus
+apparaît dans la colonne des manques. Les deux colonnes se lisent ensemble, l'une
+nommant l'instruction jamais exécutée, l'autre la condition dont une issue n'a
+jamais été prise.
 
 Le réflexe utile est de séparer avant de couvrir : deux conditions successives
 donnent deux tests nommés, là où une expression unique donne une branche illisible.
@@ -259,7 +273,7 @@ comptera exactement comme un test qui vérifie.
 # tests/test_api_reservations.py
 def test_creation_renvoie_201(client, salle):
     reponse = client.post("/reservations", json={
-        "salle_id": salle.id,
+        "salle_id": salle["id"],
         "debut": "2027-01-11T09:00:00+01:00",
         "fin": "2027-01-11T11:00:00+01:00",
         "demandeur": "Robin Hotton",
@@ -324,33 +338,35 @@ et sa date.
 ### Exercice 18 - Mesurer une suite, lire le rapport et nommer deux angles morts
 
 Le fichier `app/services/reservations.py` contient, écrit dans ce chapitre, les
-fonctions `places_restantes`, `normaliser_demandeur` et `verifier_effectif` avec
-les classes `RefusMetier` et `CapaciteDepassee`, plus une fonction `verifier_periode`
-qui refuse une période où `fin <= debut`. Quatre tests les exercent.
+fonctions `places_restantes`, `normaliser_demandeur` et `verifier_effectif`, avec la
+classe `CapaciteDepassee` dérivée d'`ErreurMetier`. Trois tests les exercent, dont
+deux demandent la fixture `salle` : elle n'est pas redéfinie dans le fichier de test,
+elle vient du `conftest.py` du chapitre 05.
 
 ```python
-# tests/test_reservations.py
-from datetime import datetime
-
+# tests/conftest.py - la fixture du chapitre 05
 import pytest
-
-from app.models import Salle
-from app.services.reservations import (
-    RefusMetier,
-    normaliser_demandeur,
-    places_restantes,
-    verifier_effectif,
-    verifier_periode,
-)
 
 
 @pytest.fixture
-def salle() -> Salle:
-    return Salle(id=1, nom="A1", capacite=20)
+def salle(client):
+    """Rend une salle enregistrée, que le test n'a pas créée lui-même."""
+    reponse = client.post("/salles", json={"nom": "Arago", "capacite": 8})
+    assert reponse.status_code == 201, reponse.json()
+    return reponse.json()
+```
+
+```python
+# tests/test_reservations.py
+from app.services.reservations import (
+    normaliser_demandeur,
+    places_restantes,
+    verifier_effectif,
+)
 
 
 def test_places_restantes_sur_une_salle_a_moitie_pleine(salle):
-    assert places_restantes(salle, 10) == 10
+    assert places_restantes(salle, 4) == 4
 
 
 def test_normaliser_un_demandeur_entoure_d_espaces():
@@ -359,11 +375,6 @@ def test_normaliser_un_demandeur_entoure_d_espaces():
 
 def test_effectif_dans_les_bornes(salle):
     assert verifier_effectif(salle, 5) is None
-
-
-def test_periode_inversee_refusee():
-    with pytest.raises(RefusMetier):
-        verifier_periode(datetime(2027, 1, 11, 11), datetime(2027, 1, 11, 9))
 ```
 
 1. Lancez la campagne avec `--cov=app --cov-branch --cov-report=term-missing`,
@@ -381,7 +392,7 @@ def test_periode_inversee_refusee():
 la dernière ligne, `TOTAL`, agrège les fichiers ; c'est la liste des manques qu'on
 recopie, le compte exact dépendant de la version de l'outil.
 
-**2. Les manques, nommés.** Trois instructions jamais exécutées, quatre conditions
+**2. Les manques, nommés.** Trois instructions jamais exécutées, trois conditions
 à issue incomplète.
 
 | Où | Ce qui manque | Type | Scénario correspondant |
@@ -390,21 +401,23 @@ recopie, le compte exact dépendant de la version de l'outil.
 | `normaliser_demandeur` | l'affectation `nom = "anonyme"` | instruction | un demandeur vide ou fait d'espaces |
 | `verifier_effectif` | la levée de `CapaciteDepassee` | instruction | un effectif supérieur à la capacité |
 | `places_restantes` | la condition `if restantes < 0` | branche | le cas où les prises dépassent |
-| `normaliser_demandeur` | la condition `if not nom` | branche | le cas où le nom est renseigné |
-| `verifier_effectif` | la condition `if effectif > salle.capacite` | branche | l'effectif qui tient dans la salle |
-| `verifier_periode` | la condition `if fin <= debut` | branche | la période qui progresse |
+| `normaliser_demandeur` | la condition `if not nom` | branche | un demandeur vide ou fait d'espaces |
+| `verifier_effectif` | la condition `if effectif > salle["capacite"]` | branche | un effectif supérieur à la capacité |
 
 **3. Deux angles morts, et leur décision.** La levée de `CapaciteDepassee` est une
 instruction manquante sur une règle métier : le contrat promet un 409 de code
 `capacite_depassee` quand l'effectif dépasse la salle, et aucun test ne l'exerce,
-donc elle vaut un test. Le corps du `if not nom` est une branche défensive qu'une
-chaîne vide n'atteint jamais : il ne vaut pas un test mais une décision, garder la
-garde et l'écrire, ou la retirer.
+donc elle vaut un test. Le corps du `if not nom` est une garde qu'une chaîne vide
+n'atteint jamais, le modèle la refusant avant, mais qu'un demandeur fait d'espaces
+atteint, puisque les espaces se réduisent à rien : il vaut donc une décision écrite,
+garder la garde et la tester, ou refuser ces chaînes au modèle.
 
 **4. Lequel en premier.** La capacité : c'est un refus du contrat, visible de
 l'utilisateur, et une erreur y produit un 500 ou une réservation acceptée.
 
 ```python
+import pytest
+
 from app.services.reservations import CapaciteDepassee
 
 
@@ -435,16 +448,16 @@ CORPS = {
 
 
 def test_creation_renvoie_201(client, salle):
-    reponse = client.post("/reservations", json={**CORPS, "salle_id": salle.id})
+    reponse = client.post("/reservations", json={**CORPS, "salle_id": salle["id"]})
     assert reponse.status_code == 201
 
 
 def test_creation_ecrit_la_reservation(client, salle, session):
-    reponse = client.post("/reservations", json={**CORPS, "salle_id": salle.id})
+    reponse = client.post("/reservations", json={**CORPS, "salle_id": salle["id"]})
     assert reponse.status_code == 201
     assert reponse.headers["location"].endswith(str(reponse.json()["id"]))
     assert reponse.json()["demandeur"] == "Robin Hotton"
-    assert session.exec(select(Reservation)).one().salle_id == salle.id
+    assert session.exec(select(Reservation)).one().salle_id == salle["id"]
 ```
 
 1. Désignez le test qui n'apporte rien, et dites ce qui le rend redondant.
@@ -470,7 +483,7 @@ Aucune, donc il est à retirer.
 def test_effectif_superieur_a_la_capacite_refuse(client, salle):
     reponse = client.post(
         "/reservations",
-        json={**CORPS, "salle_id": salle.id, "effectif": 21},
+        json={**CORPS, "salle_id": salle["id"], "effectif": 21},
     )
 
     assert reponse.status_code == 409
@@ -479,7 +492,7 @@ def test_effectif_superieur_a_la_capacite_refuse(client, salle):
     assert "21" in corps["message"]
 ```
 
-La fixture `salle` porte une capacité de vingt : un effectif de vingt et un
+La fixture `salle` porte une capacité de huit : un effectif de vingt et un
 déclenche le refus, et les trois assertions couvrent le statut, le code et le message.
 
 **3. Ce qu'il ajoute, et à quoi.** Au rapport, peu de choses : la levée de
