@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" role="img" aria-labelledby="titre-doublures">
+  <title id="titre-doublures">Les cinq doublures de test, ce que chacune rend au test et ce qu'elle ne prouve plus</title>
+  <defs>
+    <style>
+      .noeud { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .titre { fill: #1f2328; font-family: sans-serif; font-size: 19px; font-weight: bold; }
+      .etiquette { fill: #1f2328; font-family: sans-serif; font-size: 15px; font-weight: bold; }
+      .detail { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .lien { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+      .trait { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+      .ligne { fill: #f2f2f7; }
+    </style>
+  </defs>
+
+  <text class="lien" x="44" y="40">Doublure</text>
+  <text class="lien" x="280" y="40">Ce qu'elle rend au test</text>
+  <text class="lien" x="670" y="40">Ce qu'elle ne prouve pas</text>
+  <path class="trait" d="M 30 54 L 950 54"/>
+
+  <rect class="ligne" x="28" y="64" width="924" height="72" rx="6"/>
+  <text class="etiquette" x="44" y="94">bouchon factice</text>
+  <text class="detail" x="44" y="116">(dummy)</text>
+  <text class="detail" x="280" y="94">une place remplie :</text>
+  <text class="detail" x="280" y="116">l'appel devient possible</text>
+  <text class="detail" x="670" y="94">rien de son usage :</text>
+  <text class="detail" x="670" y="116">le code ne le lit jamais</text>
+
+  <text class="etiquette" x="44" y="166">bouchon</text>
+  <text class="detail" x="44" y="188">(stub)</text>
+  <text class="detail" x="280" y="166">une réponse fixée d'avance,</text>
+  <text class="detail" x="280" y="188">sans aucune logique</text>
+  <text class="detail" x="670" y="166">le comportement réel</text>
+  <text class="detail" x="670" y="188">de la dépendance</text>
+
+  <rect class="ligne" x="28" y="208" width="924" height="72" rx="6"/>
+  <text class="etiquette" x="44" y="238">faux</text>
+  <text class="detail" x="44" y="260">(fake)</text>
+  <text class="detail" x="280" y="238">une implémentation simple</text>
+  <text class="detail" x="280" y="260">qui fonctionne vraiment</text>
+  <text class="detail" x="670" y="238">les détails de l'original :</text>
+  <text class="detail" x="670" y="260">ordre, erreurs, transaction</text>
+
+  <text class="etiquette" x="44" y="310">espion</text>
+  <text class="detail" x="44" y="332">(spy)</text>
+  <text class="detail" x="280" y="310">la trace des appels reçus,</text>
+  <text class="detail" x="280" y="332">puis l'original fait le travail</text>
+  <text class="detail" x="670" y="310">l'usage fait de la réponse :</text>
+  <text class="detail" x="670" y="332">il n'affirme que l'appel</text>
+
+  <rect class="ligne" x="28" y="352" width="924" height="72" rx="6"/>
+  <text class="etiquette" x="44" y="382">simulacre</text>
+  <text class="detail" x="44" y="404">(mock)</text>
+  <text class="detail" x="280" y="382">un verdict sur l'interaction :</text>
+  <text class="detail" x="280" y="404">échoue si l'appel attendu manque</text>
+  <text class="detail" x="670" y="382">l'intégration ; il casse</text>
+  <text class="detail" x="670" y="404">au premier refactor légitime</text>
+
+  <text class="detail" x="30" y="448">Une doublure se justifie par ce qu'elle retire du test : ce qu'on remplace n'est plus éprouvé, et il faut le dire.</text>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" role="img" aria-labelledby="titre-lignes-branches">
+  <title id="titre-lignes-branches">La même fonction mesurée en couverture de lignes puis en couverture de branches, et ce que chaque mesure laisse passer</title>
+  <defs>
+    <marker id="pointe-mesure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+    <style>
+      .noeud { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .sortie { fill: #f7f3ff; stroke: #9d6d0e; stroke-width: 2; stroke-dasharray: 6 4; }
+      .titre { fill: #1f2328; font-family: sans-serif; font-size: 19px; font-weight: bold; }
+      .etiquette { fill: #1f2328; font-family: sans-serif; font-size: 15px; font-weight: bold; }
+      .detail { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .lien { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+      .trait { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+      .code { fill: #1f2328; font-family: monospace; font-size: 14px; }
+      .point { fill: #7c5ce6; }
+    </style>
+  </defs>
+
+  <text class="detail" x="20" y="36">La même fonction, deux tests : fin antérieure au début et effectif au-delà de la capacité, les deux à la fois.</text>
+
+  <text class="titre" x="20" y="76">Couverture de lignes</text>
+  <text class="titre" x="500" y="76">Couverture de branches</text>
+
+  <circle class="point" cx="40" cy="115" r="5"/>
+  <circle class="point" cx="40" cy="141" r="5"/>
+  <circle class="point" cx="40" cy="167" r="5"/>
+  <circle class="point" cx="40" cy="193" r="5"/>
+  <circle class="point" cx="40" cy="219" r="5"/>
+  <circle class="point" cx="40" cy="245" r="5"/>
+
+  <text class="code" x="56" y="120">ok = True</text>
+  <text class="code" x="56" y="146">if fin &lt;= debut:</text>
+  <text class="code" x="56" y="172">    ok = False</text>
+  <text class="code" x="56" y="198">if effectif &gt; capacite:</text>
+  <text class="code" x="56" y="224">    ok = False</text>
+  <text class="code" x="56" y="250">return ok</text>
+
+  <text class="detail" x="20" y="290">Toutes les instructions ont été atteintes :</text>
+  <text class="detail" x="20" y="312">la mesure de lignes ne signale rien.</text>
+
+  <rect class="noeud" x="520" y="110" width="200" height="42" rx="6"/>
+  <text class="detail" x="620" y="137" text-anchor="middle">fin &lt;= debut ?</text>
+  <rect class="noeud" x="740" y="104" width="180" height="28" rx="6"/>
+  <text class="detail" x="752" y="123">corps, pris</text>
+  <rect class="sortie" x="740" y="140" width="180" height="28" rx="6"/>
+  <text class="detail" x="752" y="159">saut, jamais pris</text>
+  <path class="trait" d="M 722 122 L 736 118" marker-end="url(#pointe-mesure)"/>
+  <path class="trait" d="M 722 140 L 736 150" marker-end="url(#pointe-mesure)"/>
+
+  <path class="trait" d="M 620 152 L 620 226" marker-end="url(#pointe-mesure)"/>
+  <text class="detail" x="630" y="196">la suite</text>
+
+  <rect class="noeud" x="520" y="230" width="200" height="42" rx="6"/>
+  <text class="detail" x="620" y="257" text-anchor="middle">effectif &gt; capacite ?</text>
+  <rect class="noeud" x="740" y="224" width="180" height="28" rx="6"/>
+  <text class="detail" x="752" y="243">corps, pris</text>
+  <rect class="sortie" x="740" y="260" width="180" height="28" rx="6"/>
+  <text class="detail" x="752" y="279">saut, jamais pris</text>
+  <path class="trait" d="M 722 242 L 736 238" marker-end="url(#pointe-mesure)"/>
+  <path class="trait" d="M 722 260 L 736 270" marker-end="url(#pointe-mesure)"/>
+
+  <text class="detail" x="500" y="330">Les deux sauts n'ont jamais été pris :</text>
+  <text class="detail" x="500" y="352">le chemin qui accepte n'a pas été décidé.</text>
+
+  <text class="detail" x="20" y="400">La couverture de lignes compte les instructions atteintes ; celle de branches, les issues de condition empruntées.</text>
+  <text class="detail" x="20" y="424">Une instruction atteinte prouve qu'elle a été exécutée sans exception, pas qu'elle a rendu la bonne valeur.</text>
+  <text class="detail" x="20" y="448">Deux tests qui constatent tous deux un refus passent aussi sur une fonction qui refuse tout.</text>
+</svg>

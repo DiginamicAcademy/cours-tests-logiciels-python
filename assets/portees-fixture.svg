@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="400" viewBox="0 0 980 400" role="img" aria-labelledby="titre-portees">
+  <title id="titre-portees">Portées function, module et session d'une fixture, vues sur une campagne de quatre tests répartis en deux fichiers</title>
+  <defs>
+    <marker id="pointe-portees" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+    <style>
+      .noeud { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .titre { fill: #1f2328; font-family: sans-serif; font-size: 19px; font-weight: bold; }
+      .etiquette { fill: #1f2328; font-family: sans-serif; font-size: 15px; font-weight: bold; }
+      .detail { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .lien { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+      .trait { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+      .grille { stroke: #f2f2f7; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+
+  <path class="trait" d="M 300 46 L 940 46"/>
+  <path class="trait" d="M 300 38 L 300 52"/>
+  <path class="trait" d="M 620 38 L 620 52"/>
+  <path class="trait" d="M 940 38 L 940 52"/>
+  <text class="detail" x="460" y="34" text-anchor="middle">fichier A</text>
+  <text class="detail" x="780" y="34" text-anchor="middle">fichier B</text>
+
+  <path class="grille" d="M 460 60 L 460 290"/>
+  <path class="grille" d="M 620 60 L 620 290"/>
+  <path class="grille" d="M 780 60 L 780 290"/>
+
+  <text class="detail" x="380" y="76" text-anchor="middle">test 1</text>
+  <text class="detail" x="540" y="76" text-anchor="middle">test 2</text>
+  <text class="detail" x="700" y="76" text-anchor="middle">test 3</text>
+  <text class="detail" x="860" y="76" text-anchor="middle">test 4</text>
+
+  <text class="etiquette" x="40" y="104">function</text>
+  <text class="detail" x="40" y="124">un exemplaire par test</text>
+  <rect class="noeud" x="306" y="90" width="148" height="40" rx="6"/>
+  <rect class="noeud" x="466" y="90" width="148" height="40" rx="6"/>
+  <rect class="noeud" x="626" y="90" width="148" height="40" rx="6"/>
+  <rect class="noeud" x="786" y="90" width="148" height="40" rx="6"/>
+  <text class="detail" x="380" y="115" text-anchor="middle">créée et défaite</text>
+  <text class="detail" x="540" y="115" text-anchor="middle">créée et défaite</text>
+  <text class="detail" x="700" y="115" text-anchor="middle">créée et défaite</text>
+  <text class="detail" x="860" y="115" text-anchor="middle">créée et défaite</text>
+
+  <text class="etiquette" x="40" y="174">module</text>
+  <text class="detail" x="40" y="194">un par fichier de test</text>
+  <rect class="noeud" x="302" y="160" width="316" height="40" rx="6"/>
+  <rect class="noeud" x="622" y="160" width="316" height="40" rx="6"/>
+  <text class="detail" x="460" y="185" text-anchor="middle">créée une fois</text>
+  <text class="detail" x="780" y="185" text-anchor="middle">créée une fois</text>
+
+  <text class="etiquette" x="40" y="244">session</text>
+  <text class="detail" x="40" y="264">un par campagne</text>
+  <rect class="noeud" x="302" y="230" width="636" height="40" rx="6"/>
+  <text class="detail" x="620" y="255" text-anchor="middle">créée une fois pour toute la campagne</text>
+
+  <path class="trait" d="M 300 300 L 940 300" marker-end="url(#pointe-portees)"/>
+  <text class="detail" x="620" y="292" text-anchor="middle">ordre de la campagne</text>
+
+  <text class="detail" x="40" y="340">La portée large ne rend pas la suite plus rapide, elle la rend dépendante de l'ordre.</text>
+  <text class="detail" x="40" y="366">Ce qui vit une campagne ne peut pas se construire sur ce qui vit un test ; ici, tout reste en portée function.</text>
+</svg>

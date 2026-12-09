@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="480" viewBox="0 0 980 480" role="img" aria-labelledby="titre-arborescence">
+  <title id="titre-arborescence">Arborescence d'une suite de tests en trois niveaux, marqueurs posés par niveau et commande unique qui vérifie tout</title>
+  <defs>
+    <style>
+      .noeud { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .titre { fill: #1f2328; font-family: sans-serif; font-size: 19px; font-weight: bold; }
+      .etiquette { fill: #1f2328; font-family: sans-serif; font-size: 15px; font-weight: bold; }
+      .detail { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .lien { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+      .trait { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+      .code { fill: #1f2328; font-family: monospace; font-size: 14px; }
+      .commande { fill: #1f2328; font-family: monospace; font-size: 13px; }
+    </style>
+  </defs>
+
+  <text class="titre" x="20" y="48">L'arborescence</text>
+
+  <text class="code" x="40" y="96">tests/</text>
+  <text class="code" x="40" y="122">├── conftest.py</text>
+  <text class="code" x="40" y="148">├── unit/</text>
+  <text class="code" x="40" y="174">│   ├── test_chevauchement.py</text>
+  <text class="code" x="40" y="200">│   └── test_validation_modele.py</text>
+  <text class="code" x="40" y="226">├── integration/</text>
+  <text class="code" x="40" y="252">│   ├── test_salle_repository.py</text>
+  <text class="code" x="40" y="278">│   └── test_unicite_reservation.py</text>
+  <text class="code" x="40" y="304">└── api/</text>
+  <text class="code" x="40" y="330">    ├── conftest.py</text>
+  <text class="code" x="40" y="356">    ├── test_salles.py</text>
+  <text class="code" x="40" y="382">    └── test_reservations.py</text>
+
+  <rect class="noeud" x="380" y="126" width="240" height="32" rx="6"/>
+  <text class="detail" x="392" y="147">aucun marqueur propre</text>
+  <rect class="noeud" x="380" y="204" width="240" height="32" rx="6"/>
+  <text class="detail" x="392" y="225">lent, si la base est lente</text>
+  <rect class="noeud" x="380" y="282" width="240" height="32" rx="6"/>
+  <text class="detail" x="392" y="303">api, sur chaque test de route</text>
+
+  <text class="titre" x="640" y="48">La commande unique</text>
+
+  <rect class="noeud" x="640" y="68" width="310" height="48" rx="8"/>
+  <text class="code" x="656" y="98">python -m pytest</text>
+
+  <text class="detail" x="640" y="140">tout ce que testpaths déclare</text>
+  <text class="detail" x="640" y="162">aucun marqueur ne l'exclut</text>
+
+  <text class="etiquette" x="640" y="204">Les sélections ciblées</text>
+
+  <text class="commande" x="640" y="234">python -m pytest tests/unit</text>
+  <text class="detail" x="640" y="254">le niveau sans base</text>
+
+  <text class="commande" x="640" y="286">python -m pytest -m api</text>
+  <text class="detail" x="640" y="306">le niveau d'API seulement</text>
+
+  <text class="commande" x="640" y="338">python -m pytest -m "not lent"</text>
+  <text class="detail" x="640" y="358">tout sauf ce qui attend une ressource</text>
+
+  <text class="detail" x="20" y="424">Un marqueur se pose sur un test, pas sur un dossier : ces étiquettes disent ce que chaque niveau porte.</text>
+  <text class="detail" x="20" y="450">Le dossier dit le niveau, le nom dit la règle, le marqueur dit la campagne.</text>
+</svg>

@@ -7,31 +7,51 @@
 
 # Tests logiciels avec Python
 
-Module de 3 jours du cursus Python, consacré à la vérification logicielle
-avec pytest : stratégie et scénarios de test, tests unitaires, tests
-d'intégration, tests d'API, fixtures, doublures de test, mesure de
-couverture et automatisation.
+Module de 3 jours du parcours API Python, pour le titre de Concepteur
+développeur d'applications (CDA, RNCP37873).
 
-## Repères
+## Objectifs
 
-- **Durée** : 3 jours.
-- **Titre visé** : concepteur développeur d'applications (CDA), RNCP37873.
-- **Auteur** : Robin Hotton.
-- **Place dans le cursus** : quatrième module du cursus Python (7 cours,
-  20 journées, dont 6 journées de prérequis). Il s'appuie sur les fondamentaux
-  du langage et sur le module de construction d'API qui le précède, et précède
-  le module qualité logicielle, CI/CD et monitoring ; les modules OWASP et
-  sécurité logicielle viennent ensuite.
+À l'issue de ce module, vous serez capable de :
 
-## Objectif
+- **décider** ce qui mérite un test, à partir d'une analyse de risque et non d'une intuition ;
+- **écrire** des scénarios qui couvrent les cas limites, puis les traduire en tests pytest ;
+- **isoler** une dépendance par une doublure et **choisir** le niveau de test qui prouve ce qu'on avance ;
+- **mesurer** une couverture et en lire les angles morts sans se raconter d'histoires ;
+- **organiser** une suite de tests lisible, déterministe et rapide, et la brancher sur une intégration continue.
 
-À l'issue du module, vous saurez construire une stratégie de test adaptée à
-une application Python et à son API, écrire et organiser une suite pytest
-(tests unitaires, tests d'intégration, tests d'API), isoler le code avec des
-doublures, mesurer la couverture et automatiser l'exécution des tests.
+## Sommaire
 
-## État du support
+| # | Chapitre | # | Chapitre |
+| --- | --- | --- | --- |
+| 01 | [Stratégie de test et analyse de risques](01-strategie-test.md) | 07 | [Tests d'intégration et base de test](07-tests-integration.md) |
+| 02 | [Scénarios, cas limites et tables de décision](02-scenarios-cas-limites.md) | 08 | [Tests d'API et vérification des contrats](08-tests-api.md) |
+| 03 | [Pyramide des tests et niveaux de recette](03-pyramide-tests.md) | 09 | [Couverture de code](09-couverture.md) |
+| 04 | [pytest : assertions, organisation et paramétrage](04-pytest.md) | 10 | [Recette, critères d'acceptation et non-régression](10-recette.md) |
+| 05 | [Fixtures et fabriques de données](05-fixtures.md) | 11 | [Organiser et fiabiliser une suite de tests](11-organiser-fiabiliser-suite.md) |
+| 06 | [Doublures de test](06-doublures.md) | A | [Glossaire et ressources](A-Glossaire-et-ressources.md) |
 
-La place du module et ses trois journées sont fixées. Le découpage des
-chapitres suit la validation des sommaires ; les chapitres seront publiés
-ensuite. Cette page ne présente volontairement aucun plan de cours à ce stade.
+### Et après les chapitres
+
+|  | Support |
+| --- | --- |
+| 🔴 | [TP-02 - Suite de tests de l'API de réservation](12-TP-02-suite-tests.md) |
+
+## Organisation
+
+- Durée : 3 jours.
+- Modalité : mixte (présentiel ou distanciel).
+- Encadrement : formateur.
+- Auteur : Robin Hotton (robinhotton).
+
+## Prérequis
+
+Le module Python pour les API, ou un niveau équivalent, est nécessaire : savoir
+écrire une API REST avec FastAPI, la brancher sur une base SQLite avec SQLModel
+et lire un contrat OpenAPI. Le TP-01 du module précédent fournit le socle de
+code sur lequel ce module travaille.
+
+- **Python 3.12 ou plus récent.** Les exemples du cours sont écrits pour cette version.
+- **Droits d'installation de logiciels** sur la machine, pour `pip`.
+- **Un terminal** et un éditeur de texte ; aucun environnement de développement
+  imposé, Docker reste facultatif et hors du périmètre des exercices.

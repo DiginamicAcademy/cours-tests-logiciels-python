@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" viewBox="0 0 980 430" role="img" aria-labelledby="titre-cycle-recette">
+  <title id="titre-cycle-recette">Le cycle de recette : scénario, critère d'acceptation, exécution, écart, décision, puis le retour vers la suite de tests</title>
+  <defs>
+    <marker id="pointe-recette" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+    <style>
+      .noeud { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .sortie { fill: #f7f3ff; stroke: #9d6d0e; stroke-width: 2; stroke-dasharray: 6 4; }
+      .titre { fill: #1f2328; font-family: sans-serif; font-size: 19px; font-weight: bold; }
+      .etiquette { fill: #1f2328; font-family: sans-serif; font-size: 15px; font-weight: bold; }
+      .detail { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .lien { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+      .trait { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="noeud" x="30" y="70" width="164" height="120" rx="8"/>
+  <text class="etiquette" x="112" y="100" text-anchor="middle">Scénario</text>
+  <text class="detail" x="112" y="126" text-anchor="middle">ce que l'usager</text>
+  <text class="detail" x="112" y="146" text-anchor="middle">fait, et dans</text>
+  <text class="detail" x="112" y="166" text-anchor="middle">quelles conditions</text>
+
+  <rect class="noeud" x="219" y="70" width="164" height="120" rx="8"/>
+  <text class="etiquette" x="301" y="100" text-anchor="middle">Critère</text>
+  <text class="detail" x="301" y="126" text-anchor="middle">ce qui se constate</text>
+  <text class="detail" x="301" y="146" text-anchor="middle">par oui ou par non</text>
+
+  <rect class="noeud" x="408" y="70" width="164" height="120" rx="8"/>
+  <text class="etiquette" x="490" y="100" text-anchor="middle">Exécution</text>
+  <text class="detail" x="490" y="126" text-anchor="middle">le cas joué sur</text>
+  <text class="detail" x="490" y="146" text-anchor="middle">les données du métier</text>
+
+  <rect class="noeud" x="597" y="70" width="164" height="120" rx="8"/>
+  <text class="etiquette" x="679" y="100" text-anchor="middle">Écart</text>
+  <text class="detail" x="679" y="126" text-anchor="middle">attendu contre</text>
+  <text class="detail" x="679" y="146" text-anchor="middle">obtenu, nommé</text>
+  <text class="detail" x="679" y="166" text-anchor="middle">sans être jugé</text>
+
+  <rect class="noeud" x="786" y="70" width="164" height="120" rx="8"/>
+  <text class="etiquette" x="868" y="100" text-anchor="middle">Décision</text>
+  <text class="detail" x="868" y="126" text-anchor="middle">accepter, refuser,</text>
+  <text class="detail" x="868" y="146" text-anchor="middle">ou rouvrir</text>
+
+  <path class="trait" d="M 196 130 L 215 130" marker-end="url(#pointe-recette)"/>
+  <path class="trait" d="M 385 130 L 404 130" marker-end="url(#pointe-recette)"/>
+  <path class="trait" d="M 574 130 L 593 130" marker-end="url(#pointe-recette)"/>
+  <path class="trait" d="M 763 130 L 782 130" marker-end="url(#pointe-recette)"/>
+
+  <rect class="sortie" x="330" y="266" width="320" height="64" rx="8"/>
+  <text class="detail" x="490" y="294" text-anchor="middle">la suite de tests</text>
+  <text class="detail" x="490" y="316" text-anchor="middle">et le cahier de recette</text>
+
+  <path class="trait" d="M 868 190 L 868 240 L 640 240 L 640 266" marker-end="url(#pointe-recette)"/>
+  <text class="detail" x="754" y="232" text-anchor="middle">cas accepté : il entre au cahier</text>
+
+  <path class="trait" d="M 380 266 L 380 240 L 112 240 L 112 194" marker-end="url(#pointe-recette)"/>
+  <text class="detail" x="246" y="232" text-anchor="middle">rejoué à chaque livraison</text>
+
+  <text class="detail" x="490" y="372" text-anchor="middle">La recette ne juge pas le code : elle engage une décision sur ce qui a été promis.</text>
+  <text class="detail" x="490" y="398" text-anchor="middle">Le cahier grandit par les cas acceptés, jamais par les tests qui passent.</text>
+</svg>

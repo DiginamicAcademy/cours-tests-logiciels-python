@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-labelledby="titre-pyramide">
+  <title id="titre-pyramide">Pyramide des tests : beaucoup de tests unitaires rapides en bas, peu de tests de bout en bout lents en haut</title>
+  <defs>
+    <style>
+      .haut { fill: #e8e2fb; stroke: #7c5ce6; stroke-width: 2; }
+      .milieu { fill: #cfc4f5; stroke: #7c5ce6; stroke-width: 2; }
+      .bas { fill: #b3a2ee; stroke: #7c5ce6; stroke-width: 2; }
+      .nom { fill: #1f2328; font-family: sans-serif; font-size: 20px; font-weight: bold; }
+      .sous { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .legende { fill: #1f2328; font-family: sans-serif; font-size: 15px; }
+      .fleche { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+      .axe { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+    </style>
+    <marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+  </defs>
+
+  <polygon class="haut" points="450,30 560,147 340,147"/>
+  <polygon class="milieu" points="340,147 560,147 670,263 230,263"/>
+  <polygon class="bas" points="230,263 670,263 780,380 120,380"/>
+
+  <text class="nom" x="450" y="182" text-anchor="middle">Intégration</text>
+  <text class="sous" x="450" y="205" text-anchor="middle">API, base, contrats</text>
+
+  <text class="nom" x="450" y="312" text-anchor="middle">Unitaire</text>
+  <text class="sous" x="450" y="335" text-anchor="middle">regles, calculs, validations</text>
+
+  <text class="nom" x="450" y="100" text-anchor="middle">Bout en bout</text>
+  <text class="sous" x="450" y="122" text-anchor="middle">parcours complet</text>
+
+  <path class="fleche" d="M 810 372 L 810 46" marker-end="url(#pointe)"/>
+  <text class="axe" x="828" y="80">coût</text>
+  <text class="axe" x="828" y="100">et</text>
+  <text class="axe" x="828" y="120">lenteur</text>
+
+  <path class="fleche" d="M 60 46 L 60 372" marker-end="url(#pointe)"/>
+  <text class="axe" x="42" y="80">nombre</text>
+  <text class="axe" x="42" y="100">et</text>
+  <text class="axe" x="42" y="120">confiance</text>
+
+  <text class="legende" x="450" y="418" text-anchor="middle">La pyramide n'est pas une consigne de proportion : c'est la conséquence du coût.</text>
+</svg>

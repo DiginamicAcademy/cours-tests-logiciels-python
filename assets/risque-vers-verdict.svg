@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="300" viewBox="0 0 980 300" role="img" aria-labelledby="titre-desc">
+  <title id="titre-desc">Un risque identifié devient un scénario, puis une assertion, puis un verdict ; le risque accepté sort avant le test</title>
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+    <style>
+      .noeud { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .sortie { fill: #f7f3ff; stroke: #9d6d0e; stroke-width: 2; stroke-dasharray: 6 4; }
+      .titre { fill: #1f2328; font-family: sans-serif; font-size: 19px; font-weight: bold; }
+      .detail { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .lien { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+      .trait { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="noeud" x="20" y="60" width="200" height="96" rx="8"/>
+  <text class="titre" x="120" y="92" text-anchor="middle">Risque</text>
+  <text class="detail" x="120" y="118" text-anchor="middle">ce qui peut casser,</text>
+  <text class="detail" x="120" y="138" text-anchor="middle">et pour qui</text>
+
+  <rect class="noeud" x="270" y="60" width="200" height="96" rx="8"/>
+  <text class="titre" x="370" y="92" text-anchor="middle">Scenario</text>
+  <text class="detail" x="370" y="118" text-anchor="middle">la situation précise</text>
+  <text class="detail" x="370" y="138" text-anchor="middle">qui le déclenche</text>
+
+  <rect class="noeud" x="520" y="60" width="200" height="96" rx="8"/>
+  <text class="titre" x="620" y="92" text-anchor="middle">Assertion</text>
+  <text class="detail" x="620" y="118" text-anchor="middle">ce qui doit être vrai</text>
+  <text class="detail" x="620" y="138" text-anchor="middle">après l appel</text>
+
+  <rect class="noeud" x="770" y="60" width="190" height="96" rx="8"/>
+  <text class="titre" x="865" y="92" text-anchor="middle">Verdict</text>
+  <text class="detail" x="865" y="118" text-anchor="middle">vert ou rouge,</text>
+  <text class="detail" x="865" y="138" text-anchor="middle">sans interprétation</text>
+
+  <path class="trait" d="M 222 108 L 266 108" marker-end="url(#fleche)"/>
+  <path class="trait" d="M 472 108 L 516 108" marker-end="url(#fleche)"/>
+  <path class="trait" d="M 722 108 L 766 108" marker-end="url(#fleche)"/>
+
+  <path class="trait" d="M 120 158 L 120 208" marker-end="url(#fleche)"/>
+  <rect class="sortie" x="30" y="210" width="180" height="60" rx="30"/>
+  <text class="detail" x="120" y="236" text-anchor="middle">risque accepté :</text>
+  <text class="detail" x="120" y="256" text-anchor="middle">pas de test, une trace</text>
+
+  <text class="detail" x="500" y="236" text-anchor="middle">Un test ne prouve pas qu il n y a pas de défaut : il prouve que ce scénario-la passe.</text>
+</svg>

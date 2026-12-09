@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="500" viewBox="0 0 980 500" role="img" aria-labelledby="titre-codes">
+  <title id="titre-codes">Correspondance entre famille de code HTTP, corps de réponse attendu et assertion associée</title>
+  <defs>
+    <style>
+      .noeud { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .titre { fill: #1f2328; font-family: sans-serif; font-size: 19px; font-weight: bold; }
+      .etiquette { fill: #1f2328; font-family: sans-serif; font-size: 15px; font-weight: bold; }
+      .detail { fill: #1f2328; font-family: sans-serif; font-size: 14px; }
+      .lien { fill: #5f6aa0; font-family: sans-serif; font-size: 14px; font-weight: bold; }
+      .trait { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="noeud" x="160" y="40" width="260" height="54" rx="8"/>
+  <text class="titre" x="290" y="68" text-anchor="middle">2xx</text>
+  <text class="detail" x="290" y="86" text-anchor="middle">le succès</text>
+
+  <rect class="noeud" x="430" y="40" width="260" height="54" rx="8"/>
+  <text class="titre" x="560" y="68" text-anchor="middle">4xx</text>
+  <text class="detail" x="560" y="86" text-anchor="middle">le refus</text>
+
+  <rect class="noeud" x="700" y="40" width="260" height="54" rx="8"/>
+  <text class="titre" x="830" y="68" text-anchor="middle">5xx</text>
+  <text class="detail" x="830" y="86" text-anchor="middle">la panne du serveur</text>
+
+  <text class="lien" x="20" y="132">Ce qui est rendu</text>
+  <text class="detail" x="180" y="132">la ressource lue, la</text>
+  <text class="detail" x="180" y="152">collection entière, ou</text>
+  <text class="detail" x="180" y="172">rien du tout (204)</text>
+  <text class="detail" x="450" y="132">un refus, et la raison</text>
+  <text class="detail" x="450" y="152">qui le motive</text>
+  <text class="detail" x="720" y="132">une panne du serveur,</text>
+  <text class="detail" x="720" y="152">pas une réponse</text>
+
+  <text class="lien" x="20" y="228">Le corps</text>
+  <text class="detail" x="180" y="228">les champs du contrat, tous.</text>
+  <text class="detail" x="180" y="248">Sur 201, l'adresse dans</text>
+  <text class="detail" x="180" y="268">l'en-tête Location.</text>
+  <text class="detail" x="450" y="228">sur 409, un code métier</text>
+  <text class="detail" x="450" y="248">stable. Sur 404, rien</text>
+  <text class="detail" x="450" y="268">n'est promis. Sur 422,</text>
+  <text class="detail" x="450" y="288">le détail de la forme.</text>
+  <text class="detail" x="720" y="228">une trace côté serveur,</text>
+  <text class="detail" x="720" y="248">rien que le client</text>
+  <text class="detail" x="720" y="268">puisse lire.</text>
+
+  <text class="lien" x="20" y="358">L'assertion</text>
+  <text class="detail" x="180" y="358">le code, puis l'en-tête,</text>
+  <text class="detail" x="180" y="378">puis l'ensemble des clés</text>
+  <text class="detail" x="180" y="398">du corps.</text>
+  <text class="detail" x="450" y="358">le code et le code métier,</text>
+  <text class="detail" x="450" y="378">jamais la phrase du</text>
+  <text class="detail" x="450" y="398">message.</text>
+  <text class="detail" x="720" y="358">le code seul. Un 5xx</text>
+  <text class="detail" x="720" y="378">dans vos tests est un</text>
+  <text class="detail" x="720" y="398">défaut, pas un contrat.</text>
+
+  <text class="detail" x="20" y="460">L'ordre des assertions suit l'ordre du contrat : la première qui tombe nomme la couche fautive.</text>
+  <text class="detail" x="20" y="486">Un 5xx attendu dans un test de votre API est presque toujours un défaut de votre code, jamais une attente.</text>
+</svg>
