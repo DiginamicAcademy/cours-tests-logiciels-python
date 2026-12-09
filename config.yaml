@@ -1,5 +1,5 @@
 # Déclaration du cours, en deux sections. Vérifiée à chaque push qui la modifie
-# (workflow « Vérifier »). Voir le chapitre 00-Creer-un-depot-de-cours.md.
+# (workflow "Vérifier"). Voir le chapitre 00-Creer-un-depot-de-cours.md.
 #
 # - course : ce que vise le cours. Recopiée à chaque version dans sa partie
 #   pédagogique, le dépôt privé <ce-dépôt>-Peda, où elle sert à produire
@@ -8,19 +8,19 @@
 #   par le support de cours, elle reste dans ce dépôt (chapitre
 #   04-Auteurs-et-contributeurs.md).
 course:
-  name: "Nom du cours"
+  name: "Tests logiciels avec Python"
   RNCP:     ## liste des titres RNCP dans lesquels ce cours entre
-    - RNCP0000
+    - RNCP37873
   RNCPBloc: ## liste éventuelle des blocs optionnels visés, titre suivi du bloc (exemple EISI-devpops : RNCP40573BC06)
             ## cette liste peut être vide
-    - RNCP40573BC06
-  timing: 2 ## durée prévue en jours
+    []
+  timing: 3 ## durée prévue en jours
   location: "mixte" ## facultatif : "présentiel", "distanciel" ou "mixte" (défaut : "mixte")
   supervision: "formateur" ## facultatif : "formateur" (avec formateur ou formatrice), "autonomie",
                            ## ou "autoformation" (auto-formation connexe à un cours) ; défaut : "formateur"
 
 credits:
   authors: ## signataires du cours, dans l'ordre où ils doivent apparaître
-    - name: Jean-François Vial
+    - name: Robin Hotton
       github: ## comptes GitHub avec lesquels il commite, pour reconnaître ses commits
-        - JeffDiginamic
+        - robinhotton
