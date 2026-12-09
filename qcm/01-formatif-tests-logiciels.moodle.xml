@@ -43,7 +43,7 @@
   <question type="multichoice">
     <name><text>Formatif Tests logiciels - Q03 (J5, ch. 02)</text></name>
     <questiontext format="markdown">
-      <text>Dans la salle B204, une réservation finit à 10:00 et la suivante commence à 10:00. Quel code la seconde demande reçoit-elle ?</text>
+      <text>Dans la salle B204, qui compte 8 places, une réservation finit à 10:00 et la suivante, avec un effectif de 5, commence à 10:00. Quel code la seconde demande reçoit-elle ?</text>
     </questiontext>
     <generalfeedback format="markdown"><text>Les plages sont semi-ouvertes : le début appartient à la plage, la fin à la suivante, donc deux plages bord à bord ne se recouvrent pas. Le leurre est de lire la borne comme inclusive et de refuser toute réservation contiguë. Chapitre à revoir : 02, section III.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -76,7 +76,7 @@
   <question type="multichoice">
     <name><text>Formatif Tests logiciels - Q05 (J5, ch. 03)</text></name>
     <questiontext format="markdown">
-      <text>Le risque retenu est qu'une même salle accepte deux réservations identiques. Quel niveau de test exécute réellement le code où ce risque se trouve ?</text>
+      <text>Le risque retenu est qu'une même salle accepte deux réservations identiques. Quel est le niveau de test le plus bas qui exécute réellement le code où ce risque se trouve ?</text>
     </questiontext>
     <generalfeedback format="markdown"><text>La règle est le niveau le plus bas qui exécute le code en cause sans le remplacer : la contrainte d'unicité n'existe que dans la base, donc à l'intégration. Le leurre est le test unitaire qui double la base, lequel prouve le double et pas la contrainte. Chapitre à revoir : 03, section I.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
@@ -137,7 +137,7 @@
     <shuffleanswers>1</shuffleanswers>
     <answernumbering>abc</answernumbering>
     <answer fraction="0" format="markdown"><text>À la dernière ligne du corps, après l'assertion finale</text></answer>
-    <answer fraction="0" format="markdown"><text>Dans un try enfin autour des assertions du test</text></answer>
+    <answer fraction="0" format="markdown"><text>Dans un finally autour de la création, avant le yield</text></answer>
     <answer fraction="100" format="markdown"><text>Après le yield de la fixture qui a créé la salle</text></answer>
     <answer fraction="0" format="markdown"><text>Dans une fixture séparée, appelée par le test suivant</text></answer>
   </question>
@@ -145,17 +145,17 @@
   <question type="multichoice">
     <name><text>Formatif Tests logiciels - Q09 (J6, ch. 05)</text></name>
     <questiontext format="markdown">
-      <text>Un fichier de test importe la fixture depuis `conftest` au lieu de la demander en paramètre. Quel est le défaut ?</text>
+      <text>Un fichier de test importe une fixture à yield depuis `conftest.py`, puis appelle la fonction au lieu de la demander en paramètre. Que reçoit cet appel ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Un `conftest.py` ne s'importe pas, il s'hérite : déclarer le nom en paramètre suffit. Le leurre est de croire que l'import échoue bruyamment, alors qu'il fonctionne jusqu'au jour où la racine du projet change, et qu'il construit l'objet sans le nettoyage de la fixture. Chapitre à revoir : 05, section III.A.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Une fixture à yield est une fonction génératrice : l'appeler rend un générateur dont le corps n'a pas encore tourné, donc ni la salle, ni son nettoyage. Pytest fait ce travail quand la fixture est demandée en paramètre : il avance le générateur jusqu'au yield, puis au-delà pour nettoyer. Le leurre est de croire que l'appel direct rend l'objet, simplement privé de son nettoyage. Chapitre à revoir : 05, section III.A.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
     <answernumbering>abc</answernumbering>
-    <answer fraction="100" format="markdown"><text>L'import construit l'objet sans le nettoyage de la fixture</text></answer>
-    <answer fraction="0" format="markdown"><text>L'import est refusé dès le premier lancement par pytest</text></answer>
-    <answer fraction="0" format="markdown"><text>L'import empêche la fixture d'être découverte dans le dossier</text></answer>
-    <answer fraction="0" format="markdown"><text>L'import rend la fixture visible aux autres dossiers de tests</text></answer>
+    <answer fraction="100" format="markdown"><text>Un générateur, dont le corps n'a pas encore tourné</text></answer>
+    <answer fraction="0" format="markdown"><text>L'objet de la fixture, privé de son nettoyage</text></answer>
+    <answer fraction="0" format="markdown"><text>L'objet de la fixture, nettoyé à la fermeture du module</text></answer>
+    <answer fraction="0" format="markdown"><text>Un refus de pytest, dès la collecte du fichier</text></answer>
   </question>
 
   <question type="multichoice">
@@ -288,7 +288,7 @@
     <answernumbering>abc</answernumbering>
     <answer fraction="0" format="markdown"><text>Le service doit être robuste face aux demandes simultanées</text></answer>
     <answer fraction="0" format="markdown"><text>Le service doit refuser les réservations en double, sans erreur</text></answer>
-    <answer fraction="100" format="markdown"><text>Une seconde demande sur la même plage rend 409</text></answer>
+    <answer fraction="100" format="markdown"><text>Une seconde demande sur la même plage, dans la même salle, rend 409</text></answer>
     <answer fraction="0" format="markdown"><text>Le service doit rester fiable et cohérent en toutes circonstances</text></answer>
   </question>
 

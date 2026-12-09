@@ -51,6 +51,12 @@ Le module Python pour les API, ou un niveau équivalent, est nécessaire : savoi
 et lire un contrat OpenAPI. Le TP-01 du module précédent fournit le socle de
 code sur lequel ce module travaille.
 
+Une différence à connaître avant d'ouvrir le premier chapitre : ce socle portait
+un créneau, c'est-à-dire une plage ouverte dans une salle et désignée ensuite par
+la réservation. La version retenue ici supprime le créneau, la réservation porte
+ses propres bornes, et le contrat tient en deux ressources et six routes. Le
+TP-02 énonce la bascule en détail et dit quoi faire de l'ancien code.
+
 - **Python 3.12 ou plus récent.** Les exemples du cours sont écrits pour cette version.
 - **Droits d'installation de logiciels** sur la machine, pour `pip`.
 - **Un terminal** et un éditeur de texte ; aucun environnement de développement

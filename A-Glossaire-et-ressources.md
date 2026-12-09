@@ -19,14 +19,19 @@ entre parenthèses est celui qui les travaille.
 - **Fabrique** (*factory*) : fonction qui rend une donnée de test valide, avec des valeurs par défaut surchargeables. Elle évite de recopier la même donnée dans vingt tests. *(chapitre 05)*
 - **Fixture** : préparation déclarée une fois, reçue en paramètre par les tests qui en ont besoin, et libérée à la fin de sa portée. *(chapitre 05)*
 - **Intégration continue** : exécution automatique des contrôles à chaque proposition de modification, pour que le verdict appartienne à la machine et non à celui qui a écrit le code. *(chapitre 11)*
-- **Marqueur** (*marker*) : étiquette déclarée sur un test, qui permet de sélectionner une partie de la suite, par exemple les tests lents. *(chapitre 11)*
-- **Monkeypatch** : fixture pytest qui remplace un attribut ou une variable d'environnement le temps d'un seul test, puis rétablit l'état initial. *(chapitre 06)*
-- **Plan de test** : tableau des risques, des scénarios, des niveaux, des données et des priorités, sur une page. Il se relit et se discute. *(chapitre 01)*
+- **Idempotence** : propriété d'une opération qui, répétée à l'identique, laisse le système dans le même état que le premier appel. Une annulation est idempotente ; une création ne l'est pas. *(chapitre 08)*
+- **Marqueur** (*marker*) : étiquette déclarée sur un test, qui permet de sélectionner une partie de la suite, par exemple les tests lents. *(chapitre 04)*
+- **Monkeypatch** : fixture pytest qui remplace un attribut ou une variable d'environnement le temps d'un seul test, puis rétablit l'état initial. *(chapitre 05)*
+- **Non-régression** : propriété d'une suite qui, après correction d'un défaut, refuse son retour. Elle se prouve en réintroduisant volontairement le défaut, pas en constatant une suite verte. *(chapitre 03)*
+- **Plan de test** : tableau des risques, des scénarios, des niveaux, des données, des priorités et du résultat attendu, sur une page. Il se relit et se discute. *(chapitre 01)*
 - **Portée** (*scope*) : durée de vie d'une fixture, du seul test à la session entière. Une portée trop large fait circuler un état entre les tests. *(chapitre 05)*
 - **Procès-verbal de recette** : relevé daté des cas exécutés, des écarts constatés et des décisions prises, signé par celui qui reçoit la livraison. *(chapitre 10)*
+- **Quarantaine** : mise à l'écart d'un test instable, qui reste exécuté et signalé sans faire échouer la suite, le temps de le réparer. Elle vaut mieux que sa suppression, elle vaut moins que sa correction. *(chapitre 11)*
 - **Recette** : vérification d'une livraison contre des critères acceptés avant sa mise à disposition. Elle ne cherche pas les défauts du code, elle constate la conformité au besoin. *(chapitre 10)*
 - **Table de décision** : représentation tabulaire des conditions, des actions et de leurs combinaisons, qui montre les règles complètes et permet de les réduire sans en perdre. *(chapitre 02)*
 - **Test d'API** : test d'une route sur son contrat, par le client de test du framework, sans transport réseau réel. Il vérifie le statut, la forme du document et les règles métier. *(chapitre 08)*
+- **Test d'intégration** : test de plusieurs pièces ensemble, dont au moins une vraie dépendance, base de données ou routeur compris. Il montre ce que l'isolement du test unitaire laisse hors de vue. *(chapitre 07)*
+- **Test de fumée** : courte passe qui vérifie que l'essentiel démarre et répond, avant de lancer une suite longue. Il ne prouve pas que le code est juste, il prouve qu'il vaut la peine d'être testé plus loin. *(chapitre 12)*
 - **Test instable** (*flaky*) : test dont le verdict change sans que le code change, à cause d'une horloge, d'un ordre d'exécution, d'un état partagé ou d'une attente mal placée. *(chapitre 11)*
 - **Test unitaire** : test d'une unité isolée, sans base de données, sans réseau et sans horloge réelle. Il doit pouvoir s'exécuter seul, vite, et dans n'importe quel ordre. *(chapitre 03)*
 - **Valeur limite** : valeur au bord d'une classe d'équivalence, où se cache la majorité des défauts d'une condition. *(chapitre 02)*
