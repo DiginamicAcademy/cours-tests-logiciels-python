@@ -53,7 +53,7 @@ entre parenthèses est celui qui les travaille.
 ### Intégration continue
 
 - Documentation GitHub Actions : <https://docs.github.com/fr/actions>
-- Déclencheurs et conditions d'un workflow : <https://docs.github.com/fr/actions/using-workflows/events-that-trigger-workflows>
+- Déclencheurs et conditions d'un workflow : <https://docs.github.com/fr/actions/reference/workflows-and-actions/events-that-trigger-workflows>
 
 ---
 
