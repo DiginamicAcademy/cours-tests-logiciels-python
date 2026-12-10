@@ -12,8 +12,11 @@
     </style>
   </defs>
 
+  <rect fill="#f2f2f7" x="41.5" y="26.7" width="77.4" height="17.1" rx="3"/>
   <text class="lien" x="44" y="40">Doublure</text>
+  <rect fill="#f2f2f7" x="277.5" y="26.7" width="184.2" height="17.1" rx="3"/>
   <text class="lien" x="280" y="40">Ce qu'elle rend au test</text>
+  <rect fill="#f2f2f7" x="667.5" y="26.7" width="199.6" height="17.1" rx="3"/>
   <text class="lien" x="670" y="40">Ce qu'elle ne prouve pas</text>
   <path class="trait" d="M 30 54 L 950 54"/>
 
@@ -25,10 +28,14 @@
   <text class="detail" x="670" y="94">rien de son usage :</text>
   <text class="detail" x="670" y="116">le code ne le lit jamais</text>
 
+  <rect fill="#f2f2f7" x="41.3" y="151.8" width="77.7" height="18.3" rx="3"/>
   <text class="etiquette" x="44" y="166">bouchon</text>
+  <rect fill="#f2f2f7" x="41.5" y="174.7" width="46.5" height="17.1" rx="3"/>
   <text class="detail" x="44" y="188">(stub)</text>
+  <rect fill="#f2f2f7" x="277.5" y="152.7" width="203.5" height="39.1" rx="3"/>
   <text class="detail" x="280" y="166">une réponse fixée d'avance,</text>
   <text class="detail" x="280" y="188">sans aucune logique</text>
+  <rect fill="#f2f2f7" x="667.5" y="152.7" width="157.1" height="39.1" rx="3"/>
   <text class="detail" x="670" y="166">le comportement réel</text>
   <text class="detail" x="670" y="188">de la dépendance</text>
 
@@ -40,10 +47,14 @@
   <text class="detail" x="670" y="238">les détails de l'original :</text>
   <text class="detail" x="670" y="260">ordre, erreurs, transaction</text>
 
+  <rect fill="#f2f2f7" x="41.3" y="295.8" width="61.4" height="18.3" rx="3"/>
   <text class="etiquette" x="44" y="310">espion</text>
+  <rect fill="#f2f2f7" x="41.5" y="318.7" width="40.4" height="17.1" rx="3"/>
   <text class="detail" x="44" y="332">(spy)</text>
+  <rect fill="#f2f2f7" x="277.5" y="296.7" width="191.7" height="39.1" rx="3"/>
   <text class="detail" x="280" y="310">la trace des appels reçus,</text>
   <text class="detail" x="280" y="332">puis l'original fait le travail</text>
+  <rect fill="#f2f2f7" x="667.5" y="296.7" width="191.4" height="39.1" rx="3"/>
   <text class="detail" x="670" y="310">l'usage fait de la réponse :</text>
   <text class="detail" x="670" y="332">il n'affirme que l'appel</text>
 
@@ -55,5 +66,6 @@
   <text class="detail" x="670" y="382">l'intégration ; il casse</text>
   <text class="detail" x="670" y="404">au premier refactor légitime</text>
 
+  <rect fill="#f2f2f7" x="27.5" y="434.7" width="765.0" height="17.1" rx="3"/>
   <text class="detail" x="30" y="448">Une doublure se justifie par ce qu'elle retire du test : ce qu'on remplace n'est plus éprouvé, et il faut le dire.</text>
 </svg>

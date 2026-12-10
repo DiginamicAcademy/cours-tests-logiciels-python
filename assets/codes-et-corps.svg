@@ -23,38 +23,51 @@
   <text class="titre" x="830" y="68" text-anchor="middle">5xx</text>
   <text class="detail" x="830" y="86" text-anchor="middle">la panne du serveur</text>
 
+  <rect fill="#f2f2f7" x="17.5" y="118.7" width="135.1" height="17.1" rx="3"/>
   <text class="lien" x="20" y="132">Ce qui est rendu</text>
+  <rect fill="#f2f2f7" x="177.5" y="118.7" width="152.8" height="57.1" rx="3"/>
   <text class="detail" x="180" y="132">la ressource lue, la</text>
   <text class="detail" x="180" y="152">collection entière, ou</text>
   <text class="detail" x="180" y="172">rien du tout (204)</text>
+  <rect fill="#f2f2f7" x="447.5" y="118.7" width="150.0" height="37.1" rx="3"/>
   <text class="detail" x="450" y="132">un refus, et la raison</text>
   <text class="detail" x="450" y="152">qui le motive</text>
+  <rect fill="#f2f2f7" x="717.5" y="118.7" width="164.0" height="37.1" rx="3"/>
   <text class="detail" x="720" y="132">une panne du serveur,</text>
   <text class="detail" x="720" y="152">pas une réponse</text>
 
+  <rect fill="#f2f2f7" x="17.5" y="214.7" width="71.5" height="17.1" rx="3"/>
   <text class="lien" x="20" y="228">Le corps</text>
+  <rect fill="#f2f2f7" x="177.5" y="214.7" width="204.9" height="57.1" rx="3"/>
   <text class="detail" x="180" y="228">les champs du contrat, tous.</text>
   <text class="detail" x="180" y="248">Sur 201, l'adresse dans</text>
   <text class="detail" x="180" y="268">l'en-tête Location.</text>
+  <rect fill="#f2f2f7" x="447.5" y="214.7" width="173.4" height="77.1" rx="3"/>
   <text class="detail" x="450" y="228">sur 409, un code métier</text>
   <text class="detail" x="450" y="248">stable. Sur 404, rien</text>
   <text class="detail" x="450" y="268">n'est promis. Sur 422,</text>
   <text class="detail" x="450" y="288">le détail de la forme.</text>
+  <rect fill="#f2f2f7" x="717.5" y="214.7" width="168.9" height="57.1" rx="3"/>
   <text class="detail" x="720" y="228">une trace côté serveur,</text>
   <text class="detail" x="720" y="248">rien que le client</text>
   <text class="detail" x="720" y="268">puisse lire.</text>
 
+  <rect fill="#f2f2f7" x="17.5" y="344.7" width="91.8" height="17.1" rx="3"/>
   <text class="lien" x="20" y="358">L'assertion</text>
+  <rect fill="#f2f2f7" x="177.5" y="344.7" width="175.8" height="57.1" rx="3"/>
   <text class="detail" x="180" y="358">le code, puis l'en-tête,</text>
   <text class="detail" x="180" y="378">puis l'ensemble des clés</text>
   <text class="detail" x="180" y="398">du corps.</text>
+  <rect fill="#f2f2f7" x="447.5" y="344.7" width="184.4" height="57.1" rx="3"/>
   <text class="detail" x="450" y="358">le code et le code métier,</text>
   <text class="detail" x="450" y="378">jamais la phrase du</text>
   <text class="detail" x="450" y="398">message.</text>
+  <rect fill="#f2f2f7" x="717.5" y="344.7" width="165.6" height="57.1" rx="3"/>
   <text class="detail" x="720" y="358">le code seul. Un 5xx</text>
   <text class="detail" x="720" y="378">dans vos tests est un</text>
   <text class="detail" x="720" y="398">défaut, pas un contrat.</text>
 
+  <rect fill="#f2f2f7" x="17.5" y="446.7" width="762.6" height="43.1" rx="3"/>
   <text class="detail" x="20" y="460">L'ordre des assertions suit l'ordre du contrat : la première qui tombe nomme la couche fautive.</text>
   <text class="detail" x="20" y="486">Un 5xx attendu dans un test de votre API est presque toujours un défaut de votre code, jamais une attente.</text>
 </svg>

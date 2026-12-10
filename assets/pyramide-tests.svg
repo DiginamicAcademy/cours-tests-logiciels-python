@@ -30,14 +30,17 @@
   <text class="sous" x="450" y="122" text-anchor="middle">parcours complet</text>
 
   <path class="fleche" d="M 810 372 L 810 46" marker-end="url(#pointe)"/>
+  <rect fill="#f2f2f7" x="825.5" y="66.7" width="62.4" height="57.1"/>
   <text class="axe" x="828" y="80">coût</text>
   <text class="axe" x="828" y="100">et</text>
   <text class="axe" x="828" y="120">lenteur</text>
 
   <path class="fleche" d="M 60 46 L 60 372" marker-end="url(#pointe)"/>
+  <rect fill="#f2f2f7" x="39.5" y="66.7" width="81.0" height="57.1"/>
   <text class="axe" x="42" y="80">nombre</text>
   <text class="axe" x="42" y="100">et</text>
   <text class="axe" x="42" y="120">confiance</text>
 
+  <rect fill="#f2f2f7" x="139.3" y="403.8" width="621.5" height="18.3"/>
   <text class="legende" x="450" y="418" text-anchor="middle">La pyramide n'est pas une consigne de proportion : c'est la conséquence du coût.</text>
 </svg>

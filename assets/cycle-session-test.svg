@@ -45,8 +45,11 @@
   <path class="trait" d="M 754 118 L 768 118" marker-end="url(#pointe-cycle)"/>
 
   <path class="trait" d="M 856 166 L 856 215 L 104 215 L 104 172" marker-end="url(#pointe-cycle)"/>
+  <rect fill="#f2f2f7" x="347.6" y="194.7" width="264.8" height="17.1" rx="3"/>
   <text class="detail" x="480" y="208" text-anchor="middle">le test suivant ne voit rien de celui-ci</text>
 
+  <rect fill="#f2f2f7" x="31.0" y="238.7" width="898.0" height="17.1" rx="3"/>
   <text class="detail" x="480" y="252" text-anchor="middle">Ce qui se teste est un trajet complet : une requête réelle, une seule dépendance remplacée, une transaction qui ne laisse rien.</text>
+  <rect fill="#f2f2f7" x="217.8" y="264.7" width="524.4" height="17.1" rx="3"/>
   <text class="detail" x="480" y="278" text-anchor="middle">Le test n'échoue pas sur la base : il échoue sur ce que la réponse promet.</text>
 </svg>

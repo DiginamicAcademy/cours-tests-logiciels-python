@@ -17,9 +17,12 @@
     </style>
   </defs>
 
+  <rect fill="#f2f2f7" x="17.5" y="22.7" width="752.9" height="17.1" rx="3"/>
   <text class="detail" x="20" y="36">La même fonction, deux tests : fin antérieure au début et effectif au-delà de la capacité, les deux à la fois.</text>
 
+  <rect fill="#f2f2f7" x="16.6" y="58.0" width="230.9" height="23.2" rx="3"/>
   <text class="titre" x="20" y="76">Couverture de lignes</text>
+  <rect fill="#f2f2f7" x="496.6" y="58.0" width="264.9" height="23.2" rx="3"/>
   <text class="titre" x="500" y="76">Couverture de branches</text>
 
   <circle class="point" cx="40" cy="115" r="5"/>
@@ -29,6 +32,7 @@
   <circle class="point" cx="40" cy="219" r="5"/>
   <circle class="point" cx="40" cy="245" r="5"/>
 
+  <rect fill="#f2f2f7" x="53.5" y="106.7" width="198.9" height="147.1" rx="3"/>
   <text class="code" x="56" y="120">ok = True</text>
   <text class="code" x="56" y="146">if fin &lt;= debut:</text>
   <text class="code" x="56" y="172">    ok = False</text>
@@ -36,6 +40,7 @@
   <text class="code" x="56" y="224">    ok = False</text>
   <text class="code" x="56" y="250">return ok</text>
 
+  <rect fill="#f2f2f7" x="17.5" y="276.7" width="293.6" height="39.1" rx="3"/>
   <text class="detail" x="20" y="290">Toutes les instructions ont été atteintes :</text>
   <text class="detail" x="20" y="312">la mesure de lignes ne signale rien.</text>
 
@@ -49,6 +54,7 @@
   <path class="trait" d="M 722 140 L 736 150" marker-end="url(#pointe-mesure)"/>
 
   <path class="trait" d="M 620 152 L 620 226" marker-end="url(#pointe-mesure)"/>
+  <rect fill="#f2f2f7" x="627.5" y="182.7" width="56.1" height="17.1" rx="3"/>
   <text class="detail" x="630" y="196">la suite</text>
 
   <rect class="noeud" x="520" y="230" width="200" height="42" rx="6"/>
@@ -60,9 +66,11 @@
   <path class="trait" d="M 722 242 L 736 238" marker-end="url(#pointe-mesure)"/>
   <path class="trait" d="M 722 260 L 736 270" marker-end="url(#pointe-mesure)"/>
 
+  <rect fill="#f2f2f7" x="497.5" y="316.7" width="297.3" height="39.1" rx="3"/>
   <text class="detail" x="500" y="330">Les deux sauts n'ont jamais été pris :</text>
   <text class="detail" x="500" y="352">le chemin qui accepte n'a pas été décidé.</text>
 
+  <rect fill="#f2f2f7" x="17.5" y="386.7" width="803.4" height="65.1" rx="3"/>
   <text class="detail" x="20" y="400">La couverture de lignes compte les instructions atteintes ; celle de branches, les issues de condition empruntées.</text>
   <text class="detail" x="20" y="424">Une instruction atteinte prouve qu'elle a été exécutée sans exception, pas qu'elle a rendu la bonne valeur.</text>
   <text class="detail" x="20" y="448">Deux tests qui constatent tous deux un refus passent aussi sur une fonction qui refuse tout.</text>

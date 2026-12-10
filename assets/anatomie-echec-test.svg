@@ -19,6 +19,7 @@
   <text class="etiquette" x="96" y="88">Le test nommé</text>
   <text class="code" x="96" y="114">&lt;nom du test, celui qu'on relance&gt;</text>
   <path class="trait" d="M 620 95 L 650 95"/>
+  <rect fill="#f2f2f7" x="659.5" y="74.7" width="179.0" height="37.1" rx="3"/>
   <text class="detail" x="662" y="88">quel test a cédé, et dans</text>
   <text class="detail" x="662" y="108">quel fichier le relancer</text>
 
@@ -28,6 +29,7 @@
   <text class="etiquette" x="96" y="173">L'assertion qui a échoué</text>
   <text class="code" x="96" y="199">assert &lt;obtenu&gt; == &lt;attendu&gt;</text>
   <path class="trait" d="M 620 180 L 650 180"/>
+  <rect fill="#f2f2f7" x="659.5" y="159.7" width="170.2" height="37.1" rx="3"/>
   <text class="detail" x="662" y="173">la propriété que le test</text>
   <text class="detail" x="662" y="193">affirmait, telle qu'écrite</text>
 
@@ -37,6 +39,7 @@
   <text class="etiquette" x="96" y="258">Attendu contre obtenu</text>
   <text class="code" x="96" y="284">attendu &lt;valeur&gt;   obtenu &lt;valeur&gt;</text>
   <path class="trait" d="M 620 265 L 650 265"/>
+  <rect fill="#f2f2f7" x="659.5" y="244.7" width="170.3" height="37.1" rx="3"/>
   <text class="detail" x="662" y="258">ce que le code a rendu,</text>
   <text class="detail" x="662" y="278">ce que le test exigeait</text>
 
@@ -46,10 +49,12 @@
   <text class="etiquette" x="96" y="343">La ligne fautive</text>
   <text class="code" x="96" y="369">&lt;la ligne du test où l'assertion a cédé&gt;</text>
   <path class="trait" d="M 620 350 L 650 350"/>
+  <rect fill="#f2f2f7" x="659.5" y="329.7" width="180.8" height="57.1" rx="3"/>
   <text class="detail" x="662" y="343">l'endroit du test où elle a</text>
   <text class="detail" x="662" y="363">cédé : ce schéma ne le</text>
   <text class="detail" x="662" y="383">numérote pas</text>
 
+  <rect fill="#f2f2f7" x="37.5" y="408.7" width="857.4" height="43.1" rx="3"/>
   <text class="detail" x="40" y="422">Ce schéma montre la forme d'un échec, pas une sortie réelle : les valeurs et l'emplacement viennent de votre exécution.</text>
   <text class="detail" x="40" y="448">Une sortie fabriquée apprendrait à lire une fiction : ce qu'on cherche dans un échec, c'est quelle propriété a cédé.</text>
 </svg>

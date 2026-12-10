@@ -43,5 +43,6 @@
   <text class="detail" x="120" y="236" text-anchor="middle">risque accepté :</text>
   <text class="detail" x="120" y="256" text-anchor="middle">pas de test, une trace</text>
 
+  <rect fill="#f2f2f7" x="204.1" y="222.7" width="591.8" height="17.1" rx="3"/>
   <text class="detail" x="500" y="236" text-anchor="middle">Un test ne prouve pas qu il n y a pas de défaut : il prouve que ce scénario-la passe.</text>
 </svg>

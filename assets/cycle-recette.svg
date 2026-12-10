@@ -52,11 +52,15 @@
   <text class="detail" x="490" y="316" text-anchor="middle">et le cahier de recette</text>
 
   <path class="trait" d="M 868 190 L 868 240 L 640 240 L 640 266" marker-end="url(#pointe-recette)"/>
+  <rect fill="#f2f2f7" x="643.2" y="218.7" width="221.6" height="17.1" rx="3"/>
   <text class="detail" x="754" y="232" text-anchor="middle">cas accepté : il entre au cahier</text>
 
   <path class="trait" d="M 380 266 L 380 240 L 112 240 L 112 194" marker-end="url(#pointe-recette)"/>
+  <rect fill="#f2f2f7" x="155.1" y="218.7" width="181.8" height="17.1" rx="3"/>
   <text class="detail" x="246" y="232" text-anchor="middle">rejoué à chaque livraison</text>
 
+  <rect fill="#f2f2f7" x="202.0" y="358.7" width="576.0" height="17.1" rx="3"/>
   <text class="detail" x="490" y="372" text-anchor="middle">La recette ne juge pas le code : elle engage une décision sur ce qui a été promis.</text>
+  <rect fill="#f2f2f7" x="236.6" y="384.7" width="506.7" height="17.1" rx="3"/>
   <text class="detail" x="490" y="398" text-anchor="middle">Le cahier grandit par les cas acceptés, jamais par les tests qui passent.</text>
 </svg>

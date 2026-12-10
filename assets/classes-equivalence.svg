@@ -12,8 +12,11 @@
     </style>
   </defs>
 
+  <rect fill="#f2f2f7" x="62.7" y="56.7" width="144.7" height="17.1" rx="3"/>
   <text class="detail" x="135" y="70" text-anchor="middle">moins d'une minute</text>
+  <rect fill="#f2f2f7" x="429.4" y="56.7" width="141.2" height="17.1" rx="3"/>
   <text class="detail" x="500" y="70" text-anchor="middle">de 1 à 480 minutes</text>
+  <rect fill="#f2f2f7" x="785.9" y="56.7" width="148.2" height="17.1" rx="3"/>
   <text class="detail" x="860" y="70" text-anchor="middle">plus de 480 minutes</text>
 
   <rect class="noeud" x="60" y="82" width="150" height="78"/>
@@ -27,18 +30,25 @@
   <path class="trait" d="M 210 82 L 210 160"/>
   <path class="trait" d="M 790 82 L 790 160"/>
 
+  <rect fill="#f2f2f7" x="177.2" y="168.7" width="65.7" height="17.1" rx="3"/>
   <text class="lien" x="210" y="182" text-anchor="middle">borne 1</text>
+  <rect fill="#f2f2f7" x="747.4" y="168.7" width="85.1" height="17.1" rx="3"/>
   <text class="lien" x="790" y="182" text-anchor="middle">borne 480</text>
 
   <circle class="point" cx="135" cy="160" r="6"/>
   <circle class="point" cx="500" cy="160" r="6"/>
   <circle class="point" cx="860" cy="160" r="6"/>
 
+  <rect fill="#f2f2f7" x="101.1" y="188.7" width="67.8" height="17.1" rx="3"/>
   <text class="detail" x="135" y="202" text-anchor="middle">0 minute</text>
+  <rect fill="#f2f2f7" x="61.3" y="206.7" width="147.4" height="17.1" rx="3"/>
   <text class="detail" x="135" y="220" text-anchor="middle">franchement dehors</text>
+  <rect fill="#f2f2f7" x="453.6" y="188.7" width="94.4" height="35.1" rx="3"/>
   <text class="detail" x="500" y="202" text-anchor="middle">240 minutes</text>
   <text class="detail" x="500" y="220" text-anchor="middle">représentant</text>
+  <rect fill="#f2f2f7" x="813.6" y="188.7" width="92.9" height="17.1" rx="3"/>
   <text class="detail" x="860" y="202" text-anchor="middle">600 minutes</text>
+  <rect fill="#f2f2f7" x="784.1" y="206.7" width="151.9" height="17.1" rx="3"/>
   <text class="detail" x="860" y="220" text-anchor="middle">franchement au-delà</text>
 
   <rect class="noeud" x="40" y="240" width="880" height="110" rx="8"/>
@@ -52,6 +62,8 @@
   <text class="detail" x="56" y="322">Une valeur posée sur une borne éprouve la comparaison et son sens.</text>
   <text class="detail" x="56" y="340">Une valeur à l'intérieur n'éprouve qu'un côté de l'inégalité.</text>
 
+  <rect fill="#f2f2f7" x="119.4" y="372.7" width="721.2" height="17.1" rx="3"/>
   <text class="detail" x="480" y="386" text-anchor="middle">Les largeurs ne sont pas proportionnelles aux minutes : le schéma montre les coupures, pas l'échelle.</text>
+  <rect fill="#f2f2f7" x="243.6" y="398.7" width="472.9" height="17.1" rx="3"/>
   <text class="detail" x="480" y="412" text-anchor="middle">Une classe se teste par un représentant ; la borne, par elle-même.</text>
 </svg>

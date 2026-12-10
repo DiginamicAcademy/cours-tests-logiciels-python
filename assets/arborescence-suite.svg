@@ -13,8 +13,10 @@
     </style>
   </defs>
 
+  <rect fill="#f2f2f7" x="16.6" y="29.9" width="169.0" height="23.2" rx="3"/>
   <text class="titre" x="20" y="48">L'arborescence</text>
 
+  <rect fill="#f2f2f7" x="37.5" y="82.7" width="300.0" height="303.1" rx="3"/>
   <text class="code" x="40" y="96">tests/</text>
   <text class="code" x="40" y="122">├── conftest.py</text>
   <text class="code" x="40" y="148">├── unit/</text>
@@ -35,25 +37,35 @@
   <rect class="noeud" x="380" y="282" width="240" height="32" rx="6"/>
   <text class="detail" x="392" y="303">api, sur chaque test de route</text>
 
+  <rect fill="#f2f2f7" x="636.6" y="29.9" width="235.3" height="23.2" rx="3"/>
   <text class="titre" x="640" y="48">La commande unique</text>
 
   <rect class="noeud" x="640" y="68" width="310" height="48" rx="8"/>
   <text class="code" x="656" y="98">python -m pytest</text>
 
+  <rect fill="#f2f2f7" x="637.5" y="126.7" width="212.0" height="39.1" rx="3"/>
   <text class="detail" x="640" y="140">tout ce que testpaths déclare</text>
   <text class="detail" x="640" y="162">aucun marqueur ne l'exclut</text>
 
+  <rect fill="#f2f2f7" x="637.3" y="189.8" width="189.2" height="18.3" rx="3"/>
   <text class="etiquette" x="640" y="204">Les sélections ciblées</text>
 
+  <rect fill="#f2f2f7" x="637.7" y="221.7" width="216.0" height="15.9" rx="3"/>
   <text class="commande" x="640" y="234">python -m pytest tests/unit</text>
+  <rect fill="#f2f2f7" x="637.5" y="240.7" width="143.4" height="17.1" rx="3"/>
   <text class="detail" x="640" y="254">le niveau sans base</text>
 
+  <rect fill="#f2f2f7" x="637.7" y="273.6" width="184.7" height="15.9" rx="3"/>
   <text class="commande" x="640" y="286">python -m pytest -m api</text>
+  <rect fill="#f2f2f7" x="637.5" y="292.7" width="186.8" height="17.1" rx="3"/>
   <text class="detail" x="640" y="306">le niveau d'API seulement</text>
 
+  <rect fill="#f2f2f7" x="637.7" y="325.6" width="239.5" height="15.9" rx="3"/>
   <text class="commande" x="640" y="338">python -m pytest -m "not lent"</text>
+  <rect fill="#f2f2f7" x="637.5" y="344.7" width="268.5" height="17.1" rx="3"/>
   <text class="detail" x="640" y="358">tout sauf ce qui attend une ressource</text>
 
+  <rect fill="#f2f2f7" x="17.5" y="410.7" width="738.4" height="43.1" rx="3"/>
   <text class="detail" x="20" y="424">Un marqueur se pose sur un test, pas sur un dossier : ces étiquettes disent ce que chaque niveau porte.</text>
   <text class="detail" x="20" y="450">Le dossier dit le niveau, le nom dit la règle, le marqueur dit la campagne.</text>
 </svg>
