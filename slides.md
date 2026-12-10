@@ -101,7 +101,7 @@ Ce module ne réécrit pas cette API. Il apprend à prouver qu'elle fait ce qu'e
 
 <!-- _class: section -->
 
-# 01. Stratégie de test et analyse de risques
+# 01 - Stratégie de test et analyse de risques
 
 
 ---
@@ -332,7 +332,7 @@ La ligne **s'écrit avant le test**, et le résultat attendu avant de le lancer.
 
 <!-- _class: section -->
 
-# 02. Scénarios, cas limites et tables de décision
+# 02 - Scénarios, cas limites et tables de décision
 
 
 ---
@@ -553,7 +553,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 <!-- _class: section -->
 
-# 03. Pyramide des tests et niveaux de recette
+# 03 - Pyramide des tests et niveaux de recette
 
 
 ---
@@ -913,7 +913,7 @@ Un test bruyant coûte **plus cher que son absence** : il use la confiance.
 
 <!-- _class: section -->
 
-# 04. pytest : assertions, organisation et paramétrage
+# 04 - pytest : assertions, organisation et paramétrage
 
 
 
@@ -1266,7 +1266,7 @@ python -m pytest -m "not lent"
 
 <!-- _class: section -->
 
-# 05. Fixtures et fabriques de données
+# 05 - Fixtures et fabriques de données
 
 
 
@@ -1630,7 +1630,7 @@ Deux fixtures de portée function à écrire, une fabrique surchargeable employ�
 
 <!-- _class: section -->
 
-# 06. Doublures de test
+# 06 - Doublures de test
 
 
 ---
@@ -1905,7 +1905,7 @@ Un faux service d'envoi à écrire, puis un simulacre bavard à remplacer par ce
 
 <!-- _class: section -->
 
-# 07. Tests d'intégration et base de test
+# 07 - Tests d'intégration et base de test
 
 
 ---
@@ -2186,7 +2186,7 @@ elle ne connaît ni verrou, ni accès concurrent, ni deux connexions indépendan
 
 <!-- _class: section -->
 
-# 08. Tests d'API et vérification des contrats
+# 08 - Tests d'API et vérification des contrats
 
 
 ---
@@ -2541,7 +2541,7 @@ Les quatre codes d'une route de réservation, une collection lue en tranches, un
 
 <!-- _class: section -->
 
-# 09. Couverture de code
+# 09 - Couverture de code
 
 
 ---
@@ -2816,7 +2816,7 @@ def test_creation_renvoie_201(client, salle):
 
 <!-- _class: section -->
 
-# 10. Recette, critères d'acceptation et non-régression
+# 10 - Recette, critères d'acceptation et non-régression
 
 
 ---
