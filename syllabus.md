@@ -78,12 +78,12 @@ Le module travaille deux compétences du bloc RNCP37873BC03 - Préparer le dépl
 | 11h00-11h15 | Pause | Pause. |
 | 11h15-12h30 | Chapitre 11 | Organiser et fiabiliser une suite de tests, avec les exercices 22 et 23. |
 | 12h30-13h30 | Déjeuner | Déjeuner. |
-| 13h30-16h30 | TP-02 | Suite de tests de l'API de réservation : plan de test, suite, rapport de couverture, cahier de recette et note des tests non écrits. |
+| 13h30-16h30 | TP-02 | Suite de tests de l'API de réservation : plan de test, suite, rapport de couverture, cahier de recette, note des tests non écrits et chaîne d'intégration continue. |
 | 16h30-17h00 | QCM et bilan | QCM formatif de 20 questions et retour sur les objectifs du module. |
 
 ## Méthodes pédagogiques
 
-Le module alterne des apports théoriques courts, des démonstrations commentées et des exercices guidés sur l'API de réservation. Les 23 exercices des chapitres préparent le TP-02, qui demande de réunir une suite de tests, un plan de test, un rapport de couverture commenté, un cahier de recette et une note sur les tests non écrits. Un formateur ou une formatrice anime les séances, corrige les exercices et ajuste le rythme ; en mode mixte, l'intervention peut se faire en présentiel ou à distance.
+Le module alterne des apports théoriques courts, des démonstrations commentées et des exercices guidés sur l'API de réservation. Les 23 exercices des chapitres préparent le TP-02, qui demande de réunir une suite de tests, un plan de test, un rapport de couverture commenté, un cahier de recette, une note sur les tests non écrits et un branchement sur un service d'intégration continue. Un formateur ou une formatrice anime les séances, corrige les exercices et ajuste le rythme ; en mode mixte, l'intervention peut se faire en présentiel ou à distance.
 
 ## Moyens
 
@@ -91,14 +91,14 @@ Le module alterne des apports théoriques courts, des démonstrations commentée
 - Un poste de travail avec Python 3.12 ou une version plus récente, pip, un terminal et un éditeur de texte.
 - L'accès au dépôt du cours, aux chapitres, aux diapositives et au socle de l'API de réservation.
 - Un outil d'évaluation en ligne / LMS pour le QCM.
-- Un service d'intégration continue pour le chapitre 11.
+- Un service d'intégration continue pour le chapitre 11 et le TP-02.
 
 ## Modalités d'évaluation
 
 L'évaluation du module s'appuie sur deux éléments.
 
 - Un QCM formatif de 20 questions à choix unique, organisé par journée et proposé sur l'outil d'évaluation en ligne / LMS. Les tentatives sont illimitées, le temps n'est pas limité et le QCM ne porte pas de note.
-- Le TP-02, relu selon des critères explicites : pertinence des scénarios, couverture des règles métier et des bornes, isolation de la base et de l'horloge, déterminisme de la suite et commentaire du rapport de couverture. Le rendu comporte cinq pièces : la suite de tests, un plan de test d'une page, un rapport de couverture commenté, un cahier de recette d'au moins cinq critères tranchables et une note sur les tests non écrits.
+- Le TP-02, relu selon des critères explicites : pertinence des scénarios, couverture des règles métier et des bornes, isolation de la base et de l'horloge, déterminisme de la suite, commentaire du rapport de couverture et premier passage vert de la chaîne d'intégration continue. Le rendu comporte la suite de tests, un plan de test d'une page, un rapport de couverture commenté, un cahier de recette d'au moins cinq critères tranchables, une note sur les tests non écrits et un branchement sur un service d'intégration continue qui installe les dépendances et lance la suite.
 
 ## Accessibilité
 
@@ -112,7 +112,7 @@ Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée
 
 - **01 - Stratégie de test et analyse de risques.** Ce chapitre distingue ce qu'un test prouve de ce qu'il suppose, situe le coût d'un défaut détecté tard et classe les risques en risque produit et risque projet. Il fait remplir un plan de test à six colonnes. Portée : objectif 1, décider ce qui mérite un test à partir d'une analyse de risque.
 - **02 - Scénarios, cas limites et tables de décision.** Il organise un comportement en scénarios nominal, alternatifs et d'erreur, découpe un domaine en classes d'équivalence, place les valeurs limites et construit puis réduit une table de décision. Portée : objectif 2, écrire des scénarios qui couvrent les cas limites.
-- **03 - Pyramide des tests et niveaux de recette.** Il nomme cinq niveaux de test, montre ce que chacun met en jeu et aide à choisir le niveau le plus bas qui couvre le risque. Il distingue recette métier, recette utilisateur et non-régression, et délimite ce qui ne s'automatise pas. Portée : objectif 3, pour le choix du niveau de test, et objectif 1, pour la décision de ne pas automatiser.
+- **03 - Pyramide des tests et niveaux de recette.** Il nomme cinq cibles de test, montre ce que chacune met en jeu et aide à choisir le niveau le plus bas qui couvre le risque. Il distingue recette métier, recette utilisateur et non-régression, et délimite ce qui ne s'automatise pas. Portée : objectif 3, pour le choix du niveau de test, et objectif 1, pour la décision de ne pas automatiser.
 - **04 - pytest : assertions, organisation et paramétrage.** Il couvre la découverte des tests, la formulation d'assertions lisibles, l'organisation des fichiers et la configuration du projet, puis le paramétrage et les marqueurs. Portée : objectif 2, pour la traduction des scénarios en tests pytest, et objectif 5, pour une suite lisible.
 - **05 - Fixtures et fabriques de données.** Il transforme les préparations répétées en fixtures, choisit leur portée, décide ce qui se partage dans conftest.py, écrit des fabriques surchargeables et garantit le nettoyage après chaque test. Portée : objectifs 2 et 5, pour des tests préparés sans recopie, lisibles et indépendants.
 - **06 - Doublures de test.** Il nomme cinq doublures et l'intention de chacune, emploie patch et monkeypatch, remplace une horloge, un envoi de courriel et un appel HTTP, puis mesure ce que la doublure retire à la preuve. Portée : objectif 3, isoler une dépendance par une doublure.
@@ -124,7 +124,7 @@ Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée
 
 ### Travaux pratiques
 
-- **TP-02 - Suite de tests de l'API de réservation.** Il transforme deux tests de fumée en une suite qui couvre les règles et les bornes de l'API de réservation, rangée par niveau et accompagnée d'un plan de test, d'un rapport de couverture commenté, d'un cahier de recette et d'une note sur les tests non écrits. Portée : objectifs 1 à 5, réunis dans un rendu unique.
+- **TP-02 - Suite de tests de l'API de réservation.** Il transforme deux tests de fumée en une suite qui couvre les règles et les bornes de l'API de réservation, rangée par niveau et accompagnée d'un plan de test, d'un rapport de couverture commenté, d'un cahier de recette, d'une note sur les tests non écrits et d'un branchement sur un service d'intégration continue. Portée : objectifs 1 à 5, réunis dans un rendu unique.
 
 ### Annexe
 
@@ -132,6 +132,6 @@ Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée
 
 ## Mise à jour
 
-- Dernière mise à jour du syllabus : 9 décembre 2026.
-- Version du cours : v0.1.0.
-- Référentiel RNCP consulté le 9 décembre 2026 : https://www.francecompetences.fr/recherche/rncp/37873/
+- Dernière mise à jour du syllabus : 10 décembre 2026.
+- Version du cours : v0.1.1.
+- Référentiel RNCP consulté le 10 décembre 2026 : https://www.francecompetences.fr/recherche/rncp/37873/
