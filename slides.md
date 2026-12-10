@@ -57,17 +57,17 @@ Il prouve qu'un scénario précis produit le résultat attendu, et rien de plus.
 
 ## Le programme du module
 
-- 01. Stratégie de test et analyse de risques
-- 02. Scénarios, cas limites et tables de décision
-- 03. Pyramide des tests et niveaux de recette
-- 04. pytest : assertions, organisation et paramétrage
-- 05. Fixtures et fabriques de données
-- 06. Doublures de test
-- 07. Tests d'intégration et base de test
-- 08. Tests d'API et vérification des contrats
-- 09. Couverture de code : mesurer sans se raconter d'histoires
-- 10. Recette, critères d'acceptation et non-régression
-- 11. Organiser et fiabiliser une suite de tests
+- 01\. Stratégie de test et analyse de risques
+- 02\. Scénarios, cas limites et tables de décision
+- 03\. Pyramide des tests et niveaux de recette
+- 04\. pytest : assertions, organisation et paramétrage
+- 05\. Fixtures et fabriques de données
+- 06\. Doublures de test
+- 07\. Tests d'intégration et base de test
+- 08\. Tests d'API et vérification des contrats
+- 09\. Couverture de code : mesurer sans se raconter d'histoires
+- 10\. Recette, critères d'acceptation et non-régression
+- 11\. Organiser et fiabiliser une suite de tests
 - TP-02 et QCM de fin de module
 
 ---
