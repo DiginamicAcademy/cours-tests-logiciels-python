@@ -39,7 +39,7 @@ style: |
   .hljs-title, .hljs-function { color: #9d6d0e; }
   .hljs-type, .hljs-params { color: #118797; }
 paginate: true
-header: "Module 4 - Tests logiciels avec Python"
+header: "Tests logiciels avec Python"
 footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 ---
 
@@ -47,7 +47,7 @@ footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 
 # Tests logiciels avec Python
 
-## Module 4 - Du risque au verdict
+## I. Du risque au verdict
 
 ---
 
@@ -59,7 +59,7 @@ Il prouve qu'un scénario précis produit le résultat attendu, et rien de plus.
 
 ---
 
-## Le programme du module
+## I. Le programme du module
 
 - 01\. Stratégie de test et analyse de risques
 - 02\. Scénarios, cas limites et tables de décision
@@ -76,7 +76,7 @@ Il prouve qu'un scénario précis produit le résultat attendu, et rien de plus.
 
 ---
 
-## D'où l'on part
+## II. D'où l'on part
 
 Le module 3 a laissé une API de réservation qui fonctionne : deux ressources, des routes vérifiées, une base SQLite, et un client de test qui ne démarre aucun serveur.
 
@@ -88,7 +88,7 @@ Ce module ne réécrit pas cette API. Il apprend à prouver qu'elle fait ce qu'e
 
 ---
 
-## Où l'on va
+## III. Où l'on va
 
 À la fin du module, vous saurez répondre à trois questions sur une suite de tests, sans hésiter.
 
@@ -106,7 +106,7 @@ Partir du risque et pas de l'outil : décider où passe l'effort, et l'écrire.
 
 ---
 
-## Une suite verte prouve des propriétés, pas le logiciel
+## I. Une suite verte prouve des propriétés, pas le logiciel
 
 ```python
 from fastapi.testclient import TestClient
@@ -136,7 +136,7 @@ def test_reservation_acceptee_sur_une_plage_libre():
 
 ---
 
-## Propriété, assertion, verdict
+## II. Propriété, assertion, verdict
 
 | Mot | Ce qu'il est | Ici |
 | --- | --- | --- |
@@ -148,7 +148,7 @@ Qui ne formule pas la propriété sans nommer une variable surveille un détail 
 
 ---
 
-## Ce qu'un test suppose
+## III. Ce qu'un test suppose
 
 - Que le jeu de données est représentatif du réel.
 - Que l'environnement ressemble à celui du client.
@@ -158,7 +158,7 @@ Ce qu'un test suppose est donc plus large que ce qu'il prouve.
 
 ---
 
-## Quatre formes de test qui ne peut pas échouer
+## IV. Quatre formes de test qui ne peut pas échouer
 
 | Forme | Ce qu'on voit |
 | --- | --- |
@@ -171,7 +171,7 @@ Vert au premier lancement, vert après la panne : il prête une crédibilité qu
 
 ---
 
-## Le seul contrôle qui tranche : le faire échouer
+## V. Le seul contrôle qui tranche : le faire échouer
 
 ```python
 # dans la route de création, avant le sabotage
@@ -188,7 +188,7 @@ if effectif > 1_000_000:
 
 ---
 
-## Un `>=` écrit à la place d'un `>`
+## VI. Un `>=` écrit à la place d'un `>`
 
 | Condition écrite | Effectif 8, Atelier | Effectif 9 |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 
 ---
 
-## Trois moments, trois porteurs du coût
+## VII. Trois moments, trois porteurs du coût
 
 ![Le défaut est le même aux trois moments ; ce qui change est qui le paie et sur quel temps](assets/deck/m4c01-trois-moments.svg)
 
@@ -209,7 +209,7 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 
 ---
 
-## Un défaut livré devient une fonctionnalité
+## VIII. Un défaut livré devient une fonctionnalité
 
 - Un client qui a appris à contourner un défaut continue après la correction.
 - Le corriger devient un changement de contrat, avec un avertissement et un délai.
@@ -218,7 +218,7 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 
 ---
 
-## Un risque : un dommage futur, incertain mais plausible
+## IX. Un risque : un dommage futur, incertain mais plausible
 
 - Le nommer ne le fait pas disparaître, il le rend traitable.
 - Un risque nommé reçoit une décision, et c'est la décision qui place l'effort de test.
@@ -226,7 +226,7 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 
 ---
 
-## Deux familles, deux bénéficiaires
+## X. Deux familles, deux bénéficiaires
 
 | Famille | Ce qui casse | Qui paie |
 | --- | --- | --- |
@@ -237,7 +237,7 @@ Un risque produit passe en premier : aucun autre acteur ne le voit avant l'incid
 
 ---
 
-## Risque produit : quatre formes
+## XI. Risque produit : quatre formes
 
 | Forme | Exemple sur le socle |
 | --- | --- |
@@ -250,7 +250,7 @@ Gravité : qu'est-ce que l'usager perd, combien sont touchés, la perte est-elle
 
 ---
 
-## Risque projet : quatre formes
+## XII. Risque projet : quatre formes
 
 | Forme | Exemple sur le socle |
 | --- | --- |
@@ -263,7 +263,7 @@ Un risque projet mal traité devient un risque produit : la suite qu'on ne lance
 
 ---
 
-## Trois sorties, et il y en a toujours une
+## XIII. Trois sorties, et il y en a toujours une
 
 ![Un risque nommé reçoit une décision : testé, surveillé, ou accepté avec sa condition de réexamen](assets/deck/m4c01-trois-sorties.svg)
 
@@ -273,7 +273,7 @@ Un risque projet mal traité devient un risque produit : la suite qu'on ne lance
 
 ---
 
-## Une décision, pas un oubli
+## XIV. Une décision, pas un oubli
 
 | Ce qu'on écrit | Ce que ça vaut |
 | --- | --- |
@@ -282,7 +282,7 @@ Un risque projet mal traité devient un risque produit : la suite qu'on ne lance
 
 ---
 
-## Quand s'arrête-t-on
+## XV. Quand s'arrête-t-on
 
 - La campagne suffit quand chaque risque de gravité haute porte une décision explicite.
 - Elle suffit quand aucune décision n'est vide : ce qui est accepté est écrit, pas oublié.
@@ -290,7 +290,7 @@ Un risque projet mal traité devient un risque produit : la suite qu'on ne lance
 
 ---
 
-## Le plan de test tient sur une page
+## XVI. Le plan de test tient sur une page
 
 | Risque | Scénario | Niveau | Donnée | Attendu | Priorité |
 | --- | --- | --- | --- | --- | --- |
@@ -301,7 +301,7 @@ La ligne s'écrit avant le test, et le résultat attendu avant de le lancer.
 
 ---
 
-## Ce que le plan n'est pas
+## XVII. Ce que le plan n'est pas
 
 - La liste des tests : un risque peut en demander trois, un test peut en couvrir deux.
 - Une priorité négociable à la baisse : un risque haut reste haut, il change de décision.
@@ -309,7 +309,7 @@ La ligne s'écrit avant le test, et le résultat attendu avant de le lancer.
 
 ---
 
-## Du risque au verdict
+## XVIII. Du risque au verdict
 
 ![Un risque nommé devient un scénario, une assertion, puis un verdict ; le risque accepté sort avant le test](assets/deck/m4c01-risque-vers-verdict.svg)
 
@@ -320,7 +320,7 @@ La ligne s'écrit avant le test, et le résultat attendu avant de le lancer.
 
 <!-- _class: exercise -->
 
-## Exercices du chapitre 01
+## XIX. Exercices du chapitre 01
 
 Énoncés et corrigés : [exercices 1](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/01-strategie-test.md#01-exercices).
 
@@ -332,11 +332,11 @@ La ligne s'écrit avant le test, et le résultat attendu avant de le lancer.
 
 # 02. Scénarios, cas limites et tables de décision
 
-## Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin
+## I. Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin
 
 ---
 
-## Trois familles de scénarios
+## II. Trois familles de scénarios
 
 ![Un même besoin se déroule de trois façons prévues : le chemin nominal, une branche alternative, un refus annoncé](assets/deck/m4c02-trois-familles.svg)
 
@@ -347,7 +347,7 @@ La ligne s'écrit avant le test, et le résultat attendu avant de le lancer.
 
 ---
 
-## Le refus annoncé n'est pas la panne
+## III. Le refus annoncé n'est pas la panne
 
 - Le refus annoncé est au contrat : il porte un code et un corps.
 - Il se teste donc aussi finement que le chemin nominal.
@@ -356,7 +356,7 @@ La ligne s'écrit avant le test, et le résultat attendu avant de le lancer.
 
 ---
 
-## Un nom de test se lit dans un rapport d'échec
+## IV. Un nom de test se lit dans un rapport d'échec
 
 - Le rapport le cite en `fichier.py::nom_du_test`, des mois plus tard, sans contexte.
 - Trois choses dans le nom : la règle, la situation qui la déclenche, l'attendu.
@@ -371,7 +371,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## Classes d'équivalence
+## V. Classes d'équivalence
 
 ![Trois classes de la durée, séparées par les seuils 0 et 480 minutes, et les quatre bornes 0, 1, 480 et 481 testées à part](assets/deck/m4c02-classes.svg)
 
@@ -382,7 +382,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## Un représentant par classe, et pas plus
+## VI. Un représentant par classe, et pas plus
 
 - Une valeur posée sur une borne teste deux choses, sans dire laquelle a cédé.
 - Une classe peut n'avoir aucun intérieur : celle de 1 à 2 heures n'a que ses bornes.
@@ -390,7 +390,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## L'effectif 20 révèle une classe
+## VII. L'effectif 20 révèle une classe
 
 - La règle parle d'une classe : un effectif qui tient dans la capacité, de 1 à 20.
 - L'effectif 5 est un représentant, pris à l'intérieur et loin de la borne.
@@ -398,7 +398,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## La borne appartient-elle à la classe ?
+## VIII. La borne appartient-elle à la classe ?
 
 - Le défaut classique n'est pas la comparaison absente, c'est le cran d'à côté.
 - Autour d'un seuil, trois valeurs suffisent : seuil moins un, seuil, seuil plus un.
@@ -411,7 +411,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## Ce qui est accepté, et ce qui se recouvre
+## IX. Ce qui est accepté, et ce qui se recouvre
 
 - La salle de test fixe sa capacité à 20 et porte deux réservations le 3 février 2027.
 
@@ -425,7 +425,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## Durée, capacité, existence
+## X. Durée, capacité, existence
 
 | Envoi | Attente | Code | Ce qui décide |
 | --- | --- | --- | --- |
@@ -439,7 +439,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## Trois codes, trois natures de refus
+## XI. Trois codes, trois natures de refus
 
 - `422` pour une charge utile invalide, que le client corrige.
 - `404` pour une ressource visée qui n'existe pas.
@@ -447,7 +447,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## Deux plages qui se touchent ne se recouvrent pas
+## XII. Deux plages qui se touchent ne se recouvrent pas
 
 ![Une demande qui commence à la fin d'une réservation est acceptée ; celle qui empiète sur la précédente est refusée](assets/deck/m4c02-plages.svg)
 
@@ -456,7 +456,7 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 ---
 
-## La condition, en une ligne
+## XIII. La condition, en une ligne
 
 ```python
 def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
@@ -469,7 +469,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
-## La table de décision
+## XIV. La table de décision
 
 - La prose raconte les cas qu'on a pensés, et se tait sur les autres.
 - Une table les énumère tous : l'absence d'une ligne devient visible.
@@ -477,7 +477,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
-## Huit combinaisons, cinq règles
+## XV. Huit combinaisons, cinq règles
 
 - Le tarif : 24,00 euros l'heure, moitié de plus le week-end, moins 20 pour cent adhérent.
 - Le tarif réduit plafonne à 15,00 euros l'heure.
@@ -494,7 +494,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
-## Ce qui rend une fusion illégitime
+## XVI. Ce qui rend une fusion illégitime
 
 - Deux réductions licites : condition indifférente, combinaison impossible.
 - Fusionner deux actions différentes fige une erreur de prix.
@@ -503,7 +503,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
-## Un corps qui ne ressemble pas au contrat
+## XVII. Un corps qui ne ressemble pas au contrat
 
 - Six situations, et aucune ne s'invente : chacune se lit dans le modèle déclaré.
 
@@ -518,7 +518,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
-## Une valeur licite de forme, illicite de sens
+## XVIII. Une valeur licite de forme, illicite de sens
 
 ![Le corps passe le modèle puis se heurte à la règle de gestion : deux niveaux, deux codes de refus](assets/deck/m4c02-deux-niveaux.svg)
 
@@ -529,7 +529,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
-## Deux niveaux, deux tests
+## XIX. Deux niveaux, deux tests
 
 - La forme appartient au modèle : elle se teste par le corps envoyé.
 - Le sens appartient à la règle : il se teste par l'état du service.
@@ -539,7 +539,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 <!-- _class: exercise -->
 
-## Exercices du chapitre 02
+## XX. Exercices du chapitre 02
 
 Énoncés et corrigés : [exercices 2 à 4](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/02-scenarios-cas-limites.md#02-exercices).
 
@@ -557,7 +557,7 @@ Tous les tests ne se valent pas : choisir le niveau qui rend un échec lisible.
 
 ---
 
-## Les cinq cibles de test
+## I. Les cinq cibles de test
 
 Deux réservations ne peuvent pas occuper la même plage dans la même salle. Cette règle n'existe à aucun niveau unique : il faut d'abord voir où elle est écrite.
 
@@ -582,7 +582,7 @@ def chevauche(
 
 ---
 
-## Ce que chaque cible laisse réel
+## II. Ce que chaque cible laisse réel
 
 | Cible | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise |
 | --- | --- | --- | --- |
@@ -598,7 +598,7 @@ Ces cinq noms sont des cibles du parcours, pas les niveaux d'ISTQB (Internationa
 
 ---
 
-## L'unitaire affirme la comparaison
+## III. L'unitaire affirme la comparaison
 
 ```python
 # tests/unit/test_chevauchement.py
@@ -622,7 +622,7 @@ def test_deux_plages_qui_se_touchent_ne_se_chevauchent_pas() -> None:
 
 ---
 
-## L'intégration affirme la contrainte
+## IV. L'intégration affirme la contrainte
 
 ```python
 # tests/integration/test_reservations_base.py
@@ -666,7 +666,7 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
 
 ---
 
-## Ce que la table ne voit pas
+## V. Ce que la table ne voit pas
 
 - La contrainte d'unicité sur (salle_id, debut) arrête le doublon exact.
 - Une réservation de 9 h et une autre de 10 h pour la même salle passent.
@@ -674,7 +674,7 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
 
 ---
 
-## L'API affirme le refus au client
+## VI. L'API affirme le refus au client
 
 Le test part de l'extérieur : il envoie un corps JSON (JavaScript Object Notation), lit un code de statut, et s'arrête là.
 
@@ -700,7 +700,7 @@ Le chevauchement partiel ne se prouve qu'ici, sur la route.
 
 ---
 
-## Trois tests, trois affirmations
+## VII. Trois tests, trois affirmations
 
 | Niveau | Ce qu'il affirme | Ce qu'il ne dit pas |
 | --- | --- | --- |
@@ -712,7 +712,7 @@ Remplacer la contrainte de la base par un contrôle en Python laisse l'API vert 
 
 ---
 
-## Le niveau le plus bas qui couvre le risque
+## VIII. Le niveau le plus bas qui couvre le risque
 
 ![Un échec unitaire ne laisse qu'une cause possible, un échec de bout en bout laisse chercher dans toute la chaîne](assets/deck/m4c03-localisation.svg)
 
@@ -720,7 +720,7 @@ Le niveau bas ne rend pas le test plus juste, il rend l'échec plus lisible.
 
 ---
 
-## Trois questions, dans cet ordre
+## IX. Trois questions, dans cet ordre
 
 ![Trois questions enchaînées : le risque et son code, le niveau le plus bas qui traverse ce code, ce qui reste non prouvé](assets/deck/m4c03-niveau-bas.svg)
 
@@ -728,7 +728,7 @@ La deuxième porte le mot important : sans le remplacer.
 
 ---
 
-## Sans le remplacer
+## X. Sans le remplacer
 
 - Un test unitaire qui double la base prouve le double, pas la base.
 - Si le risque est la contrainte d'unicité, le niveau bas est l'intégration.
@@ -737,7 +737,7 @@ La deuxième porte le mot important : sans le remplacer.
 
 ---
 
-## La pyramide et son coût
+## XI. La pyramide et son coût
 
 ![Trois étages : les unitaires nombreux en bas, les tests d'API au milieu, quelques parcours de bout en bout en haut](assets/deck/m4c03-pyramide.svg)
 
@@ -747,7 +747,7 @@ La deuxième porte le mot important : sans le remplacer.
 
 ---
 
-## La forme découle du choix par risque
+## XII. La forme découle du choix par risque
 
 - Un bout en bout par règle de comparaison donne une suite lente et fragile.
 - Que des unitaires donne une suite rapide, aveugle au câblage de l'application.
@@ -755,7 +755,7 @@ La deuxième porte le mot important : sans le remplacer.
 
 ---
 
-## Une suite d'API prend une forme couchée
+## XIII. Une suite d'API prend une forme couchée
 
 ![Un client de test traverse la route, la validation, la session et la base sans ouvrir ni serveur ni port](assets/deck/m4c03-testclient.svg)
 
@@ -765,13 +765,13 @@ La deuxième porte le mot important : sans le remplacer.
 
 ---
 
-## Un niveau haut se paie quatre fois
+## XIV. Un niveau haut se paie quatre fois
 
 ![Les quatre coûts d'un test de niveau haut : à l'écriture, à chaque exécution, à chaque échec, à chaque changement](assets/deck/m4c03-cout.svg)
 
 ---
 
-## Le cône de glace
+## XV. Le cône de glace
 
 - Beaucoup de bout en bout, peu d'unitaires : la suite devient lente.
 - Elle tombe pour des raisons extérieures, et plus personne ne lit ses échecs.
@@ -779,7 +779,7 @@ La deuxième porte le mot important : sans le remplacer.
 
 ---
 
-## Ce que seul le bout en bout voit
+## XVI. Ce que seul le bout en bout voit
 
 - Une variable d'environnement absente du déploiement.
 - Une dépendance mal branchée entre deux processus.
@@ -790,7 +790,7 @@ Il se choisit sur des parcours, pas sur des règles : leur rareté fait leur val
 
 ---
 
-## Recette métier, recette utilisateur, non-régression
+## XVII. Recette métier, recette utilisateur, non-régression
 
 Une campagne demande si le code fait ce qu'il annonce. Une recette, si c'est bien ce qui était demandé.
 
@@ -802,7 +802,7 @@ Une campagne demande si le code fait ce qu'il annonce. Une recette, si c'est bie
 
 ---
 
-## Trois traits, aucun technique
+## XVIII. Trois traits, aucun technique
 
 - Le juge : une personne qui ne lit pas le code et n'a pas à le lire.
 - La preuve : un procès-verbal daté, avec scénarios, résultats et écarts.
@@ -812,7 +812,7 @@ Un test vert dans un terminal informe l'équipe, pas le client.
 
 ---
 
-## La recette utilisateur déplace le juge
+## XIX. La recette utilisateur déplace le juge
 
 - Les usagers, sur leurs données, dans leur environnement.
 - Elle ne vérifie pas qu'une règle est respectée, mais qu'on peut travailler.
@@ -821,7 +821,7 @@ Un test vert dans un terminal informe l'équipe, pas le client.
 
 ---
 
-## Un test de non-régression protège une règle
+## XX. Un test de non-régression protège une règle
 
 - Il ne protège pas le code, mais le comportement que le défaut violait.
 - Il protège le retour du même défaut par une autre main.
@@ -830,7 +830,7 @@ Un test vert dans un terminal informe l'équipe, pas le client.
 
 ---
 
-## Nommer la règle, pas l'incident
+## XXI. Nommer la règle, pas l'incident
 
 | Nom du test | Ce qu'il dit des mois plus tard |
 | --- | --- |
@@ -841,7 +841,7 @@ C'est la mémoire de l'équipe, écrite dans l'endroit que personne n'oublie de 
 
 ---
 
-## La campagne n'est pas la suite
+## XXII. La campagne n'est pas la suite
 
 - La suite est permanente et couvre ce que l'équipe a déjà appris.
 - La campagne se mène sur le périmètre de ce qui change, avant une livraison.
@@ -849,7 +849,7 @@ C'est la mémoire de l'équipe, écrite dans l'endroit que personne n'oublie de 
 
 ---
 
-## Ce qu'on n'automatise pas
+## XXIII. Ce qu'on n'automatise pas
 
 - Le jugement : un test dit qu'un message existe, pas qu'il est compréhensible.
 - L'exploratoire : un script rejoue ce que quelqu'un a déjà imaginé.
@@ -859,7 +859,7 @@ On vérifie autrement : relecture, essai, décision écrite.
 
 ---
 
-## Six contrôles d'API se lisent (I)
+## XXIV. Six contrôles d'API se lisent (I)
 
 Six contrôles se lisent en séance, pas dans la suite.
 
@@ -869,7 +869,7 @@ Six contrôles se lisent en séance, pas dans la suite.
 
 ---
 
-## Six contrôles d'API se lisent (II)
+## XXV. Six contrôles d'API se lisent (II)
 
 - Le temps de réponse perçu : une mesure de charge, hors du périmètre du module.
 - Le choix d'un code de statut quand deux se défendent, 409 ou 422.
@@ -877,7 +877,7 @@ Six contrôles se lisent en séance, pas dans la suite.
 
 ---
 
-## Le test qui coûte plus qu'il ne rapporte
+## XXVI. Le test qui coûte plus qu'il ne rapporte
 
 - Il tombe à chaque renommage interne, sans qu'aucun comportement ne change.
 - Il affirme sur un détail : un attribut privé, l'ordre des appels internes.
@@ -886,7 +886,7 @@ Six contrôles se lisent en séance, pas dans la suite.
 
 ---
 
-## Changer le code, ou changer le test ?
+## XXVII. Changer le code, ou changer le test ?
 
 - Si c'est toujours le test, il vérifie la forme et pas le comportement.
 - Il se réécrit au niveau du contrat, ou il se supprime.
@@ -898,7 +898,7 @@ Un test bruyant coûte plus cher que son absence : il use la confiance.
 
 <!-- _class: exercise -->
 
-## Exercices du chapitre 03
+## XXVIII. Exercices du chapitre 03
 
 Énoncés et corrigés : [exercices 5](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/03-pyramide-tests.md#03-exercices).
 
@@ -910,7 +910,7 @@ Un test bruyant coûte plus cher que son absence : il use la confiance.
 
 # 04. pytest : assertions, organisation et paramétrage
 
-## L'outil qui exécute les tests : ce qu'il découvre, ce qu'il ignore, ce qu'il montre
+## I. L'outil qui exécute les tests : ce qu'il découvre, ce qu'il ignore, ce qu'il montre
 
 - La découverte et ses silences
 - Une assertion qui dit quoi corriger
@@ -922,7 +922,7 @@ Exercices 6 à 8.
 
 ---
 
-## Aucun test trouvé, aucun rouge
+## II. Aucun test trouvé, aucun rouge
 
 | Ce qui est examiné | Forme retenue | Option qui la change |
 | --- | --- | --- |
@@ -934,7 +934,7 @@ Le filtre porte sur le nom, jamais sur le contenu du fichier.
 
 ---
 
-## Deux fonctions dans le fichier, une seule au rapport
+## III. Deux fonctions dans le fichier, une seule au rapport
 
 ```python
 # tests/test_capacite.py
@@ -954,7 +954,7 @@ def verifie_capacite_nulle():
 
 ---
 
-## Ce qui est ignoré en silence
+## IV. Ce qui est ignoré en silence
 
 ![La découverte écarte un fichier, une fonction ou une classe dont le nom ne convient pas, sans le dire et sans rien compter](assets/deck/m4c04-collecte.svg)
 
@@ -964,7 +964,7 @@ def verifie_capacite_nulle():
 
 ---
 
-## Voir ce qui serait lancé
+## V. Voir ce qui serait lancé
 
 ```bash
 # depuis la racine du projet
@@ -977,7 +977,7 @@ python -m pytest --collect-only -q
 
 ---
 
-## Un test qui rend au lieu d'affirmer
+## VI. Un test qui rend au lieu d'affirmer
 
 ```python
 def test_capacite():
@@ -989,7 +989,7 @@ def test_capacite():
 
 ---
 
-## Une propriété, une assertion
+## VII. Une propriété, une assertion
 
 - Un nom qui annonce trois choses ment sur ce qu'il prouve.
 - Le premier échec masque les deux autres.
@@ -1011,7 +1011,7 @@ def test_creation_salle_rend_la_salle_creee():
 
 ---
 
-## Ce que l'échec affiche
+## VIII. Ce que l'échec affiche
 
 ![Le rapport remonte du nom du test à l'expression réécrite, mais la cause reste dans un corps qu'il n'affiche pas](assets/deck/m4c04-echec.svg)
 
@@ -1021,7 +1021,7 @@ def test_creation_salle_rend_la_salle_creee():
 
 ---
 
-## Nommer la valeur attendue
+## IX. Nommer la valeur attendue
 
 | Écrit dans le test | Ce que l'échec établit |
 | --- | --- |
@@ -1034,7 +1034,7 @@ Une seconde propriété appelle un second test.
 
 ---
 
-## `pytest.raises` inverse le verdict
+## X. `pytest.raises` inverse le verdict
 
 - Le test est vert quand l'exception est levée, rouge si rien ne lève.
 - `raises` s'emploie sur une exception, jamais sur un code de statut.
@@ -1057,7 +1057,7 @@ def test_fin_avant_debut_refusee():
 
 ---
 
-## `match` cherche un fragment
+## XI. `match` cherche un fragment
 
 ```python
 # le même test, avec le filtre de message
@@ -1072,7 +1072,7 @@ def test_fin_avant_debut_refusee():
 
 ---
 
-## Jusqu'où affirmer sur un message
+## XII. Jusqu'où affirmer sur un message
 
 | Ce qu'on affirme | Ce que cela coûte |
 | --- | --- |
@@ -1082,7 +1082,7 @@ def test_fin_avant_debut_refusee():
 
 ---
 
-## `tests/` en miroir des domaines
+## XIII. `tests/` en miroir des domaines
 
 ![Les tests rangés par domaine et par niveau, avec un conftest.py à la racine de tests](assets/deck/m4c04-arborescence.svg)
 
@@ -1092,7 +1092,7 @@ def test_fin_avant_debut_refusee():
 
 ---
 
-## `conftest.py`, la fixture sans import
+## XIV. `conftest.py`, la fixture sans import
 
 ```python
 # tests/conftest.py
@@ -1114,7 +1114,7 @@ def client() -> TestClient:
 
 ---
 
-## Ce qui monte, ce qui reste
+## XV. Ce qui monte, ce qui reste
 
 | Monte dans `conftest.py` | Reste dans le fichier de test |
 | --- | --- |
@@ -1125,7 +1125,7 @@ Le client ne porte pas d'état, la base en porte : sa préparation s'écrit une 
 
 ---
 
-## `pyproject.toml`, les règles une fois
+## XVI. `pyproject.toml`, les règles une fois
 
 ```toml
 [tool.pytest.ini_options]
@@ -1143,7 +1143,7 @@ markers = [
 
 ---
 
-## Ce que chaque réglage change
+## XVII. Ce que chaque réglage change
 
 | Réglage | Effet |
 | --- | --- |
@@ -1157,7 +1157,7 @@ Ces règles valent pour toute campagne lancée depuis ce dossier, y compris l'in
 
 ---
 
-## Quatre tests qui ne diffèrent que par une valeur
+## XVIII. Quatre tests qui ne diffèrent que par une valeur
 
 - La copie n'ajoute aucune couverture, elle ajoute des endroits à corriger.
 - Un des quatre cas sera oublié à la première évolution.
@@ -1165,7 +1165,7 @@ Ces règles valent pour toute campagne lancée depuis ce dossier, y compris l'in
 
 ---
 
-## Un corps, quatre cas
+## XIX. Un corps, quatre cas
 
 ```python
 # une fonction, quatre cas
@@ -1181,7 +1181,7 @@ def test_capacite_hors_bornes_refusee(capacite):
 
 ---
 
-## Nommer chaque cas
+## XX. Nommer chaque cas
 
 ```python
 @pytest.mark.parametrize(
@@ -1204,7 +1204,7 @@ def test_capacite_refusee(capacite):
 
 ---
 
-## Le paramétrage a une limite
+## XXI. Le paramétrage a une limite
 
 - Le corps doit être identique partout, sinon il faut deux tests.
 - Un `if` dans le corps cache deux comportements derrière un même verdict.
@@ -1213,7 +1213,7 @@ def test_capacite_refusee(capacite):
 
 ---
 
-## Une étiquette, pas un rangement
+## XXII. Une étiquette, pas un rangement
 
 ```python
 # tests/test_reservations.py
@@ -1233,7 +1233,7 @@ def test_creation_puis_annulation_libere_la_plage(client):
 
 ---
 
-## Sélectionner une campagne
+## XXIII. Sélectionner une campagne
 
 ```bash
 python -m pytest -m rapide
@@ -1245,7 +1245,7 @@ python -m pytest -m "not lent"
 
 ---
 
-## La faute de frappe, et le silence qu'elle fait
+## XXIV. La faute de frappe, et le silence qu'elle fait
 
 - Un marqueur non déclaré ne casse rien : pytest avertit et poursuit.
 - `@pytest.mark.rapid` ne sélectionne alors rien : `no tests ran`, code 5.
@@ -1255,7 +1255,7 @@ python -m pytest -m "not lent"
 
 <!-- _class: exercise -->
 
-## Exercices du chapitre 04
+## XXV. Exercices du chapitre 04
 
 Énoncés et corrigés : [exercices 6 à 8](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/04-pytest.md#04-exercices).
 
@@ -1269,7 +1269,7 @@ python -m pytest -m "not lent"
 
 # 05. Fixtures et fabriques de données
 
-## Une préparation déclarée une fois, une donnée fabriquée à la demande
+## I. Une préparation déclarée une fois, une donnée fabriquée à la demande
 
 - Le coût des préparations recopiées
 - Fixture, contrat et portée
@@ -1280,7 +1280,7 @@ Exercices 9 et 10.
 
 ---
 
-## Trois tests recopiés, trois défauts
+## II. Trois tests recopiés, trois défauts
 
 | Défaut | Ce qu'il produit |
 | --- | --- |
@@ -1292,7 +1292,7 @@ La cause n'est pas la répétition : une précondition a été écrite comme un 
 
 ---
 
-## Une précondition n'est pas un cas de test
+## III. Une précondition n'est pas un cas de test
 
 ![Un corps de préparation recopié dans trois tests, puis déclaré une fois en fixture](assets/deck/m4c05-preparation-vs-cas.svg)
 
@@ -1301,7 +1301,7 @@ La cause n'est pas la répétition : une précondition a été écrite comme un 
 
 ---
 
-## Une fixture est une fonction décorée qui rend un objet
+## IV. Une fixture est une fonction décorée qui rend un objet
 
 ```python
 # tests/conftest.py
@@ -1320,7 +1320,7 @@ def salle(client):
 
 ---
 
-## Ce que la fixture promet au test qui la nomme
+## V. Ce que la fixture promet au test qui la nomme
 
 - La salle existe dans la base au moment où le test s'exécute.
 - Elle appartient à la base de ce test, pas à celle d'un autre.
@@ -1329,7 +1329,7 @@ def salle(client):
 
 ---
 
-## Le test ne construit plus sa salle, il la demande
+## VI. Le test ne construit plus sa salle, il la demande
 
 ```python
 # tests/test_reservations.py
@@ -1351,7 +1351,7 @@ Une fixture peut en demander une autre : `salle` reçoit `client`, et la constru
 
 ---
 
-## Deux erreurs symétriques
+## VII. Deux erreurs symétriques
 
 | Erreur | Ce que fait pytest | Coût |
 | --- | --- | --- |
@@ -1360,7 +1360,7 @@ Une fixture peut en demander une autre : `salle` reçoit `client`, et la constru
 
 ---
 
-## La portée dit combien de temps le contrat dure
+## VIII. La portée dit combien de temps le contrat dure
 
 | Portée | Appelée | Ce qui est reconstruit |
 | --- | --- | --- |
@@ -1372,13 +1372,13 @@ Sans argument, la portée est `function` ; elle s'écrit `@pytest.fixture(scope=
 
 ---
 
-## Ce que deux tests peuvent se voir
+## IX. Ce que deux tests peuvent se voir
 
 ![La même campagne de quatre tests vue sous les portées function, module et session](assets/deck/m4c05-portees.svg)
 
 ---
 
-## Une portée large se paie en dépendance d'ordre
+## X. Une portée large se paie en dépendance d'ordre
 
 - Avec `module`, le premier test laisse ses lignes aux suivants.
 - Un test qui affirme une liste vide dépend alors de son rang.
@@ -1387,7 +1387,7 @@ Sans argument, la portée est `function` ; elle s'écrit `@pytest.fixture(scope=
 
 ---
 
-## Coût de construction contre risque de fuite
+## XI. Coût de construction contre risque de fuite
 
 | Ce que la fixture rend | Portée utile | Ce qu'elle risque |
 | --- | --- | --- |
@@ -1399,7 +1399,7 @@ Une base SQLite en mémoire coûte des millisecondes : la portée large ne gagne
 
 ---
 
-## conftest.py s'hérite, il ne s'importe pas
+## XII. conftest.py s'hérite, il ne s'importe pas
 
 ![L'arborescence des fichiers lus par pytest, et la visibilité descendante de leurs fixtures](assets/deck/m4c05-conftest-heritage.svg)
 
@@ -1408,7 +1408,7 @@ Une base SQLite en mémoire coûte des millisecondes : la portée large ne gagne
 
 ---
 
-## Trois questions décident du partage
+## XIII. Trois questions décident du partage
 
 - Deux fichiers au moins l'utilisent-elles ?
 - Veut-elle dire la même chose dans les deux ?
@@ -1419,7 +1419,7 @@ Il suffit qu'une seule réponde non pour que la fixture reste locale.
 
 ---
 
-## Deux pièges de partage
+## XIV. Deux pièges de partage
 
 - Jamais `from conftest import salle` : l'import casse et saute le nettoyage.
 - `python -m pytest` plutôt que `pytest`, pour que `app` soit importable.
@@ -1428,7 +1428,7 @@ Un `conftest.py` n'est pas un module ordinaire : le lire suffit, l'importer abî
 
 ---
 
-## Une fabrique rend un corps valide, surchargeable
+## XV. Une fabrique rend un corps valide, surchargeable
 
 ```python
 # tests/fabriques.py
@@ -1454,7 +1454,7 @@ La fixture sert ce qui est toujours identique, la fabrique ce qui varie d'un cas
 
 ---
 
-## Ce qui dépend d'une autre ligne reste obligatoire
+## XVI. Ce qui dépend d'une autre ligne reste obligatoire
 
 ![La composition d'un corps de réservation : défauts valides, surcharge d'un champ, salle obligatoire](assets/deck/m4c05-fabrique-surcharge.svg)
 
@@ -1464,7 +1464,7 @@ La fixture sert ce qui est toujours identique, la fabrique ce qui varie d'un cas
 
 ---
 
-## Une fabrique branchée sur le client est une fixture
+## XVII. Une fabrique branchée sur le client est une fixture
 
 ```python
 # tests/conftest.py, à la suite de la fixture client
@@ -1487,7 +1487,7 @@ La fixture rend une fonction : le test décide combien de fois il l'appelle et a
 
 ---
 
-## Trois choix s'y lisent
+## XVIII. Trois choix s'y lisent
 
 | Choix | Ce qu'il garantit |
 | --- | --- |
@@ -1497,7 +1497,7 @@ La fixture rend une fonction : le test décide combien de fois il l'appelle et a
 
 ---
 
-## Des données minimales et lisibles
+## XIX. Des données minimales et lisibles
 
 - N'envoyer que ce que le cas discute : le reste est du bruit.
 - Choisir des valeurs que l'assertion peut nommer.
@@ -1508,7 +1508,7 @@ Une donnée trop complète ne fait pas échouer le test, elle le rend muet.
 
 ---
 
-## Une donnée qui ne touche pas la borne ne prouve rien
+## XX. Une donnée qui ne touche pas la borne ne prouve rien
 
 | Donnée du cas | Comparaison écrite `>=` au lieu de `>` | Verdict |
 | --- | --- | --- |
@@ -1519,7 +1519,7 @@ Huit et neuf, pas six et douze : la valeur se choisit pour que l'assertion la no
 
 ---
 
-## Le yield sépare la mise en place du nettoyage
+## XXI. Le yield sépare la mise en place du nettoyage
 
 ![Le cycle d'une fixture : préparation, corps du test, nettoyage exécuté quel que soit le verdict](assets/deck/m4c05-yield.svg)
 
@@ -1530,7 +1530,7 @@ L'indépendance est une propriété que la fixture garantit, pas une discipline 
 
 ---
 
-## La fixture qui branche l'application sur la base de test
+## XXII. La fixture qui branche l'application sur la base de test
 
 ```python
 # tests/conftest.py
@@ -1560,7 +1560,7 @@ Le moteur reste une seule connexion partagée : sans `StaticPool`, une base en m
 
 ---
 
-## Ce que le client rend, et ce qu'il rend intact
+## XXIII. Ce que le client rend, et ce qu'il rend intact
 
 ```python
 # tests/conftest.py, à la suite
@@ -1578,7 +1578,7 @@ def client():
 
 ---
 
-## Quatre propriétés qui évitent un try
+## XXIV. Quatre propriétés qui évitent un try
 
 - Le nettoyage s'exécute même quand une assertion échoue.
 - Une préparation en échec avant le `yield` ne laisse rien à libérer.
@@ -1587,7 +1587,7 @@ def client():
 
 ---
 
-## tmp_path rend un répertoire propre à ce test
+## XXV. tmp_path rend un répertoire propre à ce test
 
 ```python
 # tests/conftest.py, à la suite
@@ -1604,7 +1604,7 @@ Deux tests écrivent dans deux fichiers distincts, et le fichier reste là pour 
 
 ---
 
-## monkeypatch défait ce qu'il a posé
+## XXVI. monkeypatch défait ce qu'il a posé
 
 - `setenv` pose une variable, `setattr` remplace un attribut.
 - Tout est défait à la fin du test, même s'il échoue.
@@ -1613,7 +1613,7 @@ Deux tests écrivent dans deux fichiers distincts, et le fichier reste là pour 
 
 ---
 
-## L'indépendance se vérifie, elle ne se suppose pas
+## XXVII. L'indépendance se vérifie, elle ne se suppose pas
 
 ```text
 python -m pytest tests/test_reservations.py::<nom_du_test>
@@ -1626,7 +1626,7 @@ Un test juste passe seul et passe dans la suite : les deux exécutions sont le c
 
 <!-- _class: exercise -->
 
-## Exercices 9 et 10 : fixtures et fabriques
+## XXVIII. Exercices 9 et 10 : fixtures et fabriques
 
 Énoncés et corrigés : [exercices 9 et 10](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/05-fixtures.md#05-exercices).
 
@@ -1642,7 +1642,7 @@ Isoler une dépendance lente, instable ou absente, et mesurer ce que le remplace
 
 ---
 
-## Cinq doublures, et ce que chacune rend au test
+## I. Cinq doublures, et ce que chacune rend au test
 
 Une doublure prend la place d'un collaborateur le temps d'un test. Ce qui les sépare est ce qu'elles rendent au test.
 
@@ -1656,7 +1656,7 @@ Une doublure prend la place d'un collaborateur le temps d'un test. Ce qui les s�
 
 ---
 
-## Le faux et le simulacre
+## II. Le faux et le simulacre
 
 - Un faux se comporte : il retient, le test l'interroge après coup.
 - Un simulacre attend, et échoue dès que l'appel réel s'en écarte.
@@ -1666,7 +1666,7 @@ Une doublure prend la place d'un collaborateur le temps d'un test. Ce qui les s�
 
 ---
 
-## Nommer la doublure qu'on emploie
+## III. Nommer la doublure qu'on emploie
 
 - `Mock()` ne dit rien de ce qu'il remplace : le relecteur ouvre la production.
 - `unittest.mock` fournit des mécanismes, pas les cinq intentions.
@@ -1675,7 +1675,7 @@ Une doublure prend la place d'un collaborateur le temps d'un test. Ce qui les s�
 
 ---
 
-## Où le remplacement porte
+## IV. Où le remplacement porte
 
 ![Le routeur qui relit l'attribut à chaque appel reste remplaçable, celui qui importe le nom est figé au chargement](assets/deck/m4c06-emplacement-patch.svg)
 
@@ -1685,7 +1685,7 @@ Une doublure prend la place d'un collaborateur le temps d'un test. Ce qui les s�
 
 ---
 
-## Le piège silencieux
+## V. Le piège silencieux
 
 ```python
 # ce que le routeur écrit : l'attribut, relu à chaque appel
@@ -1699,7 +1699,7 @@ from app.services.notification import service_par_defaut
 
 ---
 
-## Une règle datée, un test qui vieillit
+## VI. Une règle datée, un test qui vieillit
 
 ![La plage de 09:00 à 11:00, l'horloge figée à 10:00, et les deux issues que la borne sépare](assets/deck/m4c06-borne-annulation.svg)
 
@@ -1709,7 +1709,7 @@ from app.services.notification import service_par_defaut
 
 ---
 
-## Figer les deux côtés
+## VII. Figer les deux côtés
 
 ```python
 def test_annulation_refusee_apres_le_debut(client, salle, monkeypatch):
@@ -1729,7 +1729,7 @@ def test_annulation_refusee_apres_le_debut(client, salle, monkeypatch):
 
 ---
 
-## Le décalage ne survit pas au stockage
+## VIII. Le décalage ne survit pas au stockage
 
 ![Ce qui est écrit avec son décalage, ce que SQLite en garde, et la comparaison qui échoue en bout de chaîne](assets/deck/m4c06-decalage-perdu.svg)
 
@@ -1740,7 +1740,7 @@ def test_annulation_refusee_apres_le_debut(client, salle, monkeypatch):
 
 ---
 
-## Une interface d'une seule méthode
+## IX. Une interface d'une seule méthode
 
 ![La route dépend de l'interface, le vrai service et le faux en sont deux implémentations](assets/deck/m4c06-interface-notification.svg)
 
@@ -1749,7 +1749,7 @@ def test_annulation_refusee_apres_le_debut(client, salle, monkeypatch):
 
 ---
 
-## Écrire l'interface
+## X. Écrire l'interface
 
 ```python
 # app/services/notification.py
@@ -1768,7 +1768,7 @@ def service_par_defaut() -> ServiceNotification:
 
 ---
 
-## Le faux service
+## XI. Le faux service
 
 ```python
 # tests/doublures.py
@@ -1786,7 +1786,7 @@ class EnvoiEnregistre:
 
 ---
 
-## Où le faux s'arrête
+## XII. Où le faux s'arrête
 
 ![Le faux couvre la route jusqu'à l'appel de l'interface, le client HTTP reste hors de sa portée](assets/deck/m4c06-chemin-remplace.svg)
 
@@ -1795,7 +1795,7 @@ class EnvoiEnregistre:
 
 ---
 
-## L'adaptateur, un cran plus bas
+## XIII. L'adaptateur, un cran plus bas
 
 ```python
 # tests/unit/test_notifications.py
@@ -1814,7 +1814,7 @@ def test_adaptateur_http_envoie_le_corps_attendu():
 
 ---
 
-## Ce qu'on affirme d'un appel
+## XIV. Ce qu'on affirme d'un appel
 
 | Du contrat | De la formulation |
 | --- | --- |
@@ -1826,7 +1826,7 @@ def test_adaptateur_http_envoie_le_corps_attendu():
 
 ---
 
-## Affirmer par propriétés
+## XV. Affirmer par propriétés
 
 ```python
 # tests/api/test_reservations.py
@@ -1852,7 +1852,7 @@ def test_reservation_notifiee(client, salle, monkeypatch):
 
 ---
 
-## Le simulacre bavard
+## XVI. Le simulacre bavard
 
 - Sans `autospec`, il enregistre l'appel tel qu'il arrive, quelle que soit la signature.
 - `assert_called_once_with` compare forme et contenu, et refuse le moindre écart.
@@ -1867,7 +1867,7 @@ fabrique.return_value.envoyer_confirmation.assert_called_once_with(
 
 ---
 
-## Trois remèdes
+## XVII. Trois remèdes
 
 - Affirmer par propriétés et décomposer `call_args`.
 - Préférer un faux qui enregistre : il ignore la forme de l'appel.
@@ -1880,14 +1880,14 @@ doublure.envoyer_confirmation(destinataire="Camille")  # TypeError : signature
 
 ---
 
-## Ce qui reste prouvé
+## XVIII. Ce qui reste prouvé
 
 - Le code appelle ce qu'il doit appeler, avec ce qu'il doit transmettre.
 - Le monde extérieur, lui, n'est pas convoqué.
 
 ---
 
-## Ce qui n'est plus prouvé
+## XIX. Ce qui n'est plus prouvé
 
 - L'adaptateur n'a pas tourné : ni adresse visée, ni corps HTTP.
 - Le faux ne lève jamais, donc aucune panne n'est simulée.
@@ -1899,7 +1899,7 @@ Un test doublé n'est pas une preuve d'intégration.
 
 <!-- _class: exercise -->
 
-## Exercices 11 et 12 : doublures et interactions
+## XX. Exercices 11 et 12 : doublures et interactions
 
 Énoncés et corrigés : [exercices 11 et 12](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/06-doublures.md#06-exercices).
 
@@ -1915,7 +1915,7 @@ Brancher la suite sur une vraie base, choisir son moteur, et rendre la place net
 
 ---
 
-## La frontière de l'intégration
+## I. La frontière de l'intégration
 
 ![La même fonction, deux sessions : une doublure donne un test unitaire, une vraie session une intégration](assets/deck/m4c07-frontiere.svg)
 
@@ -1927,7 +1927,7 @@ Dès que la propriété vérifiée n'existe que dans l'autre système, c'est une
 
 ---
 
-## La signature porte le choix
+## II. La signature porte le choix
 
 ```python
 from sqlmodel import Session, select
@@ -1946,7 +1946,7 @@ def reservations_de_la_salle(session: Session, salle_id: int) -> list[Reservatio
 
 ---
 
-## Ce que la doublure laisse intact
+## III. Ce que la doublure laisse intact
 
 | La doublure ignore | L'erreur qui passe |
 | --- | --- |
@@ -1959,7 +1959,7 @@ La contrainte attrape le doublon exact, pas le chevauchement d'une minute : ce r
 
 ---
 
-## Deux bases SQLite, deux usages
+## IV. Deux bases SQLite, deux usages
 
 | Adresse | Ce qu'elle permet | Ce qu'elle coûte |
 | --- | --- | --- |
@@ -1968,7 +1968,7 @@ La contrainte attrape le doublon exact, pas le chevauchement d'une minute : ce r
 
 ---
 
-## StaticPool, ou une base vide à chaque connexion
+## V. StaticPool, ou une base vide à chaque connexion
 
 ```python
 from sqlalchemy.pool import StaticPool
@@ -1985,7 +1985,7 @@ MOTEUR_TEST = create_engine("sqlite://", connect_args={"check_same_thread": Fals
 
 ---
 
-## Une remise à zéro, ou une transaction par test
+## VI. Une remise à zéro, ou une transaction par test
 
 ```python
 # tests/conftest.py - extrait
@@ -2004,7 +2004,7 @@ def session() -> Iterator[Session]:
 
 ---
 
-## La transaction par test ne s'annule pas toute seule
+## VII. La transaction par test ne s'annule pas toute seule
 
 | L'appel dans la route | Ce qu'il ne fait pas |
 | --- | --- |
@@ -2018,7 +2018,7 @@ Supporter de vraies validations intermédiaires demande `join_transaction_mode="
 
 ---
 
-## get_session et le cycle de vie d'une session
+## VIII. get_session et le cycle de vie d'une session
 
 Une route ne voit pas la base : elle voit une session qu'une dépendance lui a passée. Remplacer cette dépendance suffit donc à changer la base.
 
@@ -2039,7 +2039,7 @@ def get_session() -> Iterator[Session]:
 
 ---
 
-## Ce que le with fait vraiment
+## IX. Ce que le with fait vraiment
 
 ![Le yield suspend la dépendance, la route travaille, puis le with ferme la session](assets/deck/m4c07-cycle-session.svg)
 
@@ -2049,7 +2049,7 @@ def get_session() -> Iterator[Session]:
 
 ---
 
-## Ce que ce cycle impose
+## X. Ce que ce cycle impose
 
 - Une session par requête, jamais une session partagée par l'application.
 - Deux requêtes simultanées verraient sinon les mêmes objets.
@@ -2057,7 +2057,7 @@ def get_session() -> Iterator[Session]:
 
 ---
 
-## dependency_overrides
+## XI. dependency_overrides
 
 `app.dependency_overrides` est un dictionnaire posé sur l'objet application : la clé est la dépendance d'origine, la valeur celle qui la remplace.
 
@@ -2077,7 +2077,7 @@ def client(session: Session) -> Iterator[TestClient]:
 
 ---
 
-## Le remplacement vit le temps d'une fixture
+## XII. Le remplacement vit le temps d'une fixture
 
 ![Le remplacement est posé au montage, sert au test, puis la fixture le retire](assets/deck/m4c07-override.svg)
 
@@ -2087,7 +2087,7 @@ def client(session: Session) -> Iterator[TestClient]:
 
 ---
 
-## Le with change ce que le client exécute
+## XIII. Le with change ce que le client exécute
 
 - `TestClient(app)` seul n'exécute pas le `lifespan`.
 - `with TestClient(app) as client` l'exécute, et le schéma est créé au démarrage.
@@ -2095,7 +2095,7 @@ def client(session: Session) -> Iterator[TestClient]:
 
 ---
 
-## Ce qui doit exister avant le premier test
+## XIV. Ce qui doit exister avant le premier test
 
 - Deux cas : un référentiel importé, une grille tarifaire livrée avec l'application.
 - Le socle n'en a aucune : `salle` et `reservation` se remplissent par ses routes.
@@ -2103,7 +2103,7 @@ def client(session: Session) -> Iterator[TestClient]:
 
 ---
 
-## Des identifiants reçus, jamais écrits
+## XV. Des identifiants reçus, jamais écrits
 
 - La base attribue les identifiants, le test les reçoit.
 - `salle_id=1` parce que c'est la première suppose un ordre que rien ne garantit.
@@ -2112,7 +2112,7 @@ def client(session: Session) -> Iterator[TestClient]:
 
 ---
 
-## drop_all ne voit que ce qui est importé
+## XVI. drop_all ne voit que ce qui est importé
 
 ```python
 import app.models  # noqa: F401 - charge les tables dans les métadonnées
@@ -2124,7 +2124,7 @@ import app.models  # noqa: F401 - charge les tables dans les métadonnées
 
 ---
 
-## Ce qui doit disparaître après le dernier
+## XVII. Ce qui doit disparaître après le dernier
 
 ![Après la campagne, quatre choses doivent avoir disparu : le remplacement, la session, le fichier, la base de développement](assets/deck/m4c07-nettoyage.svg)
 
@@ -2134,7 +2134,7 @@ import app.models  # noqa: F401 - charge les tables dans les métadonnées
 
 ---
 
-## Le contrôle qui désigne le test fautif
+## XVIII. Le contrôle qui désigne le test fautif
 
 - Une fixture `autouse` affirme `dependency_overrides == {}` avant et après chaque test.
 - Elle désigne le test fautif au lieu de faire échouer trois tests plus loin.
@@ -2142,7 +2142,7 @@ import app.models  # noqa: F401 - charge les tables dans les métadonnées
 
 ---
 
-## Les cinq angles morts du moteur de test
+## XIX. Les cinq angles morts du moteur de test
 
 | Hors de portée | Ce qui passe alors sans erreur |
 | --- | --- |
@@ -2156,7 +2156,7 @@ Le taire transforme une suite verte en certificat qu'elle n'a pas signé.
 
 ---
 
-## Où le dire : dans le conftest.py
+## XX. Où le dire : dans le conftest.py
 
 ```python
 # tests/conftest.py - début du fichier
@@ -2176,7 +2176,7 @@ elle ne connaît ni verrou, ni accès concurrent, ni deux connexions indépendan
 
 <!-- _class: exercise -->
 
-## Exercices 13 et 14 : base isolée et ordre
+## XXI. Exercices 13 et 14 : base isolée et ordre
 
 Énoncés et corrigés : [exercices 13 et 14](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/07-tests-integration.md#07-exercices).
 
@@ -2193,7 +2193,7 @@ Ce qu'un client a le droit d'attendre d'une route, affirmé depuis l'extérieur 
 
 ---
 
-## Ce qu'un client peut attendre
+## I. Ce qu'un client peut attendre
 
 - Deux ressources, six routes, aucune ressource intermédiaire.
 
@@ -2210,7 +2210,7 @@ Ce qu'un client a le droit d'attendre d'une route, affirmé depuis l'extérieur 
 
 ---
 
-## Ce qui tient au contrat, ce qui change
+## II. Ce qui tient au contrat, ce qui change
 
 | Tient au contrat | Change sans prévenir |
 | --- | --- |
@@ -2225,7 +2225,7 @@ Ce qu'un client a le droit d'attendre d'une route, affirmé depuis l'extérieur 
 
 ---
 
-## Une route est un contrat
+## III. Une route est un contrat
 
 ```python
 # tests/test_api_reservations.py
@@ -2248,7 +2248,7 @@ def test_reservation_creee_repond_201(client, salle):
 
 ---
 
-## Affirmer l'ensemble des clés
+## IV. Affirmer l'ensemble des clés
 
 ```python
 def test_reservation_creee_rend_son_contrat(client, salle):
@@ -2265,7 +2265,7 @@ def test_reservation_creee_rend_son_contrat(client, salle):
 
 ---
 
-## L'ordre de lecture suit le contrat
+## V. L'ordre de lecture suit le contrat
 
 ![Un test de contrat affirme quatre niveaux dans l'ordre : le statut, les en-têtes, la forme du corps, puis les valeurs](assets/deck/m4c08-ordre-lecture.svg)
 
@@ -2274,7 +2274,7 @@ def test_reservation_creee_rend_son_contrat(client, salle):
 
 ---
 
-## Les codes de succès
+## VI. Les codes de succès
 
 | Code | Ce qu'il rend | Corps | L'assertion |
 | --- | --- | --- | --- |
@@ -2286,7 +2286,7 @@ def test_reservation_creee_rend_son_contrat(client, salle):
 
 ---
 
-## Un 204 ne rend rien
+## VII. Un 204 ne rend rien
 
 ```python
 def test_annulation_rend_204_sans_corps(client, salle):
@@ -2304,7 +2304,7 @@ def test_annulation_rend_204_sans_corps(client, salle):
 
 ---
 
-## Trois refus, trois décisions
+## VIII. Trois refus, trois décisions
 
 ![Le contrat de forme est vérifié avant votre code, puis l'existence de la ressource, puis l'état du serveur](assets/deck/m4c08-chemin-du-refus.svg)
 
@@ -2314,7 +2314,7 @@ def test_annulation_rend_204_sans_corps(client, salle):
 
 ---
 
-## Un 409 se construit
+## IX. Un 409 se construit
 
 ```python
 def test_plage_deja_prise_rend_409(client, salle):
@@ -2339,7 +2339,7 @@ def test_plage_deja_prise_rend_409(client, salle):
 
 ---
 
-## Le code métier, jamais la phrase
+## X. Le code métier, jamais la phrase
 
 - Le code métier se lit sous la clé `code` de l'enveloppe.
 - Le message s'affirme non vide : il informe, il n'est pas promis.
@@ -2348,7 +2348,7 @@ def test_plage_deja_prise_rend_409(client, salle):
 
 ---
 
-## Affirmer les champs, pas les phrases
+## XI. Affirmer les champs, pas les phrases
 
 | On affirme | Parce que | On n'affirme pas |
 | --- | --- | --- |
@@ -2361,7 +2361,7 @@ def test_plage_deja_prise_rend_409(client, salle):
 
 ---
 
-## Du `detail` à l'enveloppe du socle
+## XII. Du `detail` à l'enveloppe du socle
 
 ```json
 {"detail": [{"type": "greater_than_equal", "loc": ["body", "effectif"],
@@ -2380,7 +2380,7 @@ def test_plage_deja_prise_rend_409(client, salle):
 
 ---
 
-## Le test du refus de forme
+## XIII. Le test du refus de forme
 
 ```python
 def test_effectif_nul_signale_le_champ(client):
@@ -2396,7 +2396,7 @@ def test_effectif_nul_signale_le_champ(client):
 
 ---
 
-## Une lecture en tranches
+## XIV. Une lecture en tranches
 
 ![Le découpage de la collection par salle : aucune ligne perdue, aucune ligne en double, un ordre qui ne dépend pas de la tranche](assets/deck/m4c08-tranches.svg)
 
@@ -2407,7 +2407,7 @@ def test_effectif_nul_signale_le_champ(client):
 
 ---
 
-## Deux fois la même écriture
+## XV. Deux fois la même écriture
 
 ![Le rejeu d'une création rend un 409 et laisse une seule ligne ; le rejeu d'une annulation rend un 204 puis un 404](assets/deck/m4c08-ecriture-repetee.svg)
 
@@ -2417,7 +2417,7 @@ def test_effectif_nul_signale_le_champ(client):
 
 ---
 
-## Une annulation rend sa plage
+## XVI. Une annulation rend sa plage
 
 - Après le `DELETE`, la même demande repart en `201`.
 - Un code qui marque la plage prise sans la rendre passe tous les refus et échoue ici.
@@ -2426,7 +2426,7 @@ def test_effectif_nul_signale_le_champ(client):
 
 ---
 
-## Un test daté périme
+## XVII. Un test daté périme
 
 > ⚠️ Le refus d'annulation tardive compare la date du début à l'horloge de la machine : une plage fixée au 11 janvier 2027 devient fausse sans qu'une ligne ait changé.
 
@@ -2434,7 +2434,7 @@ def test_effectif_nul_signale_le_champ(client):
 
 ---
 
-## Le contrat d'une réponse tierce
+## XVIII. Le contrat d'une réponse tierce
 
 ![La réponse du service tiers passe par le modèle de lecture : forme respectée elle devient un objet, sinon un refus métier de statut 502](assets/deck/m4c08-reponse-tierce.svg)
 
@@ -2443,7 +2443,7 @@ def test_effectif_nul_signale_le_champ(client):
 
 ---
 
-## Refuser par une exception métier
+## XIX. Refuser par une exception métier
 
 ```python
 from app.erreurs import ErreurMetier
@@ -2461,7 +2461,7 @@ class ServiceIndisponible(ErreurMetier):
 
 ---
 
-## Pourquoi `502` et pas `500`
+## XX. Pourquoi `502` et pas `500`
 
 - `502` est une convention de ce parcours, pas une règle.
 - La RFC 9110 le réserve à une passerelle, et ce service est appelé en direct.
@@ -2470,7 +2470,7 @@ class ServiceIndisponible(ErreurMetier):
 
 ---
 
-## Valider avant d'utiliser
+## XXI. Valider avant d'utiliser
 
 ```python
 from pydantic import BaseModel, ValidationError
@@ -2490,7 +2490,7 @@ class DisponibiliteSalle(BaseModel):
 
 ---
 
-## Nommer les champs fautifs
+## XXII. Nommer les champs fautifs
 
 ```python
 def lire_disponibilite(charge: dict) -> DisponibiliteSalle:
@@ -2511,7 +2511,7 @@ def lire_disponibilite(charge: dict) -> DisponibiliteSalle:
 
 ---
 
-## Le test porte sur l'adaptateur
+## XXIII. Le test porte sur l'adaptateur
 
 ```python
 def test_charge_tronquee_est_refusee_en_502():
@@ -2531,7 +2531,7 @@ def test_charge_tronquee_est_refusee_en_502():
 
 <!-- _class: exercise -->
 
-## Exercices 15 à 17 : contrat de route
+## XXIV. Exercices 15 à 17 : contrat de route
 
 Énoncés et corrigés : [exercices 15 à 17](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/08-tests-api.md#08-exercices).
 
@@ -2547,7 +2547,7 @@ Ce que la suite a réellement exécuté, et ce que le taux ne dit pas.
 
 ---
 
-## Lignes et branches
+## I. Lignes et branches
 
 ![La même fonction mesurée deux fois : l'instruction jamais exécutée, puis l'issue de condition jamais prise](assets/deck/m4c09-deux-mesures.svg)
 
@@ -2557,7 +2557,7 @@ Ce que la suite a réellement exécuté, et ce que le taux ne dit pas.
 
 ---
 
-## La ligne jamais exécutée
+## II. La ligne jamais exécutée
 
 ```python
 # app/services/reservations.py
@@ -2579,7 +2579,7 @@ def test_places_restantes_sur_une_salle_a_moitie_pleine(salle):
 
 ---
 
-## La branche qu'aucun test n'a prise
+## III. La branche qu'aucun test n'a prise
 
 ```python
 # app/services/reservations.py
@@ -2602,7 +2602,7 @@ def test_normaliser_un_demandeur_entoure_d_espaces():
 
 ---
 
-## Produire le rapport
+## IV. Produire le rapport
 
 ```bash
 python -m pytest --cov=app --cov-branch --cov-report=term-missing
@@ -2614,7 +2614,7 @@ python -m pytest --cov=app --cov-branch --cov-report=term-missing
 
 ---
 
-## Lire les colonnes
+## V. Lire les colonnes
 
 | Colonne | Ce qu'elle compte | Ce qu'on en fait |
 | --- | --- | --- |
@@ -2629,7 +2629,7 @@ On commence par `Missing` : une colonne nomme un endroit du code là où un pour
 
 ---
 
-## Fixer la mesure une fois
+## VI. Fixer la mesure une fois
 
 ```toml
 [tool.coverage.run]
@@ -2649,7 +2649,7 @@ exclude_also = [
 
 ---
 
-## Le seuil se choisit après la mesure
+## VII. Le seuil se choisit après la mesure
 
 - Posé avant la première mesure, un seuil n'est qu'une opinion.
 - `--cov-fail-under=80` essaie un seuil sans toucher au fichier.
@@ -2657,7 +2657,7 @@ exclude_also = [
 
 ---
 
-## Les manques lus dans l'ordre du risque
+## VIII. Les manques lus dans l'ordre du risque
 
 ![Quatre familles de manques, de la règle métier au code de confort, dans l'ordre où on les traite](assets/deck/m4c09-ordre-du-risque.svg)
 
@@ -2666,7 +2666,7 @@ exclude_also = [
 
 ---
 
-## Une instruction manquante sur une règle métier
+## IX. Une instruction manquante sur une règle métier
 
 ```python
 # app/services/reservations.py
@@ -2690,7 +2690,7 @@ def verifier_effectif(salle: dict, effectif: int) -> None:
 
 ---
 
-## Le cas instructif : la chaîne d'espaces
+## X. Le cas instructif : la chaîne d'espaces
 
 | Saisie de `demandeur` | Le modèle | Le service |
 | --- | --- | --- |
@@ -2702,7 +2702,7 @@ Tester la garde et refuser ces chaînes au modèle se défendent tous deux ; les
 
 ---
 
-## La branche partielle
+## XI. La branche partielle
 
 ```python
 # app/services/reservations.py
@@ -2725,7 +2725,7 @@ def verifier_annulation(reservation: Reservation, maintenant: datetime) -> None:
 
 ---
 
-## Séparer avant de couvrir
+## XII. Séparer avant de couvrir
 
 - Deux conditions successives donnent deux tests nommés, pas une expression unique.
 - Un `return` unique n'offre qu'une destination : sur une ligne, rien ne se voit.
@@ -2733,7 +2733,7 @@ def verifier_annulation(reservation: Reservation, maintenant: datetime) -> None:
 
 ---
 
-## Ce que le chiffre ne dit pas
+## XIII. Ce que le chiffre ne dit pas
 
 ![La mesure observe les instructions atteintes et les issues prises ; l'assertion, l'ordre des scénarios et la valeur de borne lui échappent](assets/deck/m4c09-ce-qu-elle-voit.svg)
 
@@ -2743,7 +2743,7 @@ def verifier_annulation(reservation: Reservation, maintenant: datetime) -> None:
 
 ---
 
-## Une assertion faible traverse la route
+## XIV. Une assertion faible traverse la route
 
 ```python
 # tests/test_api_reservations.py
@@ -2763,7 +2763,7 @@ def test_creation_renvoie_201(client, salle):
 
 ---
 
-## Le scénario absent
+## XV. Le scénario absent
 
 - Créer, annuler, recréer : trois tests séparés ne jouent jamais la séquence.
 - Aucun test ne vérifie de bout en bout qu'une annulation libère la salle.
@@ -2771,7 +2771,7 @@ def test_creation_renvoie_201(client, salle):
 
 ---
 
-## Un seuil transforme une mesure en objectif
+## XVI. Un seuil transforme une mesure en objectif
 
 > Quand une mesure devient une cible, elle cesse d'être une bonne mesure.
 
@@ -2780,7 +2780,7 @@ def test_creation_renvoie_201(client, salle):
 
 ---
 
-## Ce que chaque geste fait au chiffre
+## XVII. Ce que chaque geste fait au chiffre
 
 | Geste | Effet sur le chiffre | Effet sur la suite |
 | --- | --- | --- |
@@ -2793,7 +2793,7 @@ def test_creation_renvoie_201(client, salle):
 
 ---
 
-## Ce qu'on écrit dans une revue
+## XVIII. Ce qu'on écrit dans une revue
 
 - Pas un pourcentage, mais une question : quelle promesse aucun test n'exerce ?
 - Quelles valeurs de borne manquent, quel chemin d'erreur n'a jamais été emprunté ?
@@ -2803,7 +2803,7 @@ def test_creation_renvoie_201(client, salle):
 
 <!-- _class: exercise -->
 
-## Exercices 18 et 19
+## XIX. Exercices 18 et 19
 
 Énoncés et corrigés : [exercices 18 et 19](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/09-couverture.md#09-exercices).
 
@@ -2821,7 +2821,7 @@ Ce qu'une suite verte ne dit pas, et qui décide qu'une livraison convient.
 
 ---
 
-## Une livraison ne s'accepte pas toute seule
+## I. Une livraison ne s'accepte pas toute seule
 
 - La suite verte dit que ce que vous avez écrit tient.
 - Elle ne dit pas que la livraison convient à qui l'a commandée.
@@ -2831,7 +2831,7 @@ Un même défaut y reçoit trois verdicts, selon le juge qui le constate.
 
 ---
 
-## Trois recettes, trois juges
+## II. Trois recettes, trois juges
 
 ![Une même livraison devant trois juges, chacun cherchant le défaut que les autres ne voient pas](assets/deck/m4c10-trois-juges.svg)
 
@@ -2840,7 +2840,7 @@ Un même défaut y reçoit trois verdicts, selon le juge qui le constate.
 
 ---
 
-## Ce que la non-régression protège
+## III. Ce que la non-régression protège
 
 - Elle ne protège pas le code, mais les promesses déjà acceptées.
 - Le cahier grandit par les acceptations, jamais par les tests qui passent.
@@ -2849,7 +2849,7 @@ Un même défaut y reçoit trois verdicts, selon le juge qui le constate.
 
 ---
 
-## Quatre ensembles à couvrir, un cinquième à dire
+## IV. Quatre ensembles à couvrir, un cinquième à dire
 
 | À couvrir | Pourquoi |
 | --- | --- |
@@ -2862,7 +2862,7 @@ Un même défaut y reçoit trois verdicts, selon le juge qui le constate.
 
 ---
 
-## Un critère se lit en trois morceaux
+## V. Un critère se lit en trois morceaux
 
 ![La situation se construit, l'action est unique, l'observation se constate : le verdict tombe sans interprétation](assets/deck/m4c10-critere.svg)
 
@@ -2871,7 +2871,7 @@ Un même défaut y reçoit trois verdicts, selon le juge qui le constate.
 
 ---
 
-## Du besoin au critère qui se tranche
+## VI. Du besoin au critère qui se tranche
 
 | Formulation reçue | Critère qui se tranche |
 | --- | --- |
@@ -2883,7 +2883,7 @@ Le test de lecture : sauriez-vous écrire l'assertion qui tranche ce critère ? 
 
 ---
 
-## Trois gestes qui rendent un critère décidable
+## VII. Trois gestes qui rendent un critère décidable
 
 | Geste | Ce qu'il produit |
 | --- | --- |
@@ -2895,7 +2895,7 @@ Rapide, robuste, intuitif, sécurisé ne se tranchent jamais tels quels. Un crit
 
 ---
 
-## Étant donné, quand, alors
+## VIII. Étant donné, quand, alors
 
 Il vient du développement piloté par le comportement, et sa notation s'appelle Gherkin : trois étiquettes suffisent.
 
@@ -2913,7 +2913,7 @@ Alors la réponse porte le code 201
 
 ---
 
-## Deux codes, deux propriétaires
+## IX. Deux codes, deux propriétaires
 
 | Ce qui est écrit | Ce qu'il dit | Où il vit |
 | --- | --- | --- |
@@ -2925,7 +2925,7 @@ Alors la réponse porte le code 201
 
 ---
 
-## Trois règles d'écriture du cas
+## X. Trois règles d'écriture du cas
 
 - Nommer le besoin, pas la fonction : un client réserve cette plage.
 - Écrire le Alors en positif : refuser la `500` laisse passer un `201` sur une plage prise.
@@ -2933,7 +2933,7 @@ Alors la réponse porte le code 201
 
 ---
 
-## Automatiser, ou garder la main
+## XI. Automatiser, ou garder la main
 
 Un fichier `.feature` ne fait rien seul : un outil le relie à du code, ligne par ligne.
 
@@ -2948,7 +2948,7 @@ Un fichier que personne n'exécute vieillit plus mal qu'un test : il ressemble �
 
 ---
 
-## Trois parties, une fonction pytest
+## XII. Trois parties, une fonction pytest
 
 | Cas de recette | Fonction pytest |
 | --- | --- |
@@ -2961,7 +2961,7 @@ Un fichier que personne n'exécute vieillit plus mal qu'un test : il ressemble �
 
 ---
 
-## Des données qui provoquent le cas
+## XIII. Des données qui provoquent le cas
 
 ![La règle de capacité se joue de part et d'autre de la borne ; six dans une salle de huit n'exerce que le chemin normal](assets/deck/m4c10-bornes.svg)
 
@@ -2969,7 +2969,7 @@ Un fichier que personne n'exécute vieillit plus mal qu'un test : il ressemble �
 
 ---
 
-## Un jeu de données construit, nommé, versionné
+## XIV. Un jeu de données construit, nommé, versionné
 
 | Ce qu'on refuse | Ce qu'on écrit à la place |
 | --- | --- |
@@ -2982,7 +2982,7 @@ Un fichier que personne n'exécute vieillit plus mal qu'un test : il ressemble �
 
 ---
 
-## Consigner une anomalie en cinq lignes
+## XV. Consigner une anomalie en cinq lignes
 
 Quatre éléments font d'une observation un fait utilisable : l'attendu, l'observé, le cas et ses données, l'effet.
 
@@ -2998,7 +2998,7 @@ La dernière ligne rend la gravité constatable au lieu de discutable.
 
 ---
 
-## Quatre gravités, trois décisions
+## XVI. Quatre gravités, trois décisions
 
 | Gravité | Ce que cela veut dire | Effet sur la livraison |
 | --- | --- | --- |
@@ -3012,7 +3012,7 @@ La dernière ligne rend la gravité constatable au lieu de discutable.
 
 ---
 
-## Le procès-verbal tient sur une page
+## XVII. Le procès-verbal tient sur une page
 
 ![Le cycle de recette, du scénario à la décision, puis le retour vers la suite de tests et le cahier de recette](assets/deck/m4c10-cycle-recette.svg)
 
@@ -3021,7 +3021,7 @@ La dernière ligne rend la gravité constatable au lieu de discutable.
 
 ---
 
-## Six rubriques, et l'absence se remarque
+## XVIII. Six rubriques, et l'absence se remarque
 
 - L'identification de la livraison : un tag ou un commit, jamais la version d'hier.
 - L'environnement et le jeu de données, nommés et versionnés.
@@ -3030,7 +3030,7 @@ La dernière ligne rend la gravité constatable au lieu de discutable.
 
 ---
 
-## Le modèle tient en cinq colonnes
+## XIX. Le modèle tient en cinq colonnes
 
 | Cas | Verdict | Anomalie | Gravité | Décision |
 | --- | --- | --- | --- | --- |
@@ -3042,7 +3042,7 @@ La dernière ligne rend la gravité constatable au lieu de discutable.
 
 ---
 
-## Trois décisions, deux signatures
+## XX. Trois décisions, deux signatures
 
 | Décision | Ce qu'elle engage |
 | --- | --- |
@@ -3056,7 +3056,7 @@ Signé par la seule équipe technique, il vaudrait auto-relecture : le fait et l
 
 <!-- _class: exercise -->
 
-## Exercices 20 et 21
+## XXI. Exercices 20 et 21
 
 Énoncés et corrigés : [exercices 20 et 21](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/10-recette.md#10-exercices).
 
@@ -3074,7 +3074,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Une suite qui ne protège plus
+## I. Une suite qui ne protège plus
 
 - Trop longue, elle est évitée : on ne la lance plus.
 - Rouge en permanence, elle n'est plus lue : elle ne dit plus rien.
@@ -3083,7 +3083,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Une arborescence qui dit le niveau
+## II. Une arborescence qui dit le niveau
 
 ![Une suite rangée en trois dossiers, unit, integration et api, ce que chacun laisse réel et la commande pytest qui le cible](assets/deck/m4c11-trois-niveaux.svg)
 
@@ -3093,7 +3093,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Deux fichiers, un même nom
+## III. Deux fichiers, un même nom
 
 - Sans `__init__.py`, pytest importe chaque module sous son seul nom de fichier.
 - Deux `test_reservations.py` à deux niveaux se disputent ce nom.
@@ -3102,7 +3102,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Ce qui n'a pas de place claire
+## IV. Ce qui n'a pas de place claire
 
 - Un test qui vérifie la base et le refus en 409 traverse deux niveaux.
 - La première réponse : le couper en deux, une moitié par niveau.
@@ -3110,7 +3110,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Le conftest suit le même critère
+## V. Le conftest suit le même critère
 
 - Ce que plusieurs niveaux emploient monte dans `tests/conftest.py`.
 - Ce qu'un seul niveau emploie reste dans le `conftest.py` de ce dossier.
@@ -3118,7 +3118,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Un nom de test qui documente
+## VI. Un nom de test qui documente
 
 - Trois informations, trois supports : le dossier, le nom, le marqueur.
 
@@ -3131,7 +3131,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Le nom porte le verdict
+## VII. Le nom porte le verdict
 
 - Le verbe du verdict (`refuse`, `rend`, `conserve`), la condition, le sujet.
 - Ni niveau, ni nom de fixture, ni numéro d'ordre : tout cela est écrit ailleurs.
@@ -3139,7 +3139,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Une liste de marqueurs close
+## VIII. Une liste de marqueurs close
 
 ![Deux tests restent dans leur dossier, chacun porte une étiquette, et deux commandes pytest sélectionnent des parties différentes de la même suite](assets/deck/m4c11-marqueurs.svg)
 
@@ -3148,7 +3148,7 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 
 ---
 
-## Le réglage, et ce qu'il empêche
+## IX. Le réglage, et ce qu'il empêche
 
 ```toml
 # pyproject.toml
@@ -3167,7 +3167,7 @@ markers = [
 
 ---
 
-## Trois sélections, une seule suite
+## X. Trois sélections, une seule suite
 
 ```bash
 python -m pytest -m "not lent"      # tout sauf ce qui démarre le serveur
@@ -3179,7 +3179,7 @@ python -m pytest -k chevauchement   # sur le nom, sans rien déclarer
 
 ---
 
-## L'ordre, la date, l'aléatoire
+## XI. L'ordre, la date, l'aléatoire
 
 ![Le verdict dépend de trois choses que le test ne commande pas, l'ordre de la campagne, la date du jour et un tirage aléatoire](assets/deck/m4c11-sources-hasard.svg)
 
@@ -3188,7 +3188,7 @@ python -m pytest -k chevauchement   # sur le nom, sans rien déclarer
 
 ---
 
-## Trois hasards, trois symptômes
+## XII. Trois hasards, trois symptômes
 
 | Source | Ce que le test suppose | Ce qui casse |
 | --- | --- | --- |
@@ -3198,7 +3198,7 @@ python -m pytest -k chevauchement   # sur le nom, sans rien déclarer
 
 ---
 
-## La fabrique porte la solidité du test
+## XIII. La fabrique porte la solidité du test
 
 ```python
 # tests/api/test_reservations.py
@@ -3213,7 +3213,7 @@ def test_refuse_annulation_apres_le_debut(client, reservation_passee):
 
 ---
 
-## Répéter, mélanger, isoler
+## XIV. Répéter, mélanger, isoler
 
 ```bash
 python -m pytest --ff
@@ -3227,7 +3227,7 @@ python -m pytest -k annulation
 
 ---
 
-## Deux campagnes, pas une
+## XV. Deux campagnes, pas une
 
 ```bash
 python -m pytest -m "not lent"   # pendant qu'on écrit
@@ -3239,7 +3239,7 @@ python -m pytest                 # avant de pousser, et en intégration continue
 
 ---
 
-## Le marqueur porte une décision, pas une mesure
+## XVI. Le marqueur porte une décision, pas une mesure
 
 - `lent` isole ce qui démarre le serveur ou attend une ressource extérieure.
 - `python -m pytest --durations=10` affiche les dix tests les plus longs.
@@ -3247,7 +3247,7 @@ python -m pytest                 # avant de pousser, et en intégration continue
 
 ---
 
-## Un test instable se répare ou sort
+## XVII. Un test instable se répare ou sort
 
 ![Deux causes possibles d'un échec intermittent, départagées en reproduisant l'échec à entrée contrôlée, puis la quarantaine et sa sortie](assets/deck/m4c11-instable.svg)
 
@@ -3257,7 +3257,7 @@ python -m pytest                 # avant de pousser, et en intégration continue
 
 ---
 
-## La quarantaine, avec sa sortie
+## XVIII. La quarantaine, avec sa sortie
 
 ```python
 import pytest
@@ -3278,7 +3278,7 @@ def test_refuse_annulation_apres_le_debut(client, reservation_passee):
 
 ---
 
-## Le trajet d'un push
+## XIX. Le trajet d'un push
 
 ![Les étapes d'un workflow minimal, du push à la machine ubuntu jusqu'au verdict de pytest, sur une autre machine que le poste de développement](assets/deck/m4c11-workflow.svg)
 
@@ -3287,7 +3287,7 @@ def test_refuse_annulation_apres_le_debut(client, reservation_passee):
 
 ---
 
-## Un premier workflow, minimal
+## XX. Un premier workflow, minimal
 
 ```yaml
 name: Tests
@@ -3306,7 +3306,7 @@ jobs:
 
 ---
 
-## Trois points, vérifiables au premier passage
+## XXI. Trois points, vérifiables au premier passage
 
 - L'installation nomme les deux fichiers, que l'un chaîne l'autre ou non.
 - `pythonpath = ["."]` dispense d'installer le projet, sinon la machine d'intégration échoue.
@@ -3316,7 +3316,7 @@ jobs:
 
 <!-- _class: exercise -->
 
-## Exercices 22 et 23
+## XXII. Exercices 22 et 23
 
 Énoncés et corrigés : [exercices 22 et 23](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/11-organiser-fiabiliser-suite.md#11-exercices).
 
@@ -3325,7 +3325,7 @@ jobs:
 
 ---
 
-## Le TP-02, sa suite et ses preuves
+## XXIII. Le TP-02, sa suite et ses preuves
 
 - Le rendu est le dépôt du TP précédent mis à jour, pas un projet neuf.
 - Une commande unique au README, avec la sortie de votre dernière campagne.
@@ -3341,13 +3341,13 @@ jobs:
 
 ---
 
-## QCM du module
+## XXIV. QCM du module
 
 Vingt questions, une seule bonne réponse par question.
 
 ---
 
-## Ce qu'on emporte du module
+## XXV. Ce qu'on emporte du module
 
 - Une suite part d'un risque, pas d'un outil.
 - Une route se teste comme un contrat : codes, champs, corps d'erreur.
@@ -3355,7 +3355,7 @@ Vingt questions, une seule bonne réponse par question.
 
 ---
 
-## Ce qu'on emporte, côté outillage
+## XXVI. Ce qu'on emporte, côté outillage
 
 - pytest exécute, les fixtures préparent, les doublures isolent.
 - Une recette engage quelqu'un qui n'a pas écrit le code.
@@ -3363,7 +3363,7 @@ Vingt questions, une seule bonne réponse par question.
 
 ---
 
-## La suite du parcours
+## XXVII. La suite du parcours
 
 - module 5 : qualité logicielle, intégration continue et monitoring ;
 - le style, le typage et le lint rejoignent la suite dans le pipeline ;
