@@ -36,6 +36,7 @@ développeur d'applications (CDA, RNCP37873).
 |  | Support |
 | --- | --- |
 | 🔴 | [TP-02 - Suite de tests de l'API de réservation](12-TP-02-suite-tests.md) |
+| 🟢 | [TP-02 - Corrigé](13-TP-02-corrige.md) |
 
 ## Organisation
 
