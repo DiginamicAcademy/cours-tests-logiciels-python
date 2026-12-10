@@ -15,6 +15,8 @@ style: |
   h3 { font-size: 26px; }
   strong { color: #e8e8ee; }
   table { font-size: 0.85em; }
+  section img { max-height: 360px; }
+  section pre { font-size: 0.9em; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
@@ -104,83 +106,215 @@ Partir du risque et pas de l'outil : décider où passe l'effort, et l'écrire.
 
 ---
 
-## Ce qu'un test prouve
+## Une suite verte prouve des propriétés, pas le logiciel
 
-- Une propriété s'écrit en français avant de s'écrire en code.
-- L'assertion la traduit en une comparaison que la machine tranche.
-- Le verdict est binaire : le test tient ou il ne tient pas.
-- Une suite verte prouve des propriétés sur des exemples, pas le logiciel.
-- Un test peut exécuter dix appels et n'affirmer aucune propriété.
-- Il suppose un jeu de données représentatif et un environnement proche du client.
+```python
+from fastapi.testclient import TestClient
 
----
+from app.main import app
 
-## Le test qui ne peut pas échouer
+client = TestClient(app)
 
-- Aucune assertion : le test appelle la route et se termine.
-- Une assertion vraie par construction, que le code ne peut pas rendre fausse.
-- Une tautologie : l'attendu est recalculé par le code testé.
-- Un échec avalé par un `try` qui attrape tout, ou par un saut conditionnel.
-- Vert au premier lancement, vert après la panne : il prête une crédibilité qu'il n'a pas.
-- Le seul contrôle qui tranche : casser la ligne surveillée et voir le rouge.
 
----
+def test_reservation_acceptee_sur_une_plage_libre():
+    reponse = client.post(
+        "/reservations",
+        json={
+            "salle_id": 1,
+            "debut": "2027-01-11T09:00:00+01:00",
+            "fin": "2027-01-11T11:00:00+01:00",
+            "demandeur": "Groupe A",
+            "effectif": 6,
+        },
+    )
+    assert reponse.status_code == 201
+```
 
-## Le même défaut, trois moments
-
-- La règle du socle refuse un effectif supérieur à la capacité, en 409 avec le code `capacite_depassee`.
-- L'Atelier accueille huit personnes : huit est accepté, neuf est refusé.
-- Écrite `effectif >= salle.capacite`, la condition refuse huit, et elle ne coûte pas la même chose selon le moment.
-- Au poste : le contexte est encore en tête, la ligne est sous les yeux, le rétablissement est une relecture.
-- Dans la suite : il faut retrouver lequel tombe, reconstituer l'intention, puis corriger deux fois, le code et le test.
-- En production : le groupe de huit n'a pas sa salle, puis il faut reproduire et inspecter les données écrites entre-temps.
+- Il affirme une chose : cette salle, cette plage, cet effectif, la route rend 201.
+- Il n'affirme ni l'enregistrement, ni l'apparition dans `GET /salles/1/reservations`.
+- Une suite verte est un ensemble de propriétés tenues sur un certain nombre d'exemples.
 
 ---
 
-## Ce que la détection tardive déplace
+## Propriété, assertion, verdict
 
-- Le défaut tardif n'est pas plus difficile à corriger : d'autres choses se sont construites sur lui.
-- Au poste, celui qui paie est celui qui écrit, avec son contexte, sur un temps qu'il maîtrise.
-- Dans la suite, c'est encore un développeur, mais il paie deux fois : le code, puis le test qui encode le défaut.
-- En production, l'usager paie d'abord, puis l'équipe sur un horaire qu'elle n'a pas choisi.
-- Un client qui a appris à contourner un défaut continue de le contourner après la correction, et il faut le lui dire.
-- Un défaut livré devient une fonctionnalité : le corriger devient un changement de contrat, avec un avertissement et un délai.
-- Ce qui se transpose d'une équipe à l'autre n'est pas un chiffre, c'est la structure du coût.
+| Mot | Ce qu'il est | Ici |
+| --- | --- | --- |
+| propriété | ce que le test affirme du système, écrit en français avant d'être écrit en code | une salle libre sur la plage demandée accepte une réservation |
+| assertion | la traduction de la propriété en une comparaison exécutable | `assert reponse.status_code == 201` |
+| verdict | le résultat, binaire, sans état intermédiaire | le test tient ou il ne tient pas |
 
----
-
-## Risques produit et risques projet
-
-- Un risque est un dommage futur, incertain mais plausible : le nommer ne le fait pas disparaître, il le rend traitable.
-- Un risque produit se mesure aux dégâts que subit l'usager de l'API, donc le programme qui l'appelle, puis la personne qui attend une salle.
-- Quatre formes : code de statut faux, champ absent ou renommé, règle métier qui ne tient pas, donnée perdue.
-- Trois questions de gravité, dans cet ordre : qu'est-ce que l'usager perd, combien sont touchés, la perte est-elle réparable.
-- Un risque projet ne casse rien pour l'usager et bloque la livraison : plus dur à défendre, donc il s'écrit.
-- Quatre formes : contrat changé sans témoin, suite que personne n'ose lancer, test qui échoue au hasard, environnement non reproductible.
-- La frontière n'est pas étanche : une suite qu'on ne lance plus laisse partir le défaut qui devait l'attraper.
+Qui ne formule pas la propriété sans nommer une variable surveille un détail d'implémentation.
 
 ---
 
-## Testé, surveillé, accepté
+## Ce qu'un test suppose
 
-- Un risque nommé reçoit une de ces trois sorties, et il en reçoit toujours une.
-- Testé : un test automatique constate le comportement et échoue le jour où il change. C'est la sortie la plus coûteuse à entretenir.
-- Surveillé : aucun test, mais un compteur, une alerte, une relecture régulière. Le défaut arrivera, on le saura vite.
+- Que le jeu de données est représentatif du réel.
+- Que l'environnement ressemble à celui du client.
+- Que la propriété vérifiée est celle qui compte pour ce service.
+
+Ce qu'un test suppose est donc plus large que ce qu'il prouve.
+
+---
+
+## Quatre formes de test qui ne peut pas échouer
+
+| Forme | Ce qu'on voit |
+| --- | --- |
+| aucune assertion | le test appelle la route et se termine |
+| assertion vraie par construction | la route ne sait rendre que 200, et le test le vérifie |
+| tautologie | l'attendu est recalculé par le code testé, ou comparé à lui-même |
+| échec avalé | un `try` qui attrape tout, un saut conditionnel passé inaperçu |
+
+Vert au premier lancement, vert après la panne : il prête une crédibilité qu'il n'a pas.
+
+---
+
+## Le seul contrôle qui tranche : le faire échouer
+
+```python
+# dans la route de création, avant le sabotage
+if effectif > salle.capacite:
+    raise CapaciteDepassee(...)
+
+# le sabotage, à rétablir aussitôt
+if effectif > 1_000_000:
+    raise CapaciteDepassee(...)
+```
+
+- Si le test de l'effectif trop grand reste vert, il ne surveille pas la capacité.
+- La campagne rend alors `4 passed` : les tests qui ont tenu, pas les défauts évités.
+
+---
+
+## Un `>=` écrit à la place d'un `>`
+
+| Condition écrite | Effectif 8, Atelier | Effectif 9 |
+| --- | --- | --- |
+| `effectif > salle.capacite` | accepté | refusé, 409 `capacite_depassee` |
+| `effectif >= salle.capacite` | refusé | refusé |
+
+Un caractère de trop : la salle de huit places refuse huit personnes.
+
+---
+
+## Trois moments, trois porteurs du coût
+
+![Le défaut est le même aux trois moments ; ce qui change est qui le paie et sur quel temps](assets/deck/m4c01-trois-moments.svg)
+
+- Au poste, la ligne est encore sous les yeux : le rétablissement est une relecture.
+- Dans la suite, retrouver le test, reconstituer l'intention, corriger le code et le test.
+- En production, l'usager paie d'abord, puis l'équipe sur un horaire subi.
+
+---
+
+## Un défaut livré devient une fonctionnalité
+
+- Un client qui a appris à contourner un défaut continue après la correction.
+- Le corriger devient un changement de contrat, avec un avertissement et un délai.
+
+> Un test rend le défaut visible au moment où il est encore gratuit.
+
+---
+
+## Un risque : un dommage futur, incertain mais plausible
+
+- Le nommer ne le fait pas disparaître, il le rend traitable.
+- Un risque nommé reçoit une décision, et c'est la décision qui place l'effort de test.
+- Deux familles, parce qu'elles n'ont pas le même bénéficiaire.
+
+---
+
+## Deux familles, deux bénéficiaires
+
+| Famille | Ce qui casse | Qui paie |
+| --- | --- | --- |
+| produit | ce que subit l'usager de l'API : statut, champ, règle métier, donnée | le programme appelant, puis la personne qui attend une salle |
+| projet | rien chez l'usager, mais la livraison bloque ou ralentit | l'équipe, sur un temps qu'elle n'a pas choisi |
+
+Un risque produit passe en premier : aucun autre acteur ne le voit avant l'incident.
+
+---
+
+## Risque produit : quatre formes
+
+| Forme | Exemple sur le socle |
+| --- | --- |
+| code de statut faux | 201 sur une réservation non écrite, 500 au lieu du 409 attendu |
+| champ absent, renommé ou d'un type inattendu | `capacite` disparu de la réponse de `POST /salles` |
+| règle métier qui ne tient pas | deux réservations sur la même plage, neuf personnes dans huit places |
+| donnée perdue ou corrompue | ce qui ne se rattrape pas en redéployant |
+
+Gravité : qu'est-ce que l'usager perd, combien sont touchés, la perte est-elle réparable.
+
+---
+
+## Risque projet : quatre formes
+
+| Forme | Exemple sur le socle |
+| --- | --- |
+| contrat changé sans témoin | un champ renommé sur une route que trois clients consomment |
+| suite que personne n'ose lancer | trop lente ou bruyante, donc une livraison qui part non vérifiée |
+| test qui échoue au hasard | l'équipe apprend à relancer au lieu de lire |
+| environnement non reproductible | vert au poste, rouge en intégration continue : fuseau, version de Python |
+
+Un risque projet mal traité devient un risque produit : la suite qu'on ne lance plus laisse partir le défaut.
+
+---
+
+## Trois sorties, et il y en a toujours une
+
+![Un risque nommé reçoit une décision : testé, surveillé, ou accepté avec sa condition de réexamen](assets/deck/m4c01-trois-sorties.svg)
+
+- Testé : un test automatique, qui vit aussi longtemps que le code qu'il surveille.
+- Surveillé : aucun test, mais un compteur, une alerte, une relecture régulière.
 - Accepté : ni test ni surveillance, avec une raison écrite et une condition de réexamen.
-- "On ne teste pas le quota par demandeur" est un oubli ; une décision dit pourquoi et nomme ce qui la rendrait caduque.
-- Le critère de sortie : la campagne suffit quand chaque risque de gravité haute porte une décision explicite, et quand aucune décision n'est vide.
-- Charge, performance et intrusion restent hors périmètre : autre environnement, autre outillage, et les mélanger rend les deux illisibles.
 
 ---
 
-## Le plan de test en six colonnes
+## Une décision, pas un oubli
 
-- Six colonnes : risque, scénario, niveau, donnée, résultat attendu, priorité.
-- La ligne s'écrit avant le test, sinon le plan décrit ce qu'on a fait.
-- Le résultat attendu s'écrit avant de lancer : c'est lui qui empêche d'adapter.
-- La priorité ne se négocie pas à la baisse : un risque haut reste haut.
-- Un plan n'est pas la liste des tests : un risque peut en demander trois.
-- Il se relit à deux ; un fichier de tests vert ne montre pas un risque mal nommé.
+| Ce qu'on écrit | Ce que ça vaut |
+| --- | --- |
+| "On ne teste pas le quota par demandeur." | un oubli : la phrase ne dit pas si c'est un trou ou un choix |
+| "Le quota n'est pas testé, parce qu'aucune limite n'est fixée au contrat ; à réexaminer dès qu'un quota est arbitré." | une décision : elle porte une raison, nomme ce qui la rendrait caduque, et survit à celui qui l'a prise |
+
+---
+
+## Quand s'arrête-t-on
+
+- La campagne suffit quand chaque risque de gravité haute porte une décision explicite.
+- Elle suffit quand aucune décision n'est vide : ce qui est accepté est écrit, pas oublié.
+- Charge, performance et intrusion restent dehors : autre environnement, autre outillage.
+
+---
+
+## Le plan de test tient sur une page
+
+| Risque | Scénario | Niveau | Donnée | Attendu | Priorité |
+| --- | --- | --- | --- | --- | --- |
+| plage réservée deux fois | salle 2, deux demandeurs | API | deux corps, mêmes `salle_id`, `debut`, `fin` | 201 puis 409 `salle_indisponible` | haute |
+| effectif au-delà de la capacité | neuf visent l'Atelier | API | `effectif` à 9 sur une salle de 8 | 409 `capacite_depassee` | haute |
+
+La ligne s'écrit avant le test, et le résultat attendu avant de le lancer.
+
+---
+
+## Ce que le plan n'est pas
+
+- La liste des tests : un risque peut en demander trois, un test peut en couvrir deux.
+- Une priorité négociable à la baisse : un risque haut reste haut, il change de décision.
+- Un document qu'on relit seul : un risque mal nommé ne se voit pas dans un fichier vert.
+
+---
+
+## Du risque au verdict
+
+![Un risque nommé devient un scénario, une assertion, puis un verdict ; le risque accepté sort avant le test](assets/deck/m4c01-risque-vers-verdict.svg)
+
+- Le trajet se parcourt toujours dans le même ordre, et il s'écrit.
+- La branche du risque accepté ou surveillé est une sortie, pas un abandon.
 
 ---
 
@@ -190,7 +324,7 @@ Partir du risque et pas de l'outil : décider où passe l'effort, et l'écrire.
 
 Énoncés et corrigés : [exercices 1](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/01-strategie-test.md#01-exercices).
 
-- Classer cinq risques : famille, gravité, décision et raison pour chacun.
+- 1\. Classer cinq risques : famille, gravité, décision et raison pour chacun.
 
 ---
 
@@ -198,58 +332,88 @@ Partir du risque et pas de l'outil : décider où passe l'effort, et l'écrire.
 
 # 02. Scénarios, cas limites et tables de décision
 
-Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin.
+## Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin
 
 ---
 
 ## Trois familles de scénarios
 
-- Nominal : le chemin prévu, sans détour, et il réussit.
+![Un même besoin se déroule de trois façons prévues : le chemin nominal, une branche alternative, un refus annoncé](assets/deck/m4c02-trois-familles.svg)
+
+- Nominal : le chemin prévu, sans détour, et il rend `201`.
 - Alternatif : une autre branche prévue, qui réussit aussi.
 - Erreur : ce que le service refuse, avec son code et son corps.
-- Le refus annoncé se teste finement ; la panne ne se dérive pas d'un besoin.
+- Chaque famille se termine sur une autre attente, donc une autre assertion.
+
+---
+
+## Le refus annoncé n'est pas la panne
+
+- Le refus annoncé est au contrat : il porte un code et un corps.
+- Il se teste donc aussi finement que le chemin nominal.
+- La panne, base injoignable ou disque plein, ne se dérive pas d'un besoin.
 - Un test qui emprunte deux familles n'affirme rien de net.
-- Le nom du test porte la règle, la situation et l'attendu.
 
 ---
 
 ## Un nom de test se lit dans un rapport d'échec
 
-- Un nom est lu deux fois : par celui qui l'écrit, avec tout le contexte, et par celui qui ouvre un rapport des mois plus tard sans ce contexte.
-- Le rapport cite chaque test sous la forme `fichier.py::nom_du_test`, une ligne qui voyage dans le journal d'intégration et dans la revue de code.
-- Trois choses dans le nom : la règle (accepter, refuser, rendre), la situation qui la déclenche, le résultat attendu quand il n'est pas évident.
-- `test_refuse_une_reservation_qui_recouvre_une_autre` se lit seule ; `test_erreur` ne dit ni laquelle, ni décidée par quoi.
-- `test_verifier_creneau` nomme la fonction interne plutôt que la règle ; `test_reservation_2` ne donne qu'un numéro.
-- Un nom long est acceptable, un nom faux ne l'est pas : le nom dit ce que le code doit faire, jamais ce qu'il fait aujourd'hui.
-- Il se relit à l'envers : si le test échoue, la phrase du nom devient-elle une promesse que l'API a rompue ?
+- Le rapport le cite en `fichier.py::nom_du_test`, des mois plus tard, sans contexte.
+- Trois choses dans le nom : la règle, la situation qui la déclenche, l'attendu.
+- `test_erreur` ne dit ni laquelle ni décidée par quoi ; `test_reservation_2` numérote.
+- Un nom long est acceptable, un nom faux fige la faute et la protège.
+
+```python
+def test_refuse_une_reservation_qui_recouvre_une_autre(): ...
+def test_accepte_une_reservation_qui_touche_la_precedente(): ...
+def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
+```
 
 ---
 
-## Classes d'équivalence et valeurs limites
+## Classes d'équivalence
+
+![Trois classes de la durée, séparées par les seuils 0 et 480 minutes, et les quatre bornes 0, 1, 480 et 481 testées à part](assets/deck/m4c02-classes.svg)
 
 - Deux valeurs sont équivalentes quand le code les traite de la même façon.
 - On coupe le domaine à chaque seuil de la règle : chaque morceau est une classe.
 - Une classe se teste une fois, par un représentant pris loin des bornes.
-- Autour d'un seuil, trois valeurs suffisent : seuil moins un, seuil, seuil plus un.
-- `le=500` accepte 500, `lt=500` le refuse : le `e` veut dire égal.
-- Une comparaison décalée d'un cran ne se voit que sur la borne.
+- Le socle ne borne pas la durée : la borne de huit heures vient de l'exercice.
 
 ---
 
 ## Un représentant par classe, et pas plus
 
-- Une classe se teste par un seul de ses membres, son représentant, pris à l'intérieur de la classe et loin des bornes.
-- Une valeur posée sur une borne teste deux choses à la fois, et son échec ne dit pas laquelle a cédé.
-- Une classe peut n'avoir aucun intérieur : la classe 1 à 2 heures ne contient que deux bornes, et le test de borne la couvre.
-- Le deuxième représentant prend le même chemin que le premier, donc il ne peut échouer que pour la même raison : un seul suffit.
-- S'il échoue quand même, la classe n'en était pas une : le code cache une décision que la lecture n'a pas vue.
-- Exemple du socle : l'effectif qui tient dans la capacité, de 1 à 20. L'effectif 5 est un représentant, l'effectif 20 révèle une classe.
+- Une valeur posée sur une borne teste deux choses, sans dire laquelle a cédé.
+- Une classe peut n'avoir aucun intérieur : celle de 1 à 2 heures n'a que ses bornes.
+- Un second représentant suit le même chemin : un seul suffit.
 
 ---
 
-## Les limites de la réservation, l'une sous l'autre
+## L'effectif 20 révèle une classe
 
-- La salle de test fixe sa capacité à 20 et porte déjà deux réservations le 3 février 2027, de 09:00 à 10:00 puis de 14:00 à 16:00.
+- La règle parle d'une classe : un effectif qui tient dans la capacité, de 1 à 20.
+- L'effectif 5 est un représentant, pris à l'intérieur et loin de la borne.
+- L'effectif 20 dit que la classe n'en était pas une : le code a ajouté une règle.
+
+---
+
+## La borne appartient-elle à la classe ?
+
+- Le défaut classique n'est pas la comparaison absente, c'est le cran d'à côté.
+- Autour d'un seuil, trois valeurs suffisent : seuil moins un, seuil, seuil plus un.
+- En Python, le `e` de `ge` et de `le` veut dire égal : la borne est incluse.
+
+| Contrainte | Sens | 480 accepté ? | 481 accepté ? |
+| --- | --- | --- | --- |
+| `le=480` | au plus 480 | oui | non |
+| `lt=480` | strictement moins de 480 | non | non |
+
+---
+
+## Ce qui est accepté, et ce qui se recouvre
+
+- La salle de test fixe sa capacité à 20 et porte deux réservations le 3 février 2027.
 
 | Envoi | Attente | Code | Ce qui décide |
 | --- | --- | --- | --- |
@@ -257,22 +421,84 @@ Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin.
 | 10:00 à 11:00, effectif 5 | accepté | 201 | les plages se touchent, sans se recouvrir |
 | 09:30 à 11:00, effectif 5 | refusé | 409 | recouvrement d'une demi-heure |
 | 09:00 à 10:00, effectif 5 | refusé | 409 | doublon exact |
+| 15:00 à 15:30, effectif 5 | refusé | 409 | plage incluse dans une autre |
+
+---
+
+## Durée, capacité, existence
+
+| Envoi | Attente | Code | Ce qui décide |
+| --- | --- | --- | --- |
 | 12:00 à 12:00, effectif 5 | refusé | 422 | durée nulle |
+| 13:00 à 12:30, effectif 5 | refusé | 422 | fin antérieure au début |
 | 09:00 à 18:00, effectif 5 | refusé | 422 | au-delà des 8 heures ajoutées |
 | 11:00 à 12:00, effectif 21 | refusé | 409 | effectif au-delà de la capacité |
+| 11:00 à 12:00, salle 99 | refusé | 404 | l'identifiant 99 n'existe pas |
 
-- Deux plages qui se touchent ne se recouvrent pas : `debut_a < fin_b and debut_b < fin_a`, des plages semi-ouvertes.
-- Écrire `<=` au lieu de `<` refuse toute réservation contiguë, et aucun test qui ne place deux plages bord à bord ne le voit.
+- Une capacité modifiée invalide deux lignes, et rien ne le signale.
+
+---
+
+## Trois codes, trois natures de refus
+
+- `422` pour une charge utile invalide, que le client corrige.
+- `404` pour une ressource visée qui n'existe pas.
+- `409` pour une demande bien formée à laquelle l'état s'oppose.
+
+---
+
+## Deux plages qui se touchent ne se recouvrent pas
+
+![Une demande qui commence à la fin d'une réservation est acceptée ; celle qui empiète sur la précédente est refusée](assets/deck/m4c02-plages.svg)
+
+- Plages semi-ouvertes : le début appartient à la plage, la fin à la suivante.
+- C'est ce qui permet d'enchaîner deux réservations dans la même salle.
+
+---
+
+## La condition, en une ligne
+
+```python
+def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
+    """Deux plages [debut, fin) se recouvrent-elles ?"""
+    return debut_a < fin_b and debut_b < fin_a
+```
+
+- Écrire `<=` au lieu de `<` refuse toute réservation contiguë.
+- Aucun test qui ne place pas deux plages bord à bord ne le voit.
 
 ---
 
 ## La table de décision
 
-- La prose raconte les cas qu'on a pensés et se tait sur les autres.
-- Une table énumère toutes les combinaisons : l'absence de ligne devient visible.
+- La prose raconte les cas qu'on a pensés, et se tait sur les autres.
+- Une table les énumère tous : l'absence d'une ligne devient visible.
 - n conditions binaires donnent 2 puissance n lignes : un point de départ.
-- Deux réductions sont licites : condition indifférente, combinaison impossible.
-- Fusionner deux lignes dont l'action diffère fige une erreur de prix.
+
+---
+
+## Huit combinaisons, cinq règles
+
+- Le tarif : 24,00 euros l'heure, moitié de plus le week-end, moins 20 pour cent adhérent.
+- Le tarif réduit plafonne à 15,00 euros l'heure.
+
+| Règle | Adhérent | Tarif réduit | Week-end | Prix horaire |
+| --- | --- | --- | --- | --- |
+| R1 | non | non | non | 24,00 |
+| R2 | non | non | oui | 36,00 |
+| R3 | oui | non | non | 19,20 |
+| R4 | oui | non | oui | 28,80 |
+| R5 | - | oui | - | 15,00 |
+
+- La fusion de R5 tient à un nombre, le plafond, pas à l'élégance de la table.
+
+---
+
+## Ce qui rend une fusion illégitime
+
+- Deux réductions licites : condition indifférente, combinaison impossible.
+- Fusionner deux actions différentes fige une erreur de prix.
+- Avec un plafond à 25,00, R5 éclaterait : sept lignes au lieu de cinq.
 - Une table réduite se relit à l'envers : quelle combinaison y tombe ?
 
 ---
@@ -280,24 +506,34 @@ Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin.
 ## Un corps qui ne ressemble pas au contrat
 
 - Six situations, et aucune ne s'invente : chacune se lit dans le modèle déclaré.
-- JSON illisible, virgule finale ou guillemet simple : `422` sur un échec de décodage, et la route n'a pas été appelée.
-- Champ obligatoire manquant : `422`, et le détail porte `["body", "salle_id"]`, l'emplacement et pas seulement le refus.
-- Champ en trop : Pydantic l'ignore, le client reçoit un `201` et son champ a disparu sans un mot. Un test le constate, ou le ferme par `extra="forbid"`.
-- Type inattendu mais convertible : la chaîne "12" devient l'entier 12 en mode permissif, ce n'est pas un défaut mais une décision qu'un test fige.
-- `null` sur un champ obligatoire : `422`. Un `null` n'est pas une absence, et les deux sont refusés pour des raisons différentes.
-- Chaîne trop longue : `422`. Une borne de longueur est une classe d'équivalence : un représentant dedans, un juste au-delà.
+
+| Envoi | Code | Ce que le client apprend |
+| --- | --- | --- |
+| JSON illisible | 422 | échec de décodage, la route n'est pas appelée |
+| champ obligatoire absent | 422 | `["body", "salle_id"]`, l'emplacement du champ |
+| champ en trop | 201 | Pydantic l'ignore : il disparaît sans un mot |
+| type convertible | 201 | la chaîne "12" devient l'entier 12 en mode permissif |
+| `null` sur un champ obligatoire | 422 | refusé, pour une autre raison qu'une absence |
+| chaîne trop longue | 422 | une borne de longueur, donc une classe d'équivalence |
 
 ---
 
 ## Une valeur licite de forme, illicite de sens
 
-- Ici la validation de forme laisse passer, et c'est la règle de gestion qui tranche : ces cas se lisent dans la règle, plus dans le modèle.
-- Un nom fait d'une espace : `min_length=1` compte un caractère, donc un demandeur vide passe le schéma et rate le bon sens.
-- Un début dans le passé : le contrat ne le refuse pas. Déclaré au champ, il rend `422` ; vérifié contre l'horloge du serveur, il rend `409`.
-- Une salle fermée : rien au contrat ne porte de fin de travaux. Une indisponibilité ajoutée serait une règle d'état, donc un `409`.
-- Un effectif de `1000000000` est un entier positif : la forme passe, c'est la capacité de la salle qui refuse, en `409`.
-- Une apostrophe ou un mot du langage n'est pas un cas d'abus : c'est une valeur, relue telle quelle dès que la requête est paramétrée.
-- Deux familles, deux niveaux : la forme se teste par le corps, le sens par l'état du service. Un test qui fait les deux ne dit jamais lequel a cédé.
+![Le corps passe le modèle puis se heurte à la règle de gestion : deux niveaux, deux codes de refus](assets/deck/m4c02-deux-niveaux.svg)
+
+- Un nom fait d'une espace : `min_length=1` compte un caractère, le schéma passe.
+- Un début dans le passé : déclaré au champ, `422` ; contre l'horloge, `409`.
+- Un effectif de `1000000000` est un entier positif : la capacité refuse, en `409`.
+- Une apostrophe n'est pas un abus : la valeur est relue si la requête est paramétrée.
+
+---
+
+## Deux niveaux, deux tests
+
+- La forme appartient au modèle : elle se teste par le corps envoyé.
+- Le sens appartient à la règle : il se teste par l'état du service.
+- Un test qui vérifie les deux à la fois ne dit jamais lequel a cédé.
 
 ---
 
@@ -307,7 +543,9 @@ Dériver les cas d'un besoin, et s'arrêter avant l'énumération sans fin.
 
 Énoncés et corrigés : [exercices 2 à 4](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/02-scenarios-cas-limites.md#02-exercices).
 
-- Classes d'un tarif dégressif, bornes d'une plage, table de remise à réduire.
+- 2\. Les classes d'un tarif dégressif, et la classe sans valeur intérieure.
+- 3\. Les bornes d'une plage de réservation, un envoi par ligne.
+- 4\. Une table de remise à construire, puis à réduire sans perdre un cas.
 
 ---
 
@@ -321,69 +559,340 @@ Tous les tests ne se valent pas : choisir le niveau qui rend un échec lisible.
 
 ## Les cinq cibles de test
 
-- Unitaire : la fonction et ses types, sans base, sans réseau, sans horloge.
-- Intégration : le code et une vraie base, le client et le réseau remplacés.
-- API : la route, le framework, la validation et une base de test.
-- Système : l'application déployée, sa configuration et son fichier de base.
-- Bout en bout : toute la chaîne, et un échec qui ne dit plus où il est.
-- Un niveau se définit par ce qu'il laisse réel, pas par ce qu'il vérifie.
+Deux réservations ne peuvent pas occuper la même plage dans la même salle. Cette règle n'existe à aucun niveau unique : il faut d'abord voir où elle est écrite.
+
+```python
+# app/services/reservations.py
+from datetime import datetime
+
+
+def chevauche(
+    debut_a: datetime,
+    fin_a: datetime,
+    debut_b: datetime,
+    fin_b: datetime,
+) -> bool:
+    """Deux plages se chevauchent si chacune commence avant que l'autre ne finisse."""
+    return debut_a < fin_b and debut_b < fin_a
+```
+
+- Deux plages qui se touchent ne se chevauchent pas : la comparaison stricte le dit.
+- Le nom de la fonction ne le dit pas, et c'est une décision de borne.
+- Cette décision ne se relit qu'au test qui la fixe.
+
+---
+
+## Ce que chaque cible laisse réel
+
+| Cible | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise |
+| --- | --- | --- | --- |
+| unitaire | la fonction et ses types | base, réseau, horloge, client | la fonction, une branche |
+| intégration | le code et une base SQLite | le client, le réseau | la requête, la contrainte |
+| API | l'application, la validation, une base de test | le client extérieur | la route et son contrat |
+| système | l'application déployée, sa configuration | l'utilisateur | le déploiement, le câblage, les migrations |
+| bout en bout | toute la chaîne, le client compris | rien | le parcours, sans dire où |
+
+Un niveau se définit par ce qu'il laisse réel, pas par ce qu'il vérifie. Unitaire, intégration et bout en bout comptent le réel engagé ; API et système disent ce que le test traverse.
+
+Ces cinq noms sont des cibles du parcours, pas les niveaux d'ISTQB (International Software Testing Qualifications Board).
+
+---
+
+## L'unitaire affirme la comparaison
+
+```python
+# tests/unit/test_chevauchement.py
+from datetime import datetime
+
+from app.services.reservations import chevauche
+
+
+def test_deux_plages_qui_se_touchent_ne_se_chevauchent_pas() -> None:
+    assert not chevauche(
+        datetime(2027, 3, 4, 9, 0),
+        datetime(2027, 3, 4, 10, 0),
+        datetime(2027, 3, 4, 10, 0),
+        datetime(2027, 3, 4, 11, 0),
+    )
+```
+
+- Il ne prépare rien et n'ouvre aucune ressource.
+- Il échoue pour une seule raison possible : la comparaison a changé.
+- Aucune base, aucune variable, aucun port ne peut en être la cause.
+
+---
+
+## L'intégration affirme la contrainte
+
+```python
+# tests/integration/test_reservations_base.py
+from datetime import datetime
+
+import pytest
+from sqlalchemy.exc import IntegrityError
+
+from app.models import Reservation, Salle
+
+
+def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
+    """session est une session ouverte sur une base SQLite de test, vide au départ."""
+    salle = Salle(nom="Arago", capacite=8)
+    session.add(salle)
+    session.commit()
+
+    session.add(
+        Reservation(
+            salle_id=salle.id,
+            debut=datetime(2027, 3, 4, 9, 0),
+            fin=datetime(2027, 3, 4, 10, 0),
+            demandeur="Groupe A",
+            effectif=6,
+        )
+    )
+    session.commit()
+
+    session.add(
+        Reservation(
+            salle_id=salle.id,
+            debut=datetime(2027, 3, 4, 9, 0),
+            fin=datetime(2027, 3, 4, 11, 0),
+            demandeur="Groupe B",
+            effectif=4,
+        )
+    )
+    with pytest.raises(IntegrityError):
+        session.commit()
+```
+
+---
+
+## Ce que la table ne voit pas
+
+- La contrainte d'unicité sur (salle_id, debut) arrête le doublon exact.
+- Une réservation de 9 h et une autre de 10 h pour la même salle passent.
+- Le chevauchement partiel reste au code, et c'est la route qui le prouve.
+
+---
+
+## L'API affirme le refus au client
+
+Le test part de l'extérieur : il envoie un corps JSON (JavaScript Object Notation), lit un code de statut, et s'arrête là.
+
+```python
+# tests/api/test_reservations_route.py
+def test_une_plage_deja_prise_rend_409(client) -> None:
+    salle = client.post("/salles", json={"nom": "Arago", "capacite": 8}).json()
+    corps = {
+        "salle_id": salle["id"],
+        "debut": "2027-03-04T09:00:00+01:00",
+        "fin": "2027-03-04T10:00:00+01:00",
+        "demandeur": "Groupe A",
+        "effectif": 6,
+    }
+    assert client.post("/reservations", json=corps).status_code == 201
+
+    reponse = client.post("/reservations", json=corps)
+
+    assert reponse.status_code == 409
+```
+
+Le chevauchement partiel ne se prouve qu'ici, sur la route.
+
+---
+
+## Trois tests, trois affirmations
+
+| Niveau | Ce qu'il affirme | Ce qu'il ne dit pas |
+| --- | --- | --- |
+| unitaire | la comparaison, chevauchement partiel compris | que la route appelle bien cette fonction |
+| intégration | la base refuse le doublon exact de début | que le refus est traduit en 409 |
+| API | le refus arrive au client sous la forme d'un 409 | d'où vient le refus, ni les accès concurrents |
+
+Remplacer la contrainte de la base par un contrôle en Python laisse l'API vert et l'intégration rouge : c'est exactement l'information qu'on veut.
 
 ---
 
 ## Le niveau le plus bas qui couvre le risque
 
-- Un échec se localise d'autant mieux que les causes possibles sont peu nombreuses : un unitaire tombé désigne une fonction et une branche.
-- Un bout en bout tombé désigne un parcours, et laisse chercher parmi le navigateur, le réseau, le serveur, la base, la configuration et les données.
-- Le niveau bas ne rend pas le test plus juste, il rend l'échec plus lisible.
-- Trois questions, dans cet ordre : qu'est-ce qui peut casser et dans quel code, quel niveau le plus bas traverse vraiment ce code, que ne prouve-t-il pas.
-- La deuxième porte le mot important : sans le remplacer. Un unitaire qui double la base prouve le double, pas la base.
-- Si le risque est la contrainte d'unicité, le niveau bas est l'intégration, parce que c'est le seul endroit où la contrainte existe.
-- Un test d'API sur le 409 prouve que le refus arrive au client ; il ne prouve pas d'où il vient, ni qu'un accès concurrent ne glissera pas entre la lecture et l'écriture.
+![Un échec unitaire ne laisse qu'une cause possible, un échec de bout en bout laisse chercher dans toute la chaîne](assets/deck/m4c03-localisation.svg)
+
+Le niveau bas ne rend pas le test plus juste, il rend l'échec plus lisible.
+
+---
+
+## Trois questions, dans cet ordre
+
+![Trois questions enchaînées : le risque et son code, le niveau le plus bas qui traverse ce code, ce qui reste non prouvé](assets/deck/m4c03-niveau-bas.svg)
+
+La deuxième porte le mot important : sans le remplacer.
+
+---
+
+## Sans le remplacer
+
+- Un test unitaire qui double la base prouve le double, pas la base.
+- Si le risque est la contrainte d'unicité, le niveau bas est l'intégration.
+- Un 409 prouve que le refus arrive au client, pas d'où il vient.
+- Ce qui reste non prouvé se note, se couvre ailleurs ou s'accepte.
 
 ---
 
 ## La pyramide et son coût
 
-- La pyramide est une conséquence économique, pas une consigne de forme.
-- Une suite d'API prend souvent une forme couchée : le client de test ne démarre rien.
-- Un niveau haut se paie quatre fois : écriture, exécution, échec, changement.
-- Le cône de glace : beaucoup de bout en bout, et plus personne ne lit les échecs.
-- Seul le bout en bout voit l'assemblage : variable absente, dépendance mal branchée.
-- Quelques parcours suffisent, et leur rareté fait leur valeur.
+![Trois étages : les unitaires nombreux en bas, les tests d'API au milieu, quelques parcours de bout en bout en haut](assets/deck/m4c03-pyramide.svg)
+
+- Attribuée à Mike Cohn, Succeeding with Agile, 2009 : Unit, Service, UI.
+- Le découpage unitaire, intégration, bout en bout est une reformulation ultérieure.
+- Un niveau haut coûte plus cher par test, d'où cette forme.
+
+---
+
+## La forme découle du choix par risque
+
+- Un bout en bout par règle de comparaison donne une suite lente et fragile.
+- Que des unitaires donne une suite rapide, aveugle au câblage de l'application.
+- Une suite ordonnée peut n'affirmer rien : la forme ne dit pas la pertinence.
+
+---
+
+## Une suite d'API prend une forme couchée
+
+![Un client de test traverse la route, la validation, la session et la base sans ouvrir ni serveur ni port](assets/deck/m4c03-testclient.svg)
+
+- Un test d'API coûte presque le même prix qu'un test unitaire.
+- Il traverse d'un coup la route, la validation, la session et la base.
+- Quand les deux coûtent le même prix, écrivez les deux : chacun garde son rôle.
+
+---
+
+## Un niveau haut se paie quatre fois
+
+![Les quatre coûts d'un test de niveau haut : à l'écriture, à chaque exécution, à chaque échec, à chaque changement](assets/deck/m4c03-cout.svg)
+
+---
+
+## Le cône de glace
+
+- Beaucoup de bout en bout, peu d'unitaires : la suite devient lente.
+- Elle tombe pour des raisons extérieures, et plus personne ne lit ses échecs.
+- Une suite qu'on ne lit plus ne protège plus rien.
+
+---
+
+## Ce que seul le bout en bout voit
+
+- Une variable d'environnement absente du déploiement.
+- Une dépendance mal branchée entre deux processus.
+- Une migration oubliée au démarrage.
+- Une sérialisation qui diffère entre deux versions.
+
+Il se choisit sur des parcours, pas sur des règles : leur rareté fait leur valeur.
 
 ---
 
 ## Recette métier, recette utilisateur, non-régression
 
-- Une campagne automatisée demande si le code fait ce qu'il annonce ; une recette demande si c'est bien ce qui était demandé, et si on l'accepte.
-- Ce qui la distingue d'une campagne tient à trois traits, et aucun ne porte sur la technique.
-- Le juge ne lit pas le code et n'a pas à le lire : il valide une règle de gestion contre le besoin écrit, pas contre l'implémentation.
-- La preuve est un procès-verbal daté, avec des scénarios, des résultats et des écarts. Un test vert dans un terminal ne se signe pas, il informe l'équipe.
-- La décision engage : accepter, refuser, ou accepter avec réserve en listant ce qui reste ouvert.
-- La recette utilisateur déplace encore le juge : ce sont les usagers, sur leurs données et dans leur environnement.
-- Elle ne vérifie pas qu'une règle est respectée, elle vérifie qu'on peut travailler : un formulaire conforme peut demander douze clics là où le métier en attend trois.
+Une campagne demande si le code fait ce qu'il annonce. Une recette, si c'est bien ce qui était demandé.
+
+| Recette | Qui juge, et sur quoi | Quelle preuve | Quelle décision |
+| --- | --- | --- | --- |
+| métier | le commanditaire, sur le cahier des charges | les scénarios exécutés et leurs résultats | accepter, refuser, accepter avec réserve |
+| utilisateur | les usagers, sur leurs usages réels | les anomalies observées en situation | adopter l'outil, ou exiger des corrections |
+| non-régression | l'équipe technique, sur la version livrée | la suite automatisée et une campagne ciblée | livrer, ou ne pas livrer |
+
+---
+
+## Trois traits, aucun technique
+
+- Le juge : une personne qui ne lit pas le code et n'a pas à le lire.
+- La preuve : un procès-verbal daté, avec scénarios, résultats et écarts.
+- La décision : accepter, refuser, ou accepter en listant ce qui reste ouvert.
+
+Un test vert dans un terminal informe l'équipe, pas le client.
+
+---
+
+## La recette utilisateur déplace le juge
+
+- Les usagers, sur leurs données, dans leur environnement.
+- Elle ne vérifie pas qu'une règle est respectée, mais qu'on peut travailler.
+- Un formulaire conforme peut demander douze clics là où le métier en attend trois.
+- Aucun test automatique ne le dira.
 
 ---
 
 ## Un test de non-régression protège une règle
 
-- Il ne protège pas le code, il protège le comportement attendu, celui que le défaut violait, et il le fige comme une règle apprise à ses frais.
-- Ce qu'il protège concrètement, c'est le retour du même défaut par une autre main, y compris par quelqu'un qui n'a pas connu l'incident.
-- Il doit nommer la règle, pas l'incident : un nom tiré d'un numéro de ticket ne dit plus rien le jour où le suivi est archivé.
-- Deux pièges le vident de son sens : reproduire l'ancienne implémentation, et le croire exhaustif. Il protège ce qu'il affirme, et rien de plus.
-- Une campagne de non-régression n'est pas la suite : la suite est permanente et couvre ce que l'équipe a déjà appris, la campagne se mène sur le périmètre de ce qui change.
+- Il ne protège pas le code, mais le comportement que le défaut violait.
+- Il protège le retour du même défaut par une autre main.
+- Deux pièges le vident : reproduire l'ancienne implémentation, le croire exhaustif.
+- Ce qui n'a jamais été affirmé reste non protégé.
+
+---
+
+## Nommer la règle, pas l'incident
+
+| Nom du test | Ce qu'il dit des mois plus tard |
+| --- | --- |
+| `test_une_reservation_qui_finit_a_dix_heures_laisse_la_plage_de_dix_heures` | la règle, et rien qu'elle |
+| `test_bug_XXXX` | plus rien : le suivi est archivé |
+
+C'est la mémoire de l'équipe, écrite dans l'endroit que personne n'oublie de consulter : la suite.
+
+---
+
+## La campagne n'est pas la suite
+
+- La suite est permanente et couvre ce que l'équipe a déjà appris.
+- La campagne se mène sur le périmètre de ce qui change, avant une livraison.
 - Un défaut trouvé par campagne devient un test de suite.
 
 ---
 
 ## Ce qu'on n'automatise pas
 
-- Le jugement : un test dit qu'un message existe, jamais qu'il est compréhensible.
+- Le jugement : un test dit qu'un message existe, pas qu'il est compréhensible.
 - L'exploratoire : un script rejoue ce que quelqu'un a déjà imaginé.
 - L'esthétique et l'ergonomie : aucune assertion ne tranche l'ordre des champs.
-- Ne pas automatiser veut dire vérifier autrement : relecture, essai, décision écrite.
-- Un test qui tombe à chaque renommage interne vérifie la forme, pas le comportement.
-- Un test bruyant coûte plus cher que son absence : il use la confiance dans la suite.
+
+On vérifie autrement : relecture, essai, décision écrite.
+
+---
+
+## Six contrôles d'API se lisent (I)
+
+Six contrôles se lisent en séance, pas dans la suite.
+
+- Les noms de champs : un `fin` ici, un `date_fin` dans l'API voisine.
+- La lisibilité du message d'erreur pour l'humain qui le reçoit à l'écran.
+- La cohérence entre la documentation publiée et l'usage qu'on en fait.
+
+---
+
+## Six contrôles d'API se lisent (II)
+
+- Le temps de réponse perçu : une mesure de charge, hors du périmètre du module.
+- Le choix d'un code de statut quand deux se défendent, 409 ou 422.
+- L'accueil d'un premier appelant : comprend-il quoi envoyer sans poser la question ?
+
+---
+
+## Le test qui coûte plus qu'il ne rapporte
+
+- Il tombe à chaque renommage interne, sans qu'aucun comportement ne change.
+- Il affirme sur un détail : un attribut privé, l'ordre des appels internes.
+- Sa préparation est plus longue que ce qu'il vérifie.
+- Il porte une marque d'instabilité depuis plus d'une livraison.
+
+---
+
+## Changer le code, ou changer le test ?
+
+- Si c'est toujours le test, il vérifie la forme et pas le comportement.
+- Il se réécrit au niveau du contrat, ou il se supprime.
+- Supprimer un mauvais test est un gain ; le garder est une dette.
+
+Un test bruyant coûte plus cher que son absence : il use la confiance.
 
 ---
 
@@ -393,7 +902,7 @@ Tous les tests ne se valent pas : choisir le niveau qui rend un échec lisible.
 
 Énoncés et corrigés : [exercices 5](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/03-pyramide-tests.md#03-exercices).
 
-- Répartir six scénarios entre niveaux, et dire ce que le niveau ne prouve pas.
+- 5\. Répartir six scénarios entre les niveaux, et dire ce que chacun ne prouve pas.
 
 ---
 
@@ -401,55 +910,278 @@ Tous les tests ne se valent pas : choisir le niveau qui rend un échec lisible.
 
 # 04. pytest : assertions, organisation et paramétrage
 
-L'outil qui exécute les tests : ce qu'il découvre, ce qu'il ignore, ce qu'il montre.
+## L'outil qui exécute les tests : ce qu'il découvre, ce qu'il ignore, ce qu'il montre
+
+- La découverte et ses silences
+- Une assertion qui dit quoi corriger
+- `tests/`, `conftest.py`, `pyproject.toml`
+- `parametrize` et identifiants de cas
+- Marqueurs et sélection
+
+Exercices 6 à 8.
 
 ---
 
-## La découverte, et ce qu'elle ignore
+## Aucun test trouvé, aucun rouge
 
-- Trois filtres, tous sur les noms : fichiers, fonctions, classes.
-- Le filtre porte sur le nom, jamais sur le contenu du fichier.
-- Une fonction `verifie_...`, une classe dont le nom ne commence pas par `Test`, ou une classe qui définit `__init__`, ne sont jamais exécutées.
-- Rien collecté : `no tests ran` et le code de sortie 5.
-- `python -m pytest --collect-only -q` énumère ce qui serait lancé.
-- `--strict-markers` et `filterwarnings = ["error"]` rendent le silence bruyant.
+| Ce qui est examiné | Forme retenue | Option qui la change |
+| --- | --- | --- |
+| fichiers | `test_*.py`, `*_test.py` | `python_files` |
+| fonctions | nom commençant par `test` | `python_functions` |
+| classes | nom commençant par `Test`, sans `__init__` | `python_classes` |
 
----
-
-## Une assertion utile
-
-- Une propriété, une assertion : un nom qui en annonce trois ment sur ce qu'il prouve.
-- `assert 422 == 201` affiche la valeur rendue et la valeur attendue.
-- Le corps de la réponse n'y est pas : un message après la virgule le donne.
-- `assert corps["nom"]` passe sur une chaîne vide ; `== "Atelier"` dit l'attendu.
-- `pytest.raises` s'emploie sur une exception, jamais sur un code de statut.
-- Affirmer sur le fragment qui nomme la règle, pas sur la phrase entière.
+Le filtre porte sur le nom, jamais sur le contenu du fichier.
 
 ---
 
-## tests/, conftest.py, ce qui se partage
+## Deux fonctions dans le fichier, une seule au rapport
 
-- Les tests se rangent en miroir des domaines de l'application, pas des fichiers source : un fichier par domaine, un sous-dossier par niveau séparé.
-- `conftest.py` est lu par pytest avant les tests du dossier qui le contient et de ses sous-dossiers.
-- Ce qu'il définit n'a pas besoin d'être importé : le nom de la fonction devient un paramètre de test, `def test_liste_des_salles_vide(client):`.
-- Un `client = TestClient(app)` écrit en tête de fichier serait construit à l'import et partagé par tous les tests du fichier, quand une fixture est appelée à chaque test.
-- Le critère de montée tient en deux lignes : un élément monte quand deux fichiers en ont besoin, ou quand sa préparation porte une décision qui doit exister une seule fois, comme quelle application ou quelle base.
-- Le reste demeure local au fichier.
+```python
+# tests/test_capacite.py
+from app.models.salle import SalleCreate
 
----
 
-## pyproject.toml, les règles écrites une fois
+def test_capacite_normale_acceptee():
+    assert SalleCreate(nom="Atelier", capacite=12).capacite == 12
 
-- Une option tapée à la main n'existe que pour la personne qui l'a tapée : les règles du projet s'écrivent dans `pyproject.toml`.
-- La section `[tool.pytest.ini_options]` s'applique à toute campagne lancée depuis ce dossier, y compris celle de l'intégration continue.
-- `testpaths = ["tests"]` fait démarrer la collecte dans `tests/` et laisse le reste du dépôt hors parcours : un fichier rangé ailleurs n'est plus vu.
-- `pythonpath = ["."]` ajoute la racine au chemin d'import, ce qui tient même quand la commande part d'un autre outil.
-- `addopts = "-ra --strict-markers"` s'applique à chaque campagne, et `filterwarnings = ["error"]` traite les avertissements comme des échecs.
-- `markers` déclare les marqueurs et leur sens, par exemple `rapide` et `lent`, sans quoi un nom mal orthographié passe inaperçu.
+
+def verifie_capacite_nulle():
+    """Jamais exécutée : le nom ne commence pas par test."""
+    SalleCreate(nom="Atelier", capacite=0)
+```
+
+`python -m pytest` rend `1 passed`, avec deux fonctions dans le fichier.
 
 ---
 
-## parametrize, un test pour plusieurs cas
+## Ce qui est ignoré en silence
+
+![La découverte écarte un fichier, une fonction ou une classe dont le nom ne convient pas, sans le dire et sans rien compter](assets/deck/m4c04-collecte.svg)
+
+- Une fonction `verifie_...`, une classe `CapaciteTest` ou pourvue d'un constructeur.
+- Un dossier hors de `testpaths`, ou une campagne lancée depuis un autre dossier.
+- Le symptôme est constant : `no tests ran`, et le code de sortie 5.
+
+---
+
+## Voir ce qui serait lancé
+
+```bash
+# depuis la racine du projet
+python -m pytest --collect-only -q
+```
+
+- Énumère ce qu'une campagne exécuterait, sans rien exécuter.
+- `--strict-markers` transforme un marqueur inconnu en erreur de collecte.
+- Posé dans `addopts`, il vaut pour toute campagne du projet.
+
+---
+
+## Un test qui rend au lieu d'affirmer
+
+```python
+def test_capacite():
+    return salle.capacite == 12  # la valeur rendue n'est lue par personne
+```
+
+- Un test n'affirme que par `assert` : cette valeur de retour est ignorée.
+- `filterwarnings = ["error"]` transforme l'avertissement en échec.
+
+---
+
+## Une propriété, une assertion
+
+- Un nom qui annonce trois choses ment sur ce qu'il prouve.
+- Le premier échec masque les deux autres.
+
+```python
+def test_creation_salle_rend_201():
+    reponse = client.post("/salles", json={"nom": "Atelier", "capacite": 12})
+    assert reponse.status_code == 201
+
+
+def test_creation_salle_rend_la_salle_creee():
+    reponse = client.post("/salles", json={"nom": "Atelier", "capacite": 12})
+    corps = reponse.json()
+    assert corps["nom"] == "Atelier"
+    assert corps["capacite"] == 12
+```
+
+- Deux tests, deux créations : le prix, payé une fois dans une préparation partagée.
+
+---
+
+## Ce que l'échec affiche
+
+![Le rapport remonte du nom du test à l'expression réécrite, mais la cause reste dans un corps qu'il n'affiche pas](assets/deck/m4c04-echec.svg)
+
+- `assert 422 == 201` nomme la valeur obtenue, puis la valeur attendue.
+- Le corps de la réponse n'y est pas.
+- `assert reponse.status_code == 201, reponse.text` l'ajoute au rapport.
+
+---
+
+## Nommer la valeur attendue
+
+| Écrit dans le test | Ce que l'échec établit |
+| --- | --- |
+| `assert corps["nom"]` | qu'une chaîne existe, vide comprise |
+| `assert corps["nom"] == "Atelier"` | la valeur attendue, nommée |
+| `assert reponse.status_code == 201` | le code, sans la cause du refus |
+| le même, suivi de `f"corps rendu : {reponse.text}"` | le code, et le corps qui l'explique |
+
+Une seconde propriété appelle un second test.
+
+---
+
+## `pytest.raises` inverse le verdict
+
+- Le test est vert quand l'exception est levée, rouge si rien ne lève.
+- `raises` s'emploie sur une exception, jamais sur un code de statut.
+- Une 404 s'observe par `reponse.status_code == 404`, sans exception.
+
+```python
+import pytest
+from pydantic import ValidationError
+
+from app.models.reservation import ReservationCreate
+
+CORPS = {"salle_id": 1, "debut": "2027-01-11T10:00:00+01:00",
+         "fin": "2027-01-11T09:00:00+01:00", "demandeur": "Camille", "effectif": 6}
+
+
+def test_fin_avant_debut_refusee():
+    with pytest.raises(ValidationError):
+        ReservationCreate(**CORPS)
+```
+
+---
+
+## `match` cherche un fragment
+
+```python
+# le même test, avec le filtre de message
+def test_fin_avant_debut_refusee():
+    with pytest.raises(ValidationError, match="postérieure au début"):
+        ReservationCreate(**CORPS)
+```
+
+- `match` cherche le fragment dans le texte de l'exception, il ne le compare pas.
+- Son argument est une expression régulière : un point vaut n'importe quel caractère.
+- Une parenthèse dans le fragment s'échappe par `re.escape`.
+
+---
+
+## Jusqu'où affirmer sur un message
+
+| Ce qu'on affirme | Ce que cela coûte |
+| --- | --- |
+| la phrase entière du message | le test tombe à chaque reformulation, sans comportement changé |
+| le fragment qui nomme la règle | le test suit les retouches de prose |
+| un identifiant stable, quand le code en expose un | le message redevient libre |
+
+---
+
+## `tests/` en miroir des domaines
+
+![Les tests rangés par domaine et par niveau, avec un conftest.py à la racine de tests](assets/deck/m4c04-arborescence.svg)
+
+- Un fichier par domaine, un sous-dossier par niveau séparé.
+- Le miroir suit les domaines de l'application, pas les fichiers source.
+- `conftest.py` à la racine de `tests/`.
+
+---
+
+## `conftest.py`, la fixture sans import
+
+```python
+# tests/conftest.py
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(app)
+```
+
+- Ce qu'il définit n'a pas besoin d'être importé : le nom devient un paramètre.
+- `def test_liste_des_salles_vide(client):` l'obtient par son nom.
+- Une fixture est appelée à chaque test.
+- Un `client = TestClient(app)` en tête de fichier serait construit à l'import.
+
+---
+
+## Ce qui monte, ce qui reste
+
+| Monte dans `conftest.py` | Reste dans le fichier de test |
+| --- | --- |
+| ce dont deux fichiers ont besoin | ce qu'un seul fichier utilise |
+| une préparation qui porte une décision unique : quelle application, quelle base | une donnée propre à un cas |
+
+Le client ne porte pas d'état, la base en porte : sa préparation s'écrit une seule fois.
+
+---
+
+## `pyproject.toml`, les règles une fois
+
+```toml
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error"]
+markers = [
+    "rapide: ne touche ni base de données ni réseau",
+    "lent: demande une base, un fichier ou un service",
+]
+```
+
+> Une option tapée à la main n'existe que pour la personne qui l'a tapée.
+
+---
+
+## Ce que chaque réglage change
+
+| Réglage | Effet |
+| --- | --- |
+| `testpaths` | la collecte démarre dans `tests/` ; ailleurs, plus rien n'est vu |
+| `pythonpath` | la racine entre dans le chemin d'import, même lancé par un autre outil |
+| `addopts` | `-ra` et `--strict-markers` à chaque campagne |
+| `filterwarnings` | un avertissement devient un échec |
+| `markers` | chaque marqueur déclaré et son sens |
+
+Ces règles valent pour toute campagne lancée depuis ce dossier, y compris l'intégration continue.
+
+---
+
+## Quatre tests qui ne diffèrent que par une valeur
+
+- La copie n'ajoute aucune couverture, elle ajoute des endroits à corriger.
+- Un des quatre cas sera oublié à la première évolution.
+- `parametrize` extrait la seule valeur qui bouge.
+
+---
+
+## Un corps, quatre cas
+
+```python
+# une fonction, quatre cas
+@pytest.mark.parametrize("capacite", [0, -1, 501, 2000])
+def test_capacite_hors_bornes_refusee(capacite):
+    with pytest.raises(ValidationError):
+        SalleCreate(nom="Atelier", capacite=capacite)
+```
+
+- Le décorateur appelle la fonction une fois par valeur, chaque appel est un test.
+- Le rapport rend `4 passed`, une ligne par cas, nommée d'après la valeur.
+- Plusieurs paramètres se déclarent de la même façon, sous forme de tuples.
+
+---
+
+## Nommer chaque cas
 
 ```python
 @pytest.mark.parametrize(
@@ -465,21 +1197,59 @@ def test_capacite_refusee(capacite):
         SalleCreate(nom="Atelier", capacite=capacite)
 ```
 
-Le décorateur appelle la fonction une fois par valeur, et le rapport nomme chaque cas.
-
-- Même corps partout, sinon deux tests : un `if` cache deux comportements.
-- `ids` se décale dès qu'on insère une valeur ; `pytest.param` nomme sur place.
+- Sans nom, l'identifiant est la valeur convertie en texte, illisible sur un tuple.
+- `pytest.param` nomme sur place, là où une liste `ids` se décale à l'insertion.
+- Le rapport affiche `test_capacite_refusee[capacite nulle]`.
+- `marks=` marque un seul cas, sans marquer les autres.
 
 ---
 
-## Marqueurs et sélection
+## Le paramétrage a une limite
 
-- Un marqueur est une étiquette posée par un décorateur, pas un rangement.
-- Le dossier range par niveau ; le marqueur dit ce que le test coûte.
+- Le corps doit être identique partout, sinon il faut deux tests.
+- Un `if` dans le corps cache deux comportements derrière un même verdict.
+- Le rapport ne dit plus lequel est tombé.
+- Un cas accepté n'y entre pas : il attend une valeur, pas une exception.
+
+---
+
+## Une étiquette, pas un rangement
+
+```python
+# tests/test_reservations.py
+@pytest.mark.rapide
+def test_deux_plages_qui_se_touchent_ne_se_chevauchent_pas():
+    assert chevauche(DEBUT_A, FIN_A, DEBUT_B, FIN_B) is False
+
+
+@pytest.mark.lent
+def test_creation_puis_annulation_libere_la_plage(client):
+    ...  # le corps demande une base de test
+```
+
+- Un marqueur ne change pas l'exécution, il rend le test sélectionnable.
+- Le dossier range par niveau, le marqueur dit ce que le test coûte.
+- Un marqueur vaut pour une fonction, une classe, ou un fichier par `pytestmark`.
+
+---
+
+## Sélectionner une campagne
+
+```bash
+python -m pytest -m rapide
+python -m pytest -m "not lent"
+```
+
 - `-m` filtre sur les marqueurs, `-k` sur les noms, avec `and`, `or` et `not`.
 - `-m rapide` rend `1 passed, 1 deselected` : le compte dit ce qui est écarté.
-- Les marqueurs se déclarent dans `pyproject.toml` du projet.
-- `--strict-markers` transforme la faute de frappe en erreur de collecte.
+
+---
+
+## La faute de frappe, et le silence qu'elle fait
+
+- Un marqueur non déclaré ne casse rien : pytest avertit et poursuit.
+- `@pytest.mark.rapid` ne sélectionne alors rien : `no tests ran`, code 5.
+- `--strict-markers` en fait une erreur de collecte, nommée au premier lancement.
 
 ---
 
@@ -489,7 +1259,9 @@ Le décorateur appelle la fonction une fois par valeur, et le rapport nomme chaq
 
 Énoncés et corrigés : [exercices 6 à 8](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/04-pytest.md#04-exercices).
 
-- Faire échouer un test exprès, paramétrer quatre cas, déclarer deux marqueurs.
+- 6\. Faire échouer un test exprès, et nommer le signe d'un test qui ne peut échouer.
+- 7\. Quatre tests copiés-collés en un test paramétré, et le cas qui n'y entre pas.
+- 8\. Deux marqueurs, deux campagnes rapides, et la faute de frappe qui passe inaperçue.
 
 ---
 
@@ -497,94 +1269,358 @@ Le décorateur appelle la fonction une fois par valeur, et le rapport nomme chaq
 
 # 05. Fixtures et fabriques de données
 
-Une préparation déclarée une fois, une donnée fabriquée à la demande, et une base rendue intacte.
+## Une préparation déclarée une fois, une donnée fabriquée à la demande
+
+- Le coût des préparations recopiées
+- Fixture, contrat et portée
+- conftest.py et partage
+- Fabriques, données minimales, nettoyage
+
+Exercices 9 et 10.
 
 ---
 
-## Une fixture est un contrat
+## Trois tests recopiés, trois défauts
 
-- Trois tests qui recopient la même préparation divergent sans prévenir.
+| Défaut | Ce qu'il produit |
+| --- | --- |
+| Le volume | onze lignes de préparation pour une qui décide |
+| La divergence | une copie adaptée passe, rien ne la signale |
+| Le prix du changement | un champ ajouté se corrige à trois endroits |
+
+La cause n'est pas la répétition : une précondition a été écrite comme un cas de test.
+
+---
+
+## Une précondition n'est pas un cas de test
+
+![Un corps de préparation recopié dans trois tests, puis déclaré une fois en fixture](assets/deck/m4c05-preparation-vs-cas.svg)
+
 - Une précondition se factorise, un cas de test ne se factorise pas.
-- Une fixture promet : la donnée existe, elle est à ce test, elle a la forme de l'API.
-- Nommer la fixture en paramètre est la demande, sans import ni appel.
-- Un nom inconnu arrête le test, un paramètre oublié ne dit rien.
+- La fixture sort la préparation du corps : le test ne garde que ce qu'il affirme.
 
 ---
 
-## La portée se choisit
-
-- function : appelée à chaque test, rien ne survit au suivant.
-- module : une fois par fichier, le premier test laisse ses lignes aux suivants.
-- session : une fois par campagne, une même base pour toute la suite.
-- Une portée large se justifie si construire coûte cher et que personne n'écrit dedans.
-- Une fixture de session ne peut pas dépendre d'une fixture de test.
-- Ici tout reste en portée function : une décision, pas une paresse.
-
----
-
-## Ce qui monte dans conftest.py, ce qui reste local
-
-- pytest lit le `conftest.py` du dossier des tests, puis celui de chaque dossier parent jusqu'à la racine du projet.
-- Une fixture trouvée dans l'un de ces fichiers est disponible pour tous les tests situés en dessous : il ne s'importe pas, il s'hérite.
-- Trois questions décident du niveau de partage, et il suffit qu'une seule réponde non pour que la fixture reste locale.
-- Deux fichiers au moins l'utilisent-elles ? Une fixture employée par un seul fichier se lirait loin de son unique appelant, pour rien.
-- Veut-elle dire la même chose dans les deux ? `salle` désigne la salle nominale du socle, la même partout ; `salle_pleine` raconte un scénario et reste dans son fichier.
-- Son nom reste-t-il compris hors de son fichier ? `donnees` ou `preparation` ne disent rien à qui la lit ailleurs : on renomme, ou on garde local.
-- Deux pièges : jamais `from conftest import salle`, et `python -m pytest` plutôt que `pytest`, pour que `app` soit importable sans réglage.
-
----
-
-## Fabrique de données
+## Une fixture est une fonction décorée qui rend un objet
 
 ```python
+# tests/conftest.py
+import pytest
+
+
+@pytest.fixture
+def salle(client):
+    """Rend une salle enregistrée, que le test n'a pas créée lui-même."""
+    reponse = client.post("/salles", json={"nom": "Arago", "capacite": 8})
+    assert reponse.status_code == 201, reponse.json()
+    return reponse.json()
+```
+
+`client` est la fixture du socle, branchée sur une base vide ; la section V la relit en entier.
+
+---
+
+## Ce que la fixture promet au test qui la nomme
+
+- La salle existe dans la base au moment où le test s'exécute.
+- Elle appartient à la base de ce test, pas à celle d'un autre.
+- Elle est rendue sous la forme stockée, `id` compris.
+- Nommer la fixture en paramètre est la demande : aucun import, aucun appel.
+
+---
+
+## Le test ne construit plus sa salle, il la demande
+
+```python
+# tests/test_reservations.py
+def test_reservation_enregistree(client, salle):
+    reponse = client.post(
+        "/reservations",
+        json={
+            "salle_id": salle["id"],
+            "demandeur": "Camille",
+            "effectif": 4,
+            "debut": "2027-01-11T09:00:00+01:00",
+            "fin": "2027-01-11T12:00:00+01:00",
+        },
+    )
+    assert reponse.status_code == 201
+```
+
+Une fixture peut en demander une autre : `salle` reçoit `client`, et la construction suit les dépendances.
+
+---
+
+## Deux erreurs symétriques
+
+| Erreur | Ce que fait pytest | Coût |
+| --- | --- | --- |
+| Un nom qu'aucune fixture ne fournit | il arrête le test et nomme la fixture | bruyant, sans danger |
+| Un paramètre oublié | il ne construit rien et ne dit rien | silencieux, donc grave |
+
+---
+
+## La portée dit combien de temps le contrat dure
+
+| Portée | Appelée | Ce qui est reconstruit |
+| --- | --- | --- |
+| `function` | une fois par test | tout, à chaque test |
+| `module` | une fois par fichier de test | au premier test du fichier seulement |
+| `session` | une fois par campagne | une seule fois pour toute la suite |
+
+Sans argument, la portée est `function` ; elle s'écrit `@pytest.fixture(scope="session")`.
+
+---
+
+## Ce que deux tests peuvent se voir
+
+![La même campagne de quatre tests vue sous les portées function, module et session](assets/deck/m4c05-portees.svg)
+
+---
+
+## Une portée large se paie en dépendance d'ordre
+
+- Avec `module`, le premier test laisse ses lignes aux suivants.
+- Un test qui affirme une liste vide dépend alors de son rang.
+- Une portée large ne peut pas dépendre d'une portée étroite.
+- Ici tout reste en `function` : une décision, pas une paresse.
+
+---
+
+## Coût de construction contre risque de fuite
+
+| Ce que la fixture rend | Portée utile | Ce qu'elle risque |
+| --- | --- | --- |
+| un client et une base vide | `function` | rien : c'est le prix de l'indépendance |
+| un schéma créé, un moteur | `session` | une écriture devient visible de tous |
+| un jeu de référence en lecture | `session` | une fuite si un test le modifie |
+
+Une base SQLite en mémoire coûte des millisecondes : la portée large ne gagne rien et risque.
+
+---
+
+## conftest.py s'hérite, il ne s'importe pas
+
+![L'arborescence des fichiers lus par pytest, et la visibilité descendante de leurs fixtures](assets/deck/m4c05-conftest-heritage.svg)
+
+- pytest lit le `conftest.py` du dossier des tests, puis celui de chaque parent.
+- Une fixture trouvée dans l'un de ces fichiers sert à tout ce qui est en dessous.
+
+---
+
+## Trois questions décident du partage
+
+- Deux fichiers au moins l'utilisent-elles ?
+- Veut-elle dire la même chose dans les deux ?
+- Son nom reste-t-il compris hors de son fichier ?
+- `salle` monte, `salle_pleine` reste dans son fichier.
+
+Il suffit qu'une seule réponde non pour que la fixture reste locale.
+
+---
+
+## Deux pièges de partage
+
+- Jamais `from conftest import salle` : l'import casse et saute le nettoyage.
+- `python -m pytest` plutôt que `pytest`, pour que `app` soit importable.
+
+Un `conftest.py` n'est pas un module ordinaire : le lire suffit, l'importer abîme.
+
+---
+
+## Une fabrique rend un corps valide, surchargeable
+
+```python
+# tests/fabriques.py
 def salle_valide(**surcharges: object) -> dict[str, object]:
-    corps = {"nom": "Arago", "capacite": 8}
+    corps: dict[str, object] = {"nom": "Arago", "capacite": 8}
     corps.update(surcharges)
     return corps
 
+
 def reservation_valide(salle_id: int, **surcharges: object) -> dict[str, object]:
-    corps = {"salle_id": salle_id,
-             "debut": "2027-01-11T09:00:00+01:00",
-             "fin": "2027-01-11T12:00:00+01:00"}
+    corps: dict[str, object] = {
+        "salle_id": salle_id,
+        "demandeur": "Camille",
+        "effectif": 4,
+        "debut": "2027-01-11T09:00:00+01:00",
+        "fin": "2027-01-11T12:00:00+01:00",
+    }
     corps.update(surcharges)
     return corps
 ```
 
-Ce qui a une valeur valide par défaut la reçoit, ce qui dépend d'une autre ligne reste obligatoire.
+La fixture sert ce qui est toujours identique, la fabrique ce qui varie d'un cas à l'autre.
+
+---
+
+## Ce qui dépend d'une autre ligne reste obligatoire
+
+![La composition d'un corps de réservation : défauts valides, surcharge d'un champ, salle obligatoire](assets/deck/m4c05-fabrique-surcharge.svg)
+
+- `salle_id` désigne une ligne que le test vient de créer : aucun défaut possible.
+- Le figer obligerait à écrire un identifiant au hasard.
+- `update` ajoute une clé absente : à tester seulement si le modèle l'interdit.
+
+---
+
+## Une fabrique branchée sur le client est une fixture
+
+```python
+# tests/conftest.py, à la suite de la fixture client
+from tests.fabriques import salle_valide
+
+
+@pytest.fixture
+def creer_salle(client):
+    """Rend une fonction qui crée une salle et vérifie qu'elle est acceptée."""
+
+    def _creer(**surcharges: object) -> dict[str, object]:
+        reponse = client.post("/salles", json=salle_valide(**surcharges))
+        assert reponse.status_code == 201, reponse.json()
+        return reponse.json()
+
+    return _creer
+```
+
+La fixture rend une fonction : le test décide combien de fois il l'appelle et avec quoi.
+
+---
+
+## Trois choix s'y lisent
+
+| Choix | Ce qu'il garantit |
+| --- | --- |
+| La fixture rend une fonction | le test décide du nombre d'appels |
+| Le nom est un verbe | `creer_salle` dit l'action, `salle` dit la chose |
+| L'assertion est dans la fabrique | une préparation ratée est une erreur, pas un échec |
 
 ---
 
 ## Des données minimales et lisibles
 
-- Une donnée de test trop complète ne fait pas échouer le test : elle le rend muet, ce qui est pis.
-- N'envoyer que ce que le cas discute, au-delà des défauts valides de la fabrique : un champ que le test ne lit pas est du bruit, et le bruit se relit comme une intention.
-- Choisir des valeurs que l'assertion peut nommer : pour une salle de huit places, le cas est huit et neuf, pas six et douze.
-- Éviter les valeurs tirées au hasard : un identifiant ou un nom aléatoire produit un échec que personne ne peut rejouer.
-- Garder la donnée courte : trois lignes de corps se lisent d'un coup, quinze se déchiffrent.
-- Six personnes sur une salle de huit restent vertes avec `>=` écrit pour `>` : la donnée n'a pas touché la borne, donc elle n'a rien prouvé.
+- N'envoyer que ce que le cas discute : le reste est du bruit.
+- Choisir des valeurs que l'assertion peut nommer.
+- Éviter le hasard : un échec doit pouvoir se rejouer.
+- Garder le corps court : trois lignes se lisent d'un coup.
+
+Une donnée trop complète ne fait pas échouer le test, elle le rend muet.
 
 ---
 
-## Ce qui suit le yield
+## Une donnée qui ne touche pas la borne ne prouve rien
 
-- Tout ce qui précède le `yield` s'exécute avant le test, tout ce qui le suit s'exécute après, et c'est pourquoi on n'écrit pas de `try` autour.
-- Ce qui suit le `yield` s'exécute quel que soit le verdict : test vert, test rouge, erreur dans le corps du test.
-- Si la préparation échoue avant le `yield`, rien de ce qui suit ne s'exécute : il n'y a pas de ressource à libérer puisque rien n'a été créé.
-- Le nettoyage suit l'ordre inverse de la construction : `client` est construit avant `salle`, et détruit après elle.
-- Le nettoyage ne s'écrit jamais dans le corps du test : un test qui supprime sa salle en dernière ligne la laisse en place dès qu'une assertion échoue avant.
-- C'est ce qui rend la portée `function` tenable : l'indépendance n'est pas une discipline que chaque test observe, c'est une propriété que la fixture garantit.
+| Donnée du cas | Comparaison écrite `>=` au lieu de `>` | Verdict |
+| --- | --- | --- |
+| six personnes sur huit places | la borne n'est pas touchée | reste vert, n'a rien prouvé |
+| huit personnes sur huit places | la borne est touchée | tombe, comme il doit |
+
+Huit et neuf, pas six et douze : la valeur se choisit pour que l'assertion la nomme.
 
 ---
 
-## tmp_path, monkeypatch, ressources propres au test
+## Le yield sépare la mise en place du nettoyage
 
-- `tmp_path` rend un chemin de répertoire propre au test : deux tests n'ont jamais le même, et rien n'est à supprimer.
-- La forme `sqlite:///{tmp_path / 'test.db'}` remplace le couple `"sqlite://"` et `StaticPool` quand une base en mémoire ne convient pas.
-- Le fichier n'est pas effacé à la fin du test : il reste pour qu'on l'inspecte après coup, et pytest purge les campagnes les plus anciennes.
-- `monkeypatch.setenv` pose une variable d'environnement, `setattr` remplace un attribut, et tout est défait à la fin du test, même s'il échoue.
-- Sa limite : il défait ce qu'il a posé, il ne défait pas ce qui a déjà été lu. Une configuration chargée à l'import ignore une variable posée ensuite.
-- Un répertoire qui doit vivre toute la campagne se demande à `tmp_path_factory`, et c'est le seul cas où il devient utile.
-- L'indépendance se vérifie : `python -m pytest tests/test_reservations.py::<nom_du_test>` puis `python -m pytest`.
+![Le cycle d'une fixture : préparation, corps du test, nettoyage exécuté quel que soit le verdict](assets/deck/m4c05-yield.svg)
+
+- Ce qui précède le `yield` s'exécute avant le test, ce qui le suit après.
+- Une fixture qui prépare sans nettoyer déplace le problème d'un test vers le suivant.
+
+L'indépendance est une propriété que la fixture garantit, pas une discipline que chaque test observe.
+
+---
+
+## La fixture qui branche l'application sur la base de test
+
+```python
+# tests/conftest.py
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, SQLModel, create_engine
+
+import app.models  # noqa: F401 - charge les tables dans les métadonnées
+from app.db.session import get_session
+from app.main import app
+
+MOTEUR = create_engine(
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+
+
+def _session_de_test():
+    """Dépendance de session branchée sur la base de test."""
+    with Session(MOTEUR) as session:
+        yield session
+```
+
+Le moteur reste une seule connexion partagée : sans `StaticPool`, une base en mémoire rouverte serait vide.
+
+---
+
+## Ce que le client rend, et ce qu'il rend intact
+
+```python
+# tests/conftest.py, à la suite
+@pytest.fixture
+def client():
+    """Rend un client branché sur une base de test vide, au schéma créé."""
+    SQLModel.metadata.create_all(MOTEUR)
+    app.dependency_overrides[get_session] = _session_de_test
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+    SQLModel.metadata.drop_all(MOTEUR)
+```
+
+`clear()` n'est pas décoratif : `app` est unique dans le processus, et le remplacement survivrait au test.
+
+---
+
+## Quatre propriétés qui évitent un try
+
+- Le nettoyage s'exécute même quand une assertion échoue.
+- Une préparation en échec avant le `yield` ne laisse rien à libérer.
+- Le nettoyage suit l'ordre inverse de la construction.
+- Le nettoyage ne s'écrit jamais dans le corps du test.
+
+---
+
+## tmp_path rend un répertoire propre à ce test
+
+```python
+# tests/conftest.py, à la suite
+@pytest.fixture
+def moteur_sur_fichier(tmp_path):
+    """Rend un moteur SQLite sur un fichier propre à ce test."""
+    url = f"sqlite:///{tmp_path / 'test.db'}"
+    moteur = create_engine(url, connect_args={"check_same_thread": False})
+    SQLModel.metadata.create_all(moteur)
+    yield moteur
+```
+
+Deux tests écrivent dans deux fichiers distincts, et le fichier reste là pour être inspecté après coup.
+
+---
+
+## monkeypatch défait ce qu'il a posé
+
+- `setenv` pose une variable, `setattr` remplace un attribut.
+- Tout est défait à la fin du test, même s'il échoue.
+- Il ne défait pas ce qui a déjà été lu à l'import.
+- Un répertoire qui vit toute la campagne se demande à `tmp_path_factory`.
+
+---
+
+## L'indépendance se vérifie, elle ne se suppose pas
+
+```text
+python -m pytest tests/test_reservations.py::<nom_du_test>
+python -m pytest
+```
+
+Un test juste passe seul et passe dans la suite : les deux exécutions sont le contrôle.
 
 ---
 
@@ -606,34 +1642,78 @@ Isoler une dépendance lente, instable ou absente, et mesurer ce que le remplace
 
 ---
 
-## Cinq doublures, cinq intentions
+## Cinq doublures, et ce que chacune rend au test
 
-- Le bouchon factice remplit une place dans la signature, il ne rend rien.
-- Le bouchon rend une réponse fixée d'avance, sans aucune logique.
-- Le faux tient lieu d'implémentation, en plus simple, et il fonctionne.
-- L'espion enregistre les appels, puis laisse faire l'original.
-- Le simulacre attend des appels précis et échoue si l'attente n'est pas tenue.
-- Choisir la plus faible qui suffit : un faux couvre la plupart des tests de route.
+Une doublure prend la place d'un collaborateur le temps d'un test. Ce qui les sépare est ce qu'elles rendent au test.
+
+| Doublure | Ce qu'elle rend au test | Dans le socle |
+| --- | --- | --- |
+| bouchon factice | rien, elle remplit une place | une session jamais lue |
+| bouchon | une valeur fixée d'avance | une horloge figée à neuf heures |
+| faux | un comportement complet, en plus simple | `EnvoiEnregistre` |
+| espion | la trace des appels, puis l'original | un enrobage qui note |
+| simulacre | un verdict sur l'interaction | `MagicMock` et ses assertions |
+
+---
+
+## Le faux et le simulacre
+
+- Un faux se comporte : il retient, le test l'interroge après coup.
+- Un simulacre attend, et échoue dès que l'appel réel s'en écarte.
+- Les affirmations interactionnelles se tiennent sur les deux.
+
+> Choisir la plus faible qui suffit : un faux couvre la plupart des tests de route.
 
 ---
 
 ## Nommer la doublure qu'on emploie
 
-- Un test qui déclare `service = Mock()` ne dit rien de ce qu'il remplace : le relecteur doit ouvrir le code de production pour savoir si le vrai service est encore là.
-- `unittest.mock` ne nomme aucune des cinq intentions : il fournit `Mock`, `MagicMock`, `AsyncMock`, `NonCallableMock`, `PropertyMock`, `patch` et `sentinel`.
-- C'est donc au test d'annoncer laquelle des cinq il emploie, et le nom est le seul endroit où cela se lit.
-- Nommer la doublure par son intention : `envoi_enregistre`, `horloge_figee`, plutôt qu'un `Mock()` anonyme au milieu du corps du test.
-- Nommer la fabrique qui l'installe, pour que le relecteur sache d'où vient l'objet qu'il voit passer.
-- Dire en tête du module de doublures ce qui n'est plus réel dans les tests qui l'emploient.
-- Trois gestes, et le nom suffit à dire au relecteur ce qui a été remplacé.
+- `Mock()` ne dit rien de ce qu'il remplace : le relecteur ouvre la production.
+- `unittest.mock` fournit des mécanismes, pas les cinq intentions.
+- Nommer par l'intention : `envoi_enregistre`, `horloge_figee`.
+- Nommer la fabrique, et en tête du module ce qui n'est plus réel.
 
 ---
 
-## patch et monkeypatch
+## Où le remplacement porte
+
+![Le routeur qui relit l'attribut à chaque appel reste remplaçable, celui qui importe le nom est figé au chargement](assets/deck/m4c06-emplacement-patch.svg)
+
+- `patch` installe une doublure à la place d'un nom, et la retire à la sortie du bloc.
+- `monkeypatch` défait tout à la fin du test, même s'il échoue.
+- La cible est la référence lue à l'appel, pas l'endroit où la fonction est définie.
+
+---
+
+## Le piège silencieux
 
 ```python
-def test_annulation_refusee_apres_le_debut(client, monkeypatch):
-    reservation = reserver(client, "2027-01-11T09:00:00+01:00",
+# ce que le routeur écrit : l'attribut, relu à chaque appel
+notification.service_par_defaut().envoyer_confirmation(demandeur, message)
+
+# ce qui annule le remplacement : le nom est lié au chargement du module
+from app.services.notification import service_par_defaut
+```
+
+- Le test passe, et l'appel réel a eu lieu.
+
+---
+
+## Une règle datée, un test qui vieillit
+
+![La plage de 09:00 à 11:00, l'horloge figée à 10:00, et les deux issues que la borne sépare](assets/deck/m4c06-borne-annulation.svg)
+
+- Le contrat refuse d'annuler une réservation commencée : 409 `annulation_tardive`.
+- Un test qui prend `datetime.now()` dit seulement que la règle tient aujourd'hui.
+- Passé la date choisie, il bascule sans qu'une ligne ait changé.
+
+---
+
+## Figer les deux côtés
+
+```python
+def test_annulation_refusee_apres_le_debut(client, salle, monkeypatch):
+    reservation = reserver(client, salle, "2027-01-11T09:00:00+01:00",
                            "2027-01-11T11:00:00+01:00")
     monkeypatch.setattr(
         horloge, "maintenant",
@@ -645,62 +1725,175 @@ def test_annulation_refusee_apres_le_debut(client, monkeypatch):
     assert reponse.json()["code"] == "annulation_tardive"
 ```
 
-Les deux remplacent la référence que le code lit au moment de l'appel, pas l'endroit où la fonction est définie.
+- Le temps se fige des deux côtés, la donnée et l'horloge.
 
 ---
 
-## Le temps figé
+## Le décalage ne survit pas au stockage
 
-- Le contrat porte une règle datée : une réservation dont la plage a commencé ne s'annule plus, et le refus rend 409 `annulation_tardive`.
-- Un test qui prend `datetime.now()` pour fabriquer sa donnée dit seulement que la règle tient aujourd'hui, et bascule un jour sans qu'une ligne ait changé.
-- Le temps se fixe des deux côtés, la donnée et l'horloge : `monkeypatch.setattr(horloge, "maintenant", lambda: datetime.fromisoformat("2027-01-11T10:00:00+01:00"))`.
-- Pour que ce remplacement soit possible, le routeur appelle `horloge.maintenant()` et non `maintenant()`.
+![Ce qui est écrit avec son décalage, ce que SQLite en garde, et la comparaison qui échoue en bout de chaîne](assets/deck/m4c06-decalage-perdu.svg)
+
 - Une date naïve, sans décalage, fait lever `TypeError` à la comparaison.
-- Le décalage ne survit pas au stockage : SQLite n'a pas de type horodatage avec fuseau, `DateTime(timezone=True)` y range l'heure et rend une date naïve, même quand l'écriture portait `+01:00`.
-- C'est donc la valeur relue, et non celle qu'on a écrite, que la comparaison reçoit : le défaut est dans la donnée ou dans le modèle, et le corriger dans le test déplace l'erreur.
+- SQLite n'a pas de type horodatage avec fuseau.
+- `DateTime(timezone=True)` y range l'heure sans le décalage, et rend une date naïve.
+- C'est la valeur relue que la comparaison reçoit, pas celle qu'on a écrite.
 
 ---
 
 ## Une interface d'une seule méthode
 
-- Envoyer n'est pas le sujet de la route : la route décide d'envoyer, quelqu'un d'autre sait envoyer. D'où une interface, `class ServiceNotification(Protocol)`, et sa seule méthode `envoyer_confirmation`.
-- Le vrai service, `ServiceNotificationHttp`, est une dataclass gelée qui appelle `httpx.post` avec un délai, puis `raise_for_status()`.
-- `service_par_defaut()` rend le service configuré, lu à chaque appel, et c'est cette écriture qui rend le remplacement possible.
-- Le faux `EnvoiEnregistre` tient l'interface entière et retient les messages dans `self.appels`, au lieu de les envoyer.
-- L'adaptateur reste à tester un cran plus bas : `patch("app.services.notification.httpx.post")`, puis on affirme l'adresse visée et le corps envoyé.
-- Le chemin reste réel jusqu'au client HTTP : seul le transport est remplacé, et c'est la limite exacte du faux de la route.
+![La route dépend de l'interface, le vrai service et le faux en sont deux implémentations](assets/deck/m4c06-interface-notification.svg)
+
+- Envoyer n'est pas le sujet de la route : elle décide, d'autres savent envoyer.
+- D'où `class ServiceNotification(Protocol)`, et sa seule méthode `envoyer_confirmation`.
+
+---
+
+## Écrire l'interface
+
+```python
+# app/services/notification.py
+class ServiceNotification(Protocol):
+    """Ce que la route attend d'un service d'envoi, et rien de plus."""
+
+    def envoyer_confirmation(self, demandeur: str, message: str) -> None: ...
+
+
+def service_par_defaut() -> ServiceNotification:
+    """Rend le service configuré, lu à chaque appel."""
+    return ServiceNotificationHttp(url=settings.url_notification())
+```
+
+- Le vrai service est une dataclass gelée : `httpx.post`, un délai, `raise_for_status()`.
+
+---
+
+## Le faux service
+
+```python
+# tests/doublures.py
+class EnvoiEnregistre:
+    """Faux service d'envoi : il retient les messages, et n'envoie rien."""
+
+    def __init__(self) -> None:
+        self.appels: list[tuple[str, str]] = []
+
+    def envoyer_confirmation(self, demandeur: str, message: str) -> None:
+        self.appels.append((demandeur, message))
+```
+
+- Il tient l'interface entière, et retient au lieu d'envoyer.
+
+---
+
+## Où le faux s'arrête
+
+![Le faux couvre la route jusqu'à l'appel de l'interface, le client HTTP reste hors de sa portée](assets/deck/m4c06-chemin-remplace.svg)
+
+- Le chemin reste réel jusqu'au client HTTP : seul le transport est remplacé.
+- L'adaptateur se teste plus bas, sur `patch("app.services.notification.httpx.post")`.
+
+---
+
+## L'adaptateur, un cran plus bas
+
+```python
+# tests/unit/test_notifications.py
+def test_adaptateur_http_envoie_le_corps_attendu():
+    with patch("app.services.notification.httpx.post") as envoi:
+        ServiceNotificationHttp(url="http://exemple.test/envoi").envoyer_confirmation(
+            "Camille", "Réservation 12 enregistrée."
+        )
+
+    assert envoi.call_args.args[0] == "http://exemple.test/envoi"
+    corps = envoi.call_args.kwargs["json"]
+    assert corps == {"destinataire": "Camille", "message": "Réservation 12 enregistrée."}
+```
+
+- L'adresse visée et le corps envoyé sont ce qu'on vérifie, et rien ne sort sur le réseau.
 
 ---
 
 ## Ce qu'on affirme d'un appel
 
-- Trois propriétés sont du contrat : le nombre d'appels, le destinataire, et le fait que le message porte l'identifiant de la réservation créée. Le reste est de la formulation.
-- La forme qui tient : `len(envoi.appels) == 1`, puis `demandeur == "Camille"`, puis `str(reponse.json()["id"]) in message`.
-- La version qui affirme la phrase entière casse à quatre occasions sans rapport avec la règle testée.
-- Une reformulation du message, un changement de format de date, un identifiant différent parce que la base de test contient une ligne de plus, et le passage de la route aux arguments nommés.
-- Affirmer par propriétés et décomposer `call_args` coûte une ligne de plus et survit à trois remaniements.
+| Du contrat | De la formulation |
+| --- | --- |
+| le nombre d'appels | la phrase du message |
+| le destinataire | le format de date affiché |
+| l'identifiant de la réservation dans le message | la forme, positionnelle ou nommée |
+
+- Affirmer la phrase entière casse à quatre occasions sans rapport avec la règle.
+
+---
+
+## Affirmer par propriétés
+
+```python
+# tests/api/test_reservations.py
+CHARGE = {  # corps de réservation valide, privé de l'identifiant de salle
+    "debut": "2027-01-11T09:00:00+01:00",
+    "fin": "2027-01-11T11:00:00+01:00",
+    "demandeur": "Camille",
+    "effectif": 4,
+}
+
+
+def test_reservation_notifiee(client, salle, monkeypatch):
+    envoi = EnvoiEnregistre()
+    monkeypatch.setattr(notification, "service_par_defaut", lambda: envoi)
+    reponse = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
+
+    assert reponse.status_code == 201
+    assert len(envoi.appels) == 1
+    demandeur, message = envoi.appels[0]
+    assert demandeur == "Camille"
+    assert str(reponse.json()["id"]) in message
+```
 
 ---
 
 ## Le simulacre bavard
 
-- Un simulacre sans `autospec` ne vérifie rien de ce que le code lui envoie : il enregistre l'appel tel qu'il arrive, même si aucun service réel n'accepterait cette signature.
-- L'assertion, elle, n'a rien de tolérant : `assert_called_once_with` compare forme et contenu, et refuse le moindre écart.
-- Nommer un seul des deux arguments suffit à la faire échouer ; y ajouter `session`, que l'interface ne connaît pas, la fait échouer sur la forme avant même le contenu.
-- La tolérance est dans l'enregistrement : un troisième argument de trop, un mot-clé inventé, rien ne bronche.
-- Le test ne rougit donc que parce que l'assertion avait été recopiée à la main sur l'appel précédent : l'aligner suffit à reverdir un test qui décrit une signature que le vrai service refuserait d'un `TypeError`.
-- Trois remèdes : affirmer par propriétés et décomposer `call_args`, préférer un faux qui enregistre, poser `autospec` avec `create_autospec(ServiceNotificationHttp, instance=True)`.
+- Sans `autospec`, il enregistre l'appel tel qu'il arrive, quelle que soit la signature.
+- `assert_called_once_with` compare forme et contenu, et refuse le moindre écart.
+- La tolérance est dans l'enregistrement, pas dans l'assertion.
+
+```python
+fabrique.return_value.envoyer_confirmation.assert_called_once_with(
+    "Camille",
+    "Réservation 1 enregistrée le 11/01/2027 à 09:00.",
+)
+```
 
 ---
 
-## Ce que la doublure ne prouve plus
+## Trois remèdes
 
-- L'adaptateur n'a pas tourné : ni l'adresse visée, ni le corps HTTP.
+- Affirmer par propriétés et décomposer `call_args`.
+- Préférer un faux qui enregistre : il ignore la forme de l'appel.
+- Poser `autospec`, qui refuse les arguments absents de la signature.
+
+```python
+doublure = create_autospec(ServiceNotificationHttp, instance=True)
+doublure.envoyer_confirmation(destinataire="Camille")  # TypeError : signature
+```
+
+---
+
+## Ce qui reste prouvé
+
+- Le code appelle ce qu'il doit appeler, avec ce qu'il doit transmettre.
+- Le monde extérieur, lui, n'est pas convoqué.
+
+---
+
+## Ce qui n'est plus prouvé
+
+- L'adaptateur n'a pas tourné : ni adresse visée, ni corps HTTP.
 - Le faux ne lève jamais, donc aucune panne n'est simulée.
-- Un envoi qui échoue après l'enregistrement reste une décision du métier.
 - Une doublure écrite à la main dérive dès que l'interface change.
-- Ce qui reste prouvé : le code appelle ce qu'il doit, avec les bonnes valeurs.
-- Un test doublé n'est pas une preuve d'intégration.
+
+Un test doublé n'est pas une preuve d'intégration.
 
 ---
 
@@ -724,43 +1917,156 @@ Brancher la suite sur une vraie base, choisir son moteur, et rendre la place net
 
 ## La frontière de l'intégration
 
-- La frontière ne se lit pas dans le dossier, elle se lit dans ce qu'on laisse réel.
-- Une doublure d'exec construit la requête et ne touche aucune table.
-- Un where sur la mauvaise colonne, un order_by sur id : la doublure ne voit rien.
-- La contrainte d'unicité et le cycle de vie de la session n'existent que dans la base.
-- Le test unitaire laisse aussi intacte la correspondance entre la classe et la table.
-- Dès que la propriété vérifiée vit dans l'autre système, c'est une intégration.
+![La même fonction, deux sessions : une doublure donne un test unitaire, une vraie session une intégration](assets/deck/m4c07-frontiere.svg)
+
+- Le dossier `tests/` ne dit rien du niveau : ce qui décide, c'est ce qu'on laisse réel.
+- Une doublure d'`exec` construit la requête sans toucher aucune table.
+- Une vraie session fait partir la requête, la base répond, la contrainte s'applique.
+
+Dès que la propriété vérifiée n'existe que dans l'autre système, c'est une intégration.
+
+---
+
+## La signature porte le choix
+
+```python
+from sqlmodel import Session, select
+
+from app.models.reservation import Reservation
+
+
+def reservations_de_la_salle(session: Session, salle_id: int) -> list[Reservation]:
+    """Rend les réservations d'une salle, de la première à la dernière."""
+    requete = select(Reservation).where(Reservation.salle_id == salle_id)
+    return list(session.exec(requete.order_by(Reservation.debut)).all())
+```
+
+- La session arrive en paramètre : c'est elle qui décide du niveau du test.
+- Une route ajoute la validation du corps et le code de statut, et se juge côté client.
+
+---
+
+## Ce que la doublure laisse intact
+
+| La doublure ignore | L'erreur qui passe |
+| --- | --- |
+| la requête | un `where` sur la mauvaise colonne, un `order_by` sur `id` |
+| la contrainte de table | deux réservations identiques, refusées par la base |
+| le cycle de vie de la session | un `commit` oublié, une transaction annulée par le `with` |
+| la correspondance classe / table | `max_length=60` borne l'entrée de l'API, pas une écriture en base |
+
+La contrainte attrape le doublon exact, pas le chevauchement d'une minute : ce refus reste au code.
 
 ---
 
 ## Deux bases SQLite, deux usages
 
-- sqlite:// avec StaticPool : la quasi totalité de la suite, une seule connexion.
-- StaticPool est indispensable, sinon une autre connexion ouvre une base neuve et vide.
-- sqlite:///./test.db : une seconde connexion, un état qui survit à la fermeture.
-- Le fichier sert à examiner après un échec, et il se met dans .gitignore.
-- Remise à zéro du schéma, ou une transaction par test que la fermeture annule.
-- Une seule stratégie pour toute la suite : deux familles se contredisent.
+| Adresse | Ce qu'elle permet | Ce qu'elle coûte |
+| --- | --- | --- |
+| `sqlite://` avec `StaticPool` | presque toute la suite : service, routes, contraintes | une connexion unique, rien à observer de l'extérieur |
+| `sqlite:///./test.db` | une seconde connexion, un état qui survit, un examen après échec | un fichier à supprimer et à ignorer dans Git |
+
+---
+
+## StaticPool, ou une base vide à chaque connexion
+
+```python
+from sqlalchemy.pool import StaticPool
+from sqlmodel import create_engine
+
+MOTEUR_TEST = create_engine("sqlite://", connect_args={"check_same_thread": False},
+                            poolclass=StaticPool)
+```
+
+- `StaticPool` garde une connexion unique pour tous les usages de la suite.
+- Sans lui, une autre connexion ouvre une base en mémoire neuve, donc vide.
+- La mémoire par défaut, le fichier en exception motivée.
+- Sur fichier, le schéma vient de `python -m app.db.init`, pas de `create_all`.
+
+---
+
+## Une remise à zéro, ou une transaction par test
+
+```python
+# tests/conftest.py - extrait
+@pytest.fixture
+def session() -> Iterator[Session]:
+    """Rend une session sur une base vide, refaite pour chaque test."""
+    SQLModel.metadata.drop_all(MOTEUR_TEST)
+    SQLModel.metadata.create_all(MOTEUR_TEST)
+    with Session(MOTEUR_TEST) as session_de_test:
+        yield session_de_test
+```
+
+- La remise à zéro reconstruit le schéma : lignes et identifiants disparaissent ensemble.
+- Elle ne suppose rien du code traversé.
+- Une seule stratégie pour toute la suite : deux familles qui cohabitent se contredisent.
+
+---
+
+## La transaction par test ne s'annule pas toute seule
+
+| L'appel dans la route | Ce qu'il ne fait pas |
+| --- | --- |
+| `session.commit()` | achève la session, sans rien valider de la transaction de la connexion |
+| `session.close()` | ne touche pas la transaction extérieure : le `rollback` revient au nettoyage |
+
+- La session rejoint la transaction de la connexion, sans point de sauvegarde.
+- Sans ce `rollback` explicite, le test suivant lit les lignes du précédent.
+
+Supporter de vraies validations intermédiaires demande `join_transaction_mode="create_savepoint"`, hors du programme de ce cours.
 
 ---
 
 ## get_session et le cycle de vie d'une session
 
-- Une route ne voit pas la base : elle voit une session qu'une dépendance lui a passée. Remplacer cette dépendance suffit donc à changer la base.
-- `get_session` ouvre `with Session(moteur) as session:` et rend la session par un `yield`.
-- FastAPI appelle la fonction à chaque requête, s'arrête au `yield`, passe la session à la route, puis reprend une fois la réponse construite.
-- Le `with` ferme alors la session, même quand la route a levé une exception, et une transaction non validée est annulée.
-- Une session par requête, jamais une session partagée par l'application : deux requêtes simultanées verraient sinon les mêmes objets.
+Une route ne voit pas la base : elle voit une session qu'une dépendance lui a passée. Remplacer cette dépendance suffit donc à changer la base.
+
+```python
+# app/db/session.py - extrait
+from collections.abc import Iterator
+
+from sqlmodel import Session
+
+
+def get_session() -> Iterator[Session]:
+    """Ouvre une session pour la durée d'une requête, et la ferme ensuite."""
+    with Session(moteur) as session:
+        yield session
+```
+
+- Le moteur porte `check_same_thread=False` : SQLite refuse sinon un objet d'un autre fil.
+
+---
+
+## Ce que le with fait vraiment
+
+![Le yield suspend la dépendance, la route travaille, puis le with ferme la session](assets/deck/m4c07-cycle-session.svg)
+
+- FastAPI appelle la fonction à chaque requête et s'arrête au `yield`.
+- Il reprend une fois la réponse construite : le `with` ferme alors la session.
+- Une exception dans la route passe par le même `with` : ce qui n'est pas validé est annulé.
+
+---
+
+## Ce que ce cycle impose
+
+- Une session par requête, jamais une session partagée par l'application.
+- Deux requêtes simultanées verraient sinon les mêmes objets.
 - La dépendance ne valide rien : le `commit` appartient au code qui écrit.
-- Le moteur se crée avec `check_same_thread=False`, parce que FastAPI peut exécuter la dépendance et la route dans deux fils différents du même processus.
 
 ---
 
 ## dependency_overrides
 
+`app.dependency_overrides` est un dictionnaire posé sur l'objet application : la clé est la dépendance d'origine, la valeur celle qui la remplace.
+
 ```python
+# tests/conftest.py - extrait
 @pytest.fixture
 def client(session: Session) -> Iterator[TestClient]:
+    """Rend un client dont les routes lisent la base de test."""
+
     def _session_de_test() -> Iterator[Session]:
         yield session
 
@@ -769,43 +2075,102 @@ def client(session: Session) -> Iterator[TestClient]:
     app.dependency_overrides.clear()
 ```
 
-La dernière ligne n'est pas une politesse : le remplacement survit au test et sert aux fichiers suivants. TestClient(app) sans with n'exécute pas le lifespan.
+---
+
+## Le remplacement vit le temps d'une fixture
+
+![Le remplacement est posé au montage, sert au test, puis la fixture le retire](assets/deck/m4c07-override.svg)
+
+- `app` est un objet unique, importé une fois par le processus.
+- Le dictionnaire reste chargé pour tous les fichiers exécutés ensuite.
+- `clear()` au démontage, sinon le test suivant hérite du remplacement.
+
+---
+
+## Le with change ce que le client exécute
+
+- `TestClient(app)` seul n'exécute pas le `lifespan`.
+- `with TestClient(app) as client` l'exécute, et le schéma est créé au démarrage.
+- Si ce démarrage visait la production, les tests écrivent dans la base de développement.
 
 ---
 
 ## Ce qui doit exister avant le premier test
 
-- La question ne se pose que dans un cas : une table que les tests ne remplissent pas eux-mêmes, comme un référentiel importé ou une grille tarifaire livrée avec l'application.
-- Le socle n'en a aucune : ses deux tables, `salle` et `reservation`, se remplissent par ses propres routes.
-- Une campagne qui peut tout fabriquer n'a pas de données de référence, elle a des fabriques, et c'est plus solide, parce qu'une fabrique dit exactement ce dont le test a besoin.
-- La fabrique d'une salle valide la ligne puis la relit par `session.refresh` : après un `commit`, SQLModel expire les attributs.
-- Ne jamais écrire un identifiant en dur : la base les attribue, le test les reçoit, et `salle_id=1` parce que c'est la première suppose un ordre que le premier fixture ajouté dément.
-- Savoir qu'un compteur repart de zéro : après `drop_all` puis `create_all`, la première ligne insérée reçoit de nouveau l'identifiant 1.
-- `drop_all` et `create_all` ne travaillent que sur les classes effectivement importées : un `conftest.py` qui importe `Reservation` sans `app.models` laisse `salle` absente, et l'erreur parle de table manquante.
+- Deux cas : un référentiel importé, une grille tarifaire livrée avec l'application.
+- Le socle n'en a aucune : `salle` et `reservation` se remplissent par ses routes.
+- Une campagne qui peut tout fabriquer n'a pas besoin de données de référence.
+
+---
+
+## Des identifiants reçus, jamais écrits
+
+- La base attribue les identifiants, le test les reçoit.
+- `salle_id=1` parce que c'est la première suppose un ordre que rien ne garantit.
+- Après `drop_all` et `create_all`, le compteur repart de zéro.
+- Un `commit` expire les attributs : `session.refresh` les recharge.
+
+---
+
+## drop_all ne voit que ce qui est importé
+
+```python
+import app.models  # noqa: F401 - charge les tables dans les métadonnées
+```
+
+- `drop_all` et `create_all` ne travaillent que sur les classes importées.
+- Un `conftest.py` qui importe `Reservation` sans `app.models` laisse `salle` absente.
+- L'erreur qui suit parle de table manquante, jamais d'import oublié.
 
 ---
 
 ## Ce qui doit disparaître après le dernier
 
-- Quatre choses, dont aucune ne se nettoie par politesse.
-- Le remplacement de dépendance, retiré par `app.dependency_overrides.clear()` au démontage de la fixture.
-- La session, fermée par le `with`, ce qui annule ce qui n'a pas été validé.
-- Les lignes, sans importance sur une base en mémoire ; sur un fichier, c'est le fichier qu'on retire.
-- La base de développement, jamais ouverte.
-- Le contrôle qui attrape le premier point sans dépendre d'un ordre de fichiers est une fixture `autouse` : elle affirme `app.dependency_overrides == {}` avant et après chaque test du dossier, ce qui désigne le test fautif.
-- En fin de campagne, `git status --short` ne montre rien de nouveau, ce qui suppose `test.db` et `data/` dans `.gitignore`.
+![Après la campagne, quatre choses doivent avoir disparu : le remplacement, la session, le fichier, la base de développement](assets/deck/m4c07-nettoyage.svg)
+
+- Aucun de ces nettoyages n'est une politesse.
+- Le remplacement tombe par `clear()`, la session se ferme par le `with`.
+- Sur fichier, on retire le fichier ; la base de développement reste fermée.
+
+---
+
+## Le contrôle qui désigne le test fautif
+
+- Une fixture `autouse` affirme `dependency_overrides == {}` avant et après chaque test.
+- Elle désigne le test fautif au lieu de faire échouer trois tests plus loin.
+- En fin de campagne, `git status --short` ne montre rien de nouveau.
 
 ---
 
 ## Les cinq angles morts du moteur de test
 
-- Le moteur choisi décide de ce que la suite peut affirmer : une base en mémoire va vite et ne prouve pas tout, et le taire transforme une suite verte en certificat qu'elle n'a pas signé.
-- Le schéma réel : `create_all` construit les tables depuis les classes, donc une migration oubliée ne se voit pas.
-- Les clés étrangères : sans `PRAGMA foreign_keys = ON`, une réservation pointant vers une salle absente passe sans erreur.
-- Le verrou et l'accès concurrent : une seule connexion, un seul fil, donc aucun scénario de deux écritures simultanées.
-- Le fichier : ni verrou, ni écriture sur disque, ni perte au mauvais moment.
-- Le changement de moteur : le jour où l'application change de base, la suite reste verte pendant que le SQL, lui, ne passe plus.
-- Où le dire : dans la chaîne de documentation du `conftest.py`, que le prochain lecteur ouvrira en premier. Cinq lignes suffisent, et elles changent la valeur d'une suite verte.
+| Hors de portée | Ce qui passe alors sans erreur |
+| --- | --- |
+| le schéma réel | `create_all` construit depuis les classes : une migration oubliée ne se voit pas |
+| les clés étrangères | sans `PRAGMA foreign_keys = ON`, une réservation orpheline passe |
+| le verrou, l'accès concurrent | une connexion, un fil : deux écritures simultanées jamais jouées |
+| le fichier | ni verrou, ni écriture sur disque, ni perte au mauvais moment |
+| le changement de moteur | la suite reste verte pendant que le SQL, lui, ne passe plus |
+
+Le taire transforme une suite verte en certificat qu'elle n'a pas signé.
+
+---
+
+## Où le dire : dans le conftest.py
+
+```python
+# tests/conftest.py - début du fichier
+"""Fixtures communes à la suite de tests.
+
+La base de test est une base SQLite en mémoire, construite depuis les classes
+SQLModel. Elle ne prouve rien sur le schéma réel, qui vient de app.db.init ;
+elle n'impose pas les clés étrangères, faute de PRAGMA foreign_keys = ON ;
+elle ne connaît ni verrou, ni accès concurrent, ni deux connexions indépendantes.
+"""
+```
+
+- Cinq lignes, que le prochain lecteur du `conftest.py` ouvrira en premier.
+- Chacun sait alors ce qui a été vérifié, au lieu de croire que le schéma l'a été.
 
 ---
 
@@ -815,7 +2180,8 @@ La dernière ligne n'est pas une politesse : le remplacement survit au test et s
 
 Énoncés et corrigés : [exercices 13 et 14](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/07-tests-integration.md#07-exercices).
 
-Un test de service sur une base de test, puis une dépendance d'ordre reproduite et supprimée.
+- 13\. Isoler la base d'un test de service, sans aucun identifiant écrit en dur.
+- 14\. Reproduire une dépendance d'ordre, puis la supprimer.
 
 ---
 
@@ -829,53 +2195,160 @@ Ce qu'un client a le droit d'attendre d'une route, affirmé depuis l'extérieur 
 
 ## Ce qu'un client peut attendre
 
-- Une route est une promesse publique : une méthode, un chemin, un corps, un succès, des refus. Le socle tient en deux ressources, `salle` et `reservation`, sans créneau intermédiaire.
+- Deux ressources, six routes, aucune ressource intermédiaire.
 
 | Méthode | Chemin | Succès | Refus |
 | --- | --- | --- | --- |
-| `POST` | `/salles` | 201 + `Location` | 422 |
 | `GET` | `/salles` | 200 | - |
+| `POST` | `/salles` | 201 + `Location` | 422 |
 | `GET` | `/salles/{salle_id}/reservations` | 200 | 404 |
 | `POST` | `/reservations` | 201 + `Location` | 404, 409, 422 |
+| `GET` | `/reservations/{reservation_id}` | 200 | 404 |
 | `DELETE` | `/reservations/{reservation_id}` | 204 | 404, 409 |
 
-- Tient au contrat : la méthode et le chemin exacts, le code de statut et sa famille, l'en-tête `Location`, le jeu de champs et leur type, le code métier d'un refus.
-- Change sans prévenir : le nom de la fonction de route, l'ordre des clauses d'un filtre, l'identifiant attribué, la formulation d'un message, l'ordre des lignes d'une collection.
-- Un test de contrat affirme la première liste et ne touche la seconde que par commodité, sans jamais l'affirmer.
+- Une salle s'écrit `nom` et `capacite` ; une réservation, cinq champs.
+
+---
+
+## Ce qui tient au contrat, ce qui change
+
+| Tient au contrat | Change sans prévenir |
+| --- | --- |
+| la méthode et le chemin exacts | le nom de la fonction de route |
+| le code de statut et sa famille | l'ordre des clauses dans le code |
+| l'en-tête `Location` sur un 201 | l'identifiant attribué à la ressource |
+| le jeu de champs et le type de chacun | la formulation des messages |
+| le code métier d'un refus | l'ordre des lignes d'une collection |
+
+- Un test de contrat affirme la colonne de gauche, jamais celle de droite.
+- Sans tri promis, une assertion sur l'ordre casse au premier changement d'index.
 
 ---
 
 ## Une route est un contrat
 
 ```python
-def test_reservation_creee_rend_son_contrat(client):
-    reponse = client.post("/reservations", json=CHARGE)
+# tests/test_api_reservations.py
+# Demande valide du socle ; salle_id est surcharge par la fixture quand le test cree la salle.
+CHARGE = {
+    "salle_id": 1,
+    "debut": "2027-01-11T09:00:00+01:00",
+    "fin": "2027-01-11T11:00:00+01:00",
+    "demandeur": "Groupe A",
+    "effectif": 6,
+}
 
+
+def test_reservation_creee_repond_201(client, salle):
+    reponse = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
     assert reponse.status_code == 201
-    corps = reponse.json()
-    assert set(corps) == {"id", "salle_id", "debut", "fin",
-                          "demandeur", "effectif"}
-    assert reponse.headers["Location"].endswith(f"/reservations/{corps['id']}")
 ```
 
-L'égalité d'ensembles est stricte : un champ renommé, un champ disparu et un champ apparu la font échouer.
+- Renommer `debut` dans la réponse le laisse vert : il n'a jamais lu le corps.
 
 ---
 
-## Les codes et ce qu'ils portent
+## Affirmer l'ensemble des clés
 
-- 200 rend la ressource lue, ou la collection demandée.
-- 201 rend la ressource créée, id compris, et porte l'en-tête Location.
-- 204 ne rend aucun corps, et on affirme cette absence plutôt que de la supposer.
-- 404 : la ressource n'existe pas, le code a cherché et n'a pas trouvé.
-- 409 : la requête est bien formée, c'est l'état du serveur qui s'y oppose.
-- 422 : le contrat de forme est violé, avant même d'atteindre votre code.
+```python
+def test_reservation_creee_rend_son_contrat(client, salle):
+    reponse = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
+
+    assert reponse.status_code == 201
+    corps = reponse.json()
+    assert set(corps) == {"id", "salle_id", "debut", "fin", "demandeur", "effectif"}
+    assert reponse.headers["Location"].endswith(f"/reservations/{corps['id']}")
+```
+
+- L'égalité d'ensembles attrape le renommage, la disparition et l'apparition d'un champ.
+- Un contrat qui s'élargit est une décision : elle se prend en modifiant l'assertion.
+
+---
+
+## L'ordre de lecture suit le contrat
+
+![Un test de contrat affirme quatre niveaux dans l'ordre : le statut, les en-têtes, la forme du corps, puis les valeurs](assets/deck/m4c08-ordre-lecture.svg)
+
+- La première assertion qui tombe nomme la couche fautive.
+- Des valeurs affirmées sans la forme laissent passer un champ renommé.
+
+---
+
+## Les codes de succès
+
+| Code | Ce qu'il rend | Corps | L'assertion |
+| --- | --- | --- | --- |
+| 200 | la ressource lue, ou la collection | le document | le statut, puis la forme |
+| 201 | la ressource créée, `id` compris | le document créé | le statut, les clés, `Location` |
+| 204 | rien | aucun | le statut, et `content == b""` |
+
+- `Location` porte l'adresse de ce qui vient d'être créé.
+
+---
+
+## Un 204 ne rend rien
+
+```python
+def test_annulation_rend_204_sans_corps(client, salle):
+    creation = client.post("/reservations", json={**CHARGE, "salle_id": salle["id"]})
+    assert creation.status_code == 201
+
+    reponse = client.delete(f"/reservations/{creation.json()['id']}")
+
+    assert reponse.status_code == 204
+    assert reponse.content == b""
+```
+
+- `reponse.content` est la réponse brute : un corps ajouté par confort échoue ici.
+- Jamais de `.json()` sur un 204 : le message parle de JSON, le défaut est le test.
+
+---
+
+## Trois refus, trois décisions
+
+![Le contrat de forme est vérifié avant votre code, puis l'existence de la ressource, puis l'état du serveur](assets/deck/m4c08-chemin-du-refus.svg)
+
+- `422` : la forme est refusée avant votre code, aucun état consulté.
+- `409` : la requête est bien formée, c'est l'état du serveur qui s'y oppose.
+- `404` : votre code a cherché et n'a pas trouvé.
+
+---
+
+## Un 409 se construit
+
+```python
+def test_plage_deja_prise_rend_409(client, salle):
+    premiere = {
+        "salle_id": salle["id"],
+        "debut": "2027-01-11T09:00:00+01:00",
+        "fin": "2027-01-11T11:00:00+01:00",
+        "demandeur": "Groupe A",
+        "effectif": 6,
+    }
+    assert client.post("/reservations", json=premiere).status_code == 201
+
+    reponse = client.post("/reservations", json={**premiere, "debut": "2027-01-11T10:00:00+01:00"})
+
+    assert reponse.status_code == 409
+    corps = reponse.json()
+    assert corps["code"] == "salle_indisponible"
+    assert corps["message"]
+```
+
+- Un test de `409` qui ne construit pas cet état mesure autre chose que ce qu'il annonce.
+
+---
+
+## Le code métier, jamais la phrase
+
+- Le code métier se lit sous la clé `code` de l'enveloppe.
+- Le message s'affirme non vide : il informe, il n'est pas promis.
+- Un programme branche sur `code`, personne ne branche sur une phrase.
+- Le `404` échappe à la règle faute de code : on s'arrête au statut.
 
 ---
 
 ## Affirmer les champs, pas les phrases
-
-- Un message d'erreur contient un identifiant, une date mise en forme, une majuscule et un point : rien de tout cela n'est promis, et tout cela changera.
 
 | On affirme | Parce que | On n'affirme pas |
 | --- | --- | --- |
@@ -884,53 +2357,175 @@ L'égalité d'ensembles est stricte : un champ renommé, un champ disparu et un 
 | la présence et le type de chaque champ | le client les lit | la valeur d'un identifiant |
 | le nombre de lignes d'une collection | il est vérifiable | l'ordre de ces lignes |
 
-- Un test qui épingle la phrase mot pour mot interdit la correction d'une faute de frappe, et rougit pour une raison qui n'est pas une règle.
-- Quand le message doit vraiment informer, c'est la présence de l'information qu'on teste : pour un dépassement, la capacité de la salle et l'effectif demandé, ces deux nombres et pas leur tournure.
+- Un message contient un identifiant, une date mise en forme, un point : tout cela changera.
 
 ---
 
-## Le corps d'erreur
+## Du `detail` à l'enveloppe du socle
 
-- Une seule enveloppe : code et message, plus details pour une validation.
-- Le message est une prose libre : on affirme qu'il n'est pas vide, jamais sa phrase.
-- Le nom du champ fautif se cherche dans le texte, et c'est un choix qu'on assume.
-- Le 404 fait exception, avec detail : le TP-02 le dit noir sur blanc.
-- On affirme le statut et le code métier ; la forme d'un 201, elle, se vérifie champ par champ.
-- Un refus de validation n'est pas un 400 : exiger le 400 réécrit le contrat.
+```json
+{"detail": [{"type": "greater_than_equal", "loc": ["body", "effectif"],
+             "msg": "Input should be greater than or equal to 1", "input": 0}]}
+```
+
+```json
+{"code": "validation",
+ "message": "Le corps de la requête ne respecte pas le contrat.",
+ "details": [{"champ": "effectif", "message": "Input should be greater than or equal to 1"}]}
+```
+
+- `loc` est un chemin pour un programme : la provenance, puis le champ.
+- `msg` est une phrase de bibliothèque : elle change d'une version à l'autre.
+- `champ` reprend le chemin de `loc` sans son premier segment.
+
+---
+
+## Le test du refus de forme
+
+```python
+def test_effectif_nul_signale_le_champ(client):
+    reponse = client.post("/reservations", json={**CHARGE, "effectif": 0})
+
+    assert reponse.status_code == 422
+    assert "effectif" in reponse.text
+```
+
+- Le nom du champ se cherche dans le texte, et c'est un choix assumé.
+- Un refus de validation n'est pas un `400` : exiger le `400` réécrit le contrat.
+- `details[0]` suppose une erreur unique ; un corps vide en produit une par champ manquant.
 
 ---
 
 ## Une lecture en tranches
 
-- Le contrat de ce module n'a ni pagination ni filtre, il n'annonce que des collections entières : les propriétés s'apprennent quand même, puisqu'une pagination arrive toujours.
-- Aucune ligne ne manque : l'union des tranches couvre la collection entière. Ce défaut casse en silence, une page manquante rend une liste plus courte.
-- Aucune ligne n'apparaît deux fois : les tranches sont disjointes, et les doublons d'affichage se voient à l'oeil.
-- Le total annoncé correspond au nombre de lignes servies.
-- L'ordre ne dépend pas de la tranche demandée : une ligne ne change pas de rang entre deux appels, et cela demande de comparer deux lectures.
-- Un découpage sans paramètre de page existe déjà : les réservations d'une salle, partition de la collection par son parent, le parent tenant la place du décalage.
-- Les écrire séparément plutôt qu'en une seule égalité est un choix de diagnostic : le jour où l'une tombe, son message dit s'il manque une ligne ou s'il y en a une de trop.
+![Le découpage de la collection par salle : aucune ligne perdue, aucune ligne en double, un ordre qui ne dépend pas de la tranche](assets/deck/m4c08-tranches.svg)
+
+- Une page manquante rend une liste plus courte : ce défaut casse en silence.
+- L'ordre ne se vérifie pas en une passe : il faut comparer deux lectures identiques.
+- Écrire les propriétés séparément dit s'il manque une ligne ou s'il y en a une de trop.
+- Sans pagination, la salle parente tient la place du décalage.
 
 ---
 
 ## Deux fois la même écriture
 
-- Un client qui n'a pas reçu de réponse renvoie sa requête : l'API doit s'en accommoder sans créer deux ressources.
-- Une demande qui chevauche une réservation existante rend 409 avec le code `salle_indisponible`, donc la même requête deux fois ne produit pas deux lignes.
-- Le test affirme trois choses : les deux statuts, le code métier, et le compte final, `len(liste) == 1` avec `liste[0]["id"] == premiere.json()["id"]`.
-- L'annulation suit une autre logique : le premier `DELETE` rend 204, le second rend 404, car ce n'est pas une écriture répétée mais une adresse qui ne mène nulle part. Un client qui réessaie doit traiter ce 404 comme un succès.
-- Une réservation annulée libère sa plage : après le `DELETE`, la même demande repart en 201. Un code qui marque la plage prise sans jamais la rendre passe tous les refus et échoue sur celle-là.
-- Un test daté périme : une plage fixée au 11 janvier 2027 est verte jusqu'à cette date, puis devient fausse sans qu'une ligne ait changé.
+![Le rejeu d'une création rend un 409 et laisse une seule ligne ; le rejeu d'une annulation rend un 204 puis un 404](assets/deck/m4c08-ecriture-repetee.svg)
+
+- Un client sans réponse renvoie sa requête : l'API ne crée pas deux ressources.
+- Le test affirme les deux statuts, le code métier et le compte final, `len(liste) == 1`.
+- Un test qui n'affirme que les statuts laisse passer la seconde ligne.
+
+---
+
+## Une annulation rend sa plage
+
+- Après le `DELETE`, la même demande repart en `201`.
+- Un code qui marque la plage prise sans la rendre passe tous les refus et échoue ici.
+- Le second `DELETE` rend `404` : l'adresse ne mène plus nulle part.
+- Un client qui réessaie son annulation doit traiter ce `404` comme un succès.
+
+---
+
+## Un test daté périme
+
+> ⚠️ Le refus d'annulation tardive compare la date du début à l'horloge de la machine : une plage fixée au 11 janvier 2027 devient fausse sans qu'une ligne ait changé.
+
+- Une horloge injectée rendrait le test indépendant du jour ; elle n'est pas au contrat.
 
 ---
 
 ## Le contrat d'une réponse tierce
 
-- Tout ce qui précède regarde l'API depuis un client ; ce dernier moment retourne la lunette, et la réponse qu'elle reçoit n'est pas plus fiable que celle qu'elle rend.
-- Une réponse tierce est une donnée non fiable : elle se valide à l'entrée comme un corps de requête, par `DisponibiliteSalle.model_validate(charge)`.
-- Le 502 plutôt qu'un 500 est une convention du parcours : il sépare dans les journaux un amont fautif d'un défaut de votre code, et annonce au client qu'un nouvel essai a un sens.
-- L'exception passe par la classe de base `ErreurMetier`, si bien que le gestionnaire enregistré une fois rend le corps d'erreur sans que ce service sache rien du transport.
-- Le message nomme les champs manquants, ce qui distingue un refus exploitable d'un refus décoratif.
-- Le test porte sur l'adaptateur et non sur une route, puisque aucune route du contrat ne l'appelle : on vérifie le contrat qu'on a écrit à l'endroit où il est écrit.
+![La réponse du service tiers passe par le modèle de lecture : forme respectée elle devient un objet, sinon un refus métier de statut 502](assets/deck/m4c08-reponse-tierce.svg)
+
+- L'API devient cliente : la réponse reçue n'est pas plus fiable que celle qu'elle rend.
+- Une réponse tierce est une donnée non fiable : elle se valide à l'entrée.
+
+---
+
+## Refuser par une exception métier
+
+```python
+from app.erreurs import ErreurMetier
+
+
+class ServiceIndisponible(ErreurMetier):
+    """Le service tiers a repondu, mais pas selon son contrat."""
+
+    statut = 502
+    code = "service_indisponible"
+```
+
+- L'exception passe par `ErreurMetier` : le gestionnaire enregistré une fois rend le corps.
+- Ce service ne sait rien du transport, et n'a pas à le savoir.
+
+---
+
+## Pourquoi `502` et pas `500`
+
+- `502` est une convention de ce parcours, pas une règle.
+- La RFC 9110 le réserve à une passerelle, et ce service est appelé en direct.
+- Elle sépare dans les journaux un amont fautif d'un défaut de votre code.
+- Elle annonce au client qu'un nouvel essai a un sens.
+
+---
+
+## Valider avant d'utiliser
+
+```python
+from pydantic import BaseModel, ValidationError
+
+
+class DisponibiliteSalle(BaseModel):
+    """Forme attendue de la reponse d'un service de disponibilites."""
+
+    salle_id: int
+    debut: str
+    fin: str
+    libre: bool
+```
+
+- La validation tient en un appel, `DisponibiliteSalle.model_validate(charge)`.
+- Un champ manquant lève une erreur avant que votre code ne lise quoi que ce soit.
+
+---
+
+## Nommer les champs fautifs
+
+```python
+def lire_disponibilite(charge: dict) -> DisponibiliteSalle:
+    """Valide la charge recue, ou refuse par ServiceIndisponible."""
+    try:
+        return DisponibiliteSalle.model_validate(charge)
+    except ValidationError as erreur:
+        champs = ", ".join(
+            ".".join(str(morceau) for morceau in detail["loc"])
+            for detail in erreur.errors()
+        )
+        raise ServiceIndisponible(
+            f"Le service de disponibilites a rendu une reponse incomplete : {champs}."
+        ) from erreur
+```
+
+- Le message nomme les champs manquants : un refus exploitable, pas un refus décoratif.
+
+---
+
+## Le test porte sur l'adaptateur
+
+```python
+def test_charge_tronquee_est_refusee_en_502():
+    with pytest.raises(ServiceIndisponible) as refus:
+        lire_disponibilite(CHARGE_TRONQUEE)
+
+    assert refus.value.statut == 502
+    assert refus.value.code == "service_indisponible"
+    assert "fin" in refus.value.message
+```
+
+- Aucune route du contrat ne l'appelle : on vérifie le contrat là où il est écrit.
+- La phrase n'est pas affirmée : le message sert au diagnostic, pas au contrat.
+- Sans base ni client : un test qui n'a besoin de rien ne casse pas ailleurs.
 
 ---
 
@@ -954,81 +2549,255 @@ Ce que la suite a réellement exécuté, et ce que le taux ne dit pas.
 
 ## Lignes et branches
 
-- une instruction exécutée prouve qu'elle a été atteinte, pas qu'elle a bien calculé;
-- l'outil compte des instructions, pas des lignes physiques du fichier;
-- une branche est une issue possible d'une condition, prise ou non;
-- un `if` sans `else` peut être couvert en lignes et partiel en branches;
-- une branche partielle se note d'une flèche vers la destination jamais prise;
-- la question n'est pas comment couvrir, mais si l'issue peut arriver.
+![La même fonction mesurée deux fois : l'instruction jamais exécutée, puis l'issue de condition jamais prise](assets/deck/m4c09-deux-mesures.svg)
+
+- L'outil compte des instructions, pas les lignes physiques du fichier.
+- Une instruction exécutée ne prouve pas la valeur rendue : l'assertion seule la juge.
+- Une branche est une issue possible d'une condition, prise ou non.
 
 ---
 
-## Produire et lire le rapport
+## La ligne jamais exécutée
+
+```python
+# app/services/reservations.py
+def places_restantes(salle: dict, prises: int) -> int:
+    """Nombre de places libres pour une salle, jamais négatif."""
+    restantes = salle["capacite"] - prises
+    if restantes < 0:
+        restantes = 0
+    return restantes
+
+
+# tests/test_reservations.py
+def test_places_restantes_sur_une_salle_a_moitie_pleine(salle):
+    assert places_restantes(salle, 4) == 4
+```
+
+- La fixture `salle` du chapitre 05 vaut huit places.
+- À quatre prises, la seconde affectation ne sert jamais.
+
+---
+
+## La branche qu'aucun test n'a prise
+
+```python
+# app/services/reservations.py
+def normaliser_demandeur(demandeur: str) -> str:
+    """Rend le nom du demandeur débarrassé de ses espaces superflus."""
+    nom = " ".join(demandeur.split())
+    if not nom:
+        nom = "anonyme"
+    return nom
+
+
+# tests/test_reservations.py
+def test_normaliser_un_demandeur_entoure_d_espaces():
+    assert normaliser_demandeur("  Robin Hotton  ") == "Robin Hotton"
+```
+
+- Le nom entouré d'espaces ne passe jamais par la garde : l'autre issue reste à prendre.
+- Un `if` sans `else` peut être couvert en lignes et partiel en branches.
+- La question n'est pas comment couvrir, mais si l'issue non prise peut arriver.
+
+---
+
+## Produire le rapport
 
 ```bash
 python -m pytest --cov=app --cov-branch --cov-report=term-missing
 ```
 
-- `--cov=app` mesure le paquet livré, jamais `tests/`;
-- `--cov-branch` ajoute les issues de condition au décompte;
-- `term-missing` nomme les lignes manquantes, fichier par fichier;
-- on lit `Missing` avant le taux, et un pourcentage ne nomme rien;
-- l'ordre de traitement vient du risque, jamais du nombre de lignes;
-- `fail_under` fixe le seuil, choisi juste en dessous du taux mesuré.
+- `--cov=app` mesure le paquet livré ; mesurer `tests/` gonfle le chiffre sans rien dire.
+- `--cov-branch` ajoute les issues de condition au décompte.
+- `term-missing` nomme les lignes manquantes, fichier par fichier.
+
+---
+
+## Lire les colonnes
+
+| Colonne | Ce qu'elle compte | Ce qu'on en fait |
+| --- | --- | --- |
+| `Name` | le fichier mesuré | trier par ce qui compte, pas par l'alphabet |
+| `Stmts` | les instructions du fichier | le dénominateur du taux de lignes |
+| `Miss` | celles jamais exécutées | à confronter au plan de test |
+| `BrPart` | les conditions à issue incomplète | après les `Miss`, jamais avant |
+| `Cover` | le taux, lignes seules ou avec branches | jamais lu seul |
+| `Missing` | numéros de lignes, plages et flèches | la seule colonne qui dit où regarder |
+
+On commence par `Missing` : une colonne nomme un endroit du code là où un pourcentage ne nomme rien.
+
+---
+
+## Fixer la mesure une fois
+
+```toml
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+exclude_also = [
+    "raise NotImplementedError",
+]
+```
+
+- `branch = true` pour toute campagne, `show_missing` pour les manques.
+- `exclude_also` allonge les exclusions, `exclude_lines` les remplace.
+
+---
+
+## Le seuil se choisit après la mesure
+
+- Posé avant la première mesure, un seuil n'est qu'une opinion.
+- `--cov-fail-under=80` essaie un seuil sans toucher au fichier.
+- `fail_under` fait échouer la campagne, et l'intégration continue voit un rouge.
 
 ---
 
 ## Les manques lus dans l'ordre du risque
 
-- un rapport énumère des manques, il ne les classe pas : l'ordre de lecture vient du risque déjà nommé dans le plan de test;
-- d'abord une règle métier avec un calcul, une capacité ou un chevauchement de périodes;
-- ensuite un refus du contrat jamais exercé, un 409 ou un 404;
-- puis une branche de reprise, comme la libération d'une salle après annulation;
-- enfin le code de confort, un `__repr__` ou une garde sur une entrée que le modèle refuse déjà;
-- l'exemple instructif : `demandeur` est borné à un caractère minimum, donc une chaîne vide n'entre jamais, mais une chaîne d'espaces passe la validation puis se réduit à rien;
-- le rapport contrôle ainsi rétroactivement le plan : une instruction manquante sans scénario signale un trou dans l'analyse du besoin.
+![Quatre familles de manques, de la règle métier au code de confort, dans l'ordre où on les traite](assets/deck/m4c09-ordre-du-risque.svg)
+
+- Un rapport énumère des manques, il ne les classe pas : l'ordre vient du plan de test.
+- Une instruction manquante sans scénario signale un trou dans l'analyse du besoin.
+
+---
+
+## Une instruction manquante sur une règle métier
+
+```python
+# app/services/reservations.py
+from app.erreurs import ErreurMetier
+
+
+class CapaciteDepassee(ErreurMetier):
+    code = "capacite_depassee"
+
+
+def verifier_effectif(salle: dict, effectif: int) -> None:
+    """Refuse un effectif supérieur à ce que la salle accueille."""
+    if effectif > salle["capacite"]:
+        raise CapaciteDepassee(
+            f"La salle {salle['nom']} accueille {salle['capacite']} personnes au "
+            f"maximum, {effectif} demandées."
+        )
+```
+
+- La levée de `CapaciteDepassee` est un refus 409 : ce scénario est-il au plan ?
+
+---
+
+## Le cas instructif : la chaîne d'espaces
+
+| Saisie de `demandeur` | Le modèle | Le service |
+| --- | --- | --- |
+| `""` | refusée, un caractère au minimum | jamais atteint |
+| `"   "` | acceptée, trois caractères | réduite à rien, la garde est atteinte |
+| `"Robin Hotton"` | acceptée | rendue telle quelle |
+
+Tester la garde et refuser ces chaînes au modèle se défendent tous deux ; les laisser sans décision écrite, non.
 
 ---
 
 ## La branche partielle
 
-- une condition dont les deux issues mènent à deux endroits différents en produit une dès qu'une seule issue est exercée;
-- le cas du socle : une réservation dont la plage a commencé ne s'annule plus, et le refus rend 409 `annulation_tardive`;
-- une campagne dont tous les tests annulent une plage à venir n'exerce que la sortie silencieuse, et la levée du refus apparaît dans les manques;
-- écrite sur une seule ligne, la condition ne montrerait rien : un `return` unique n'offre qu'une destination, et les deux issues y aboutissent;
-- les deux colonnes se lisent ensemble, l'une nommant l'instruction jamais exécutée, l'autre la condition dont une issue n'a jamais été prise;
-- le réflexe utile est de séparer avant de couvrir : deux conditions successives donnent deux tests nommés, une expression unique donne une branche illisible;
-- un `# pragma: no cover` posé sur une branche atteignable est le seul vrai mensonge du chapitre.
+```python
+# app/services/reservations.py
+from datetime import datetime
+
+from app.erreurs import AnnulationTardive
+from app.models import Reservation
+
+
+def verifier_annulation(reservation: Reservation, maintenant: datetime) -> None:
+    """Refuse l'annulation d'une réservation dont la plage a commencé."""
+    if reservation.debut <= maintenant:
+        raise AnnulationTardive(
+            "Une réservation dont la plage a commencé ne peut plus être annulée."
+        )
+```
+
+- Tous les tests annulent une plage à venir : la sortie silencieuse seule est exercée.
+- La condition reste partielle, et la levée du refus apparaît dans les manques.
+
+---
+
+## Séparer avant de couvrir
+
+- Deux conditions successives donnent deux tests nommés, pas une expression unique.
+- Un `return` unique n'offre qu'une destination : sur une ligne, rien ne se voit.
+- `# pragma: no cover` sur une branche atteignable est le seul vrai mensonge du chapitre.
 
 ---
 
 ## Ce que le chiffre ne dit pas
 
-- un test sans assertion est compté comme un test qui vérifie;
-- une assertion faible traverse la route sans rien affirmer du corps;
-- la mesure ignore les séquences : trois tests ne font pas un parcours;
-- la valeur de borne exacte ne ressort pas du rapport;
-- un `pragma` posé sur du code atteignable masque le manque pour de bon;
-- un seuil atteint arrête la question, pas le risque.
+![La mesure observe les instructions atteintes et les issues prises ; l'assertion, l'ordre des scénarios et la valeur de borne lui échappent](assets/deck/m4c09-ce-qu-elle-voit.svg)
+
+- Un test sans assertion est compté comme un test qui vérifie.
+- La mesure ignore les séquences : trois tests ne font pas un parcours.
+- Un `pragma` sur du code atteignable masque le manque pour de bon.
 
 ---
 
-## Un seuil utile et son effet pervers
+## Une assertion faible traverse la route
 
-- un seuil transforme une mesure en objectif, et un objectif se poursuit pour lui-même : quand une mesure devient une cible, elle cesse d'être une bonne mesure.
+```python
+# tests/test_api_reservations.py
+def test_creation_renvoie_201(client, salle):
+    reponse = client.post("/reservations", json={
+        "salle_id": salle["id"],
+        "debut": "2027-01-11T09:00:00+01:00",
+        "fin": "2027-01-11T11:00:00+01:00",
+        "demandeur": "Robin Hotton",
+        "effectif": 8,
+    })
+    assert reponse.status_code == 201
+```
+
+- Route, validation, service et écriture sont exercés ; seul le statut est vérifié.
+- Ni l'identifiant rendu, ni l'en-tête `Location` : un corps vide passerait.
+
+---
+
+## Le scénario absent
+
+- Créer, annuler, recréer : trois tests séparés ne jouent jamais la séquence.
+- Aucun test ne vérifie de bout en bout qu'une annulation libère la salle.
+- Un effectif de 21 couvre la capacité 20, 200 ou 500 ; la borne égale, non.
+
+---
+
+## Un seuil transforme une mesure en objectif
+
+> Quand une mesure devient une cible, elle cesse d'être une bonne mesure.
+
+- Un plancher modeste garde une vertu : il empêche la chute silencieuse.
+- Une exigence plus haute sur le code neuf tient sans reprendre l'existant.
+
+---
+
+## Ce que chaque geste fait au chiffre
 
 | Geste | Effet sur le chiffre | Effet sur la suite |
 | --- | --- | --- |
-| ajouter le test d'une promesse | monte un peu | protège une promesse |
+| ajouter le test d'une promesse du contrat | monte un peu | protège une promesse |
 | ajouter un test sans assertion | monte autant | ne protège rien, brouille les rouges |
 | poser un `pragma` sur du code atteignable | monte | masque le manque pour de bon |
+| découper une fonction pour changer le rapport | bouge | ajoute du code que personne ne demande |
 | retirer une branche impossible | bouge peu | raccourcit le code et la relecture |
 | baisser le seuil | baisse | acceptable si c'est écrit et daté |
 
-- un seuil garde une vertu à condition d'être modeste : il empêche la chute silencieuse de dix points que personne n'aurait vue;
-- une exigence plus haute sur le code nouveau tient dans la durée sans demander de reprendre l'existant;
-- ce qu'on écrit dans une revue n'est pas un pourcentage mais une question : quelle promesse n'est exercée par aucun test, quelle valeur de borne manque, quel chemin d'erreur n'a jamais été emprunté;
-- et un seuil qui descend s'écrit, avec sa raison et sa date.
+---
+
+## Ce qu'on écrit dans une revue
+
+- Pas un pourcentage, mais une question : quelle promesse aucun test n'exerce ?
+- Quelles valeurs de borne manquent, quel chemin d'erreur n'a jamais été emprunté ?
+- Un seuil qui descend s'écrit, avec sa raison et sa date.
 
 ---
 
@@ -1038,8 +2807,8 @@ python -m pytest --cov=app --cov-branch --cov-report=term-missing
 
 Énoncés et corrigés : [exercices 18 et 19](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/09-couverture.md#09-exercices).
 
-- 18 : mesurer la suite, lire le rapport et nommer deux angles morts utiles.
-- 19 : ajouter le test d'une branche métier, retirer un test qui n'apporte rien.
+- 18\. Mesurer la suite, lire le rapport et nommer deux angles morts utiles.
+- 19\. Ajouter le test d'une branche métier, retirer un test qui n'apporte rien.
 
 
 ---
@@ -1052,83 +2821,180 @@ Ce qu'une suite verte ne dit pas, et qui décide qu'une livraison convient.
 
 ---
 
+## Une livraison ne s'accepte pas toute seule
+
+- La suite verte dit que ce que vous avez écrit tient.
+- Elle ne dit pas que la livraison convient à qui l'a commandée.
+- La recette engage quelqu'un qui n'a pas écrit le code.
+
+Un même défaut y reçoit trois verdicts, selon le juge qui le constate.
+
+---
+
 ## Trois recettes, trois juges
 
-- la recette métier : le commanditaire juge sur les critères qu'il a acceptés;
-- la recette utilisateur : ceux qui feront le travail, dans leur usage réel;
-- la non-régression : l'équipe rejoue le corpus des cas déjà acceptés;
-- un cas accepté entre au cahier de recette et s'y rejoue à chaque livraison;
-- une recette qui exige votre présence à côté est une démonstration;
-- un même défaut reçoit trois verdicts selon le juge qui le constate.
+![Une même livraison devant trois juges, chacun cherchant le défaut que les autres ne voient pas](assets/deck/m4c10-trois-juges.svg)
+
+- Le juge du métier ne lit pas le code, et n'a pas à le lire.
+- Une recette qui ne se déroule qu'avec vous à côté est une démonstration.
 
 ---
 
 ## Ce que la non-régression protège
 
-- elle ne protège pas le code, elle protège les promesses déjà acceptées : chaque cas accepté entre dans le cahier de recette, et ce corpus se rejoue;
-- le cahier grandit par les acceptations, jamais par les tests qui passent;
-- avant une livraison, les cas acceptés à la livraison précédente, tels qu'ils ont été acceptés : un cas réécrit sans le dire n'est plus le même cas;
-- les promesses du contrat qui ne se réduisent pas à un cas : les six routes, les trois refus métier avec leur code, le 404 qui ne prend jamais le corps d'un refus;
-- les parcours touchés par la modification, et les refus autant que les succès : un refus qui disparaît ne fait échouer aucun test de succès;
-- ce qui n'a pas été exercé, nommé et daté : une campagne se juge sur ce qu'elle annonce, celle qui se tait sur ses trous se fait passer pour complète;
-- aucune campagne ne rejoue tout, la question n'est pas ce qu'on rejoue mais ce que cette livraison peut casser;
-- retirer un cas du cahier est une décision, pas un nettoyage : elle se note, avec sa raison et son auteur.
+- Elle ne protège pas le code, mais les promesses déjà acceptées.
+- Le cahier grandit par les acceptations, jamais par les tests qui passent.
+- Les parcours touchés par la modification, refus compris, sont obligatoires.
+- Un cas réécrit sans le dire n'est plus le même cas.
 
 ---
 
-## Un critère qui se tranche
+## Quatre ensembles à couvrir, un cinquième à dire
 
-- trois morceaux : une situation constructible, une action unique, une observation;
-- l'observation est un code de statut, un champ du corps ou un état de la base;
-- le test de lecture : savez-vous écrire l'assertion qui le tranche ?
-- rapide, robuste, intuitif ou sécurisé ne se tranchent jamais tels quels;
-- nommer, borner, situer : trois gestes qui rendent un critère décidable;
-- un critère qui ne peut pas échouer ne tranche rien.
+| À couvrir | Pourquoi |
+| --- | --- |
+| les cas acceptés à la livraison précédente | tels qu'ils ont été acceptés |
+| les promesses du contrat sans cas | six routes, trois refus, le 404 d'absence |
+| les parcours touchés par la modification | et les refus autant que les succès |
+| ce qui n'a pas été exercé | nommé et daté, sinon la campagne se dit complète |
+
+> Un cas qu'on retire est presque toujours celui qui gêne : le retirer est une décision, pas un nettoyage.
+
+---
+
+## Un critère se lit en trois morceaux
+
+![La situation se construit, l'action est unique, l'observation se constate : le verdict tombe sans interprétation](assets/deck/m4c10-critere.svg)
+
+- Dans une API, l'observation est un code, un champ du corps, un état de la base.
+- Un critère n'appartient pas à celui qui code : il est accepté avant la livraison.
+
+---
+
+## Du besoin au critère qui se tranche
+
+| Formulation reçue | Critère qui se tranche |
+| --- | --- |
+| "empêcher les doubles réservations" | une seconde réservation sur la même plage rend `409` et `salle_indisponible` |
+| "un effectif trop important doit être refusé" | un effectif au-dessus de la capacité rend `409` et `capacite_depassee` |
+| "les réservations doivent rester cohérentes" | une fin antérieure ou égale au début rend `422`, et rien n'est créé |
+
+Le test de lecture : sauriez-vous écrire l'assertion qui tranche ce critère ? Si deux développeurs en écrivent deux versions, il est encore trop large.
+
+---
+
+## Trois gestes qui rendent un critère décidable
+
+| Geste | Ce qu'il produit |
+| --- | --- |
+| nommer | le code rendu, le champ du corps, l'état de la base |
+| borner | une valeur, un intervalle, un jeu fermé, pris dans le besoin |
+| situer | quelles données, quel état du système |
+
+Rapide, robuste, intuitif, sécurisé ne se tranchent jamais tels quels. Un critère doit pouvoir échouer : écrivez le cas qui le met en défaut.
 
 ---
 
 ## Étant donné, quand, alors
 
-- un critère dit ce qui doit être vrai ; le cas de recette le met en forme, et sa grammaire tient en trois mots;
-- cette forme vient du développement piloté par le comportement, dont la notation s'appelle Gherkin : ni la notation ni l'outil ne sont nécessaires pour commencer;
-- étant donné : l'état du monde avant l'action, avec les données qui le constituent, et il doit être constructible;
-- quand : une seule action ; un cas qui crée une salle, puis une réservation, puis l'annule ne dit pas laquelle a produit le résultat;
-- alors : ce qu'on observe, dans les mêmes termes qu'un critère, donc un code, un champ, un message, un état;
-- deux codes se distinguent, le code de statut qui appartient au protocole et le code métier qui appartient au domaine et vit dans le corps;
-- le cas porte un identifiant, `R-04`, parce que le procès-verbal le citera, et il ne porte ni durée ni nom de personne.
+Il vient du développement piloté par le comportement, et sa notation s'appelle Gherkin : trois étiquettes suffisent.
+
+```text
+Cas R-04 - Réserver une plage libre
+Étant donné une salle "Atelier" de capacité 8
+  et cette salle libre le 11 janvier 2027 de 9 heures à 11 heures
+Quand un client réserve cette plage pour 6 personnes
+Alors la réponse porte le code 201
+  et son corps cite la plage réservée
+```
+
+- L'état doit être constructible : sinon le cas ne s'exécute pas.
+- Une seule action par cas : trois gestes ne disent pas lequel a produit le résultat.
 
 ---
 
-## Quand Gherkin devient du code
+## Deux codes, deux propriétaires
 
-- un fichier `.feature` ne fait rien par lui-même : c'est un outil qui le relie à du code, ligne par ligne, et c'est là que le coût commence;
-- automatiser se justifie quand quatre conditions tiennent ensemble : le résultat ne bouge plus, le cas sera rejoué à chaque livraison, ses données se construisent par script, aucun jugement humain n'est nécessaire;
-- un fichier que personne n'exécute vieillit plus mal qu'un test, parce qu'il ressemble à une preuve;
-- quatre situations restent manuelles sans regret : l'exploration d'une fonctionnalité neuve, ce qui demande un oeil, ce dont les données dépendent d'un tiers absent, le cas qui ne se rejouera qu'une fois;
-- pour cette API, les trois parties tiennent dans une fonction pytest : la préparation est le étant donné, l'appel est le quand, l'assertion est le alors;
-- la notation ajoute la lisibilité pour le métier, elle n'ajoute aucune preuve, et automatiser un cas ne l'accepte pas : l'automatisation rejoue une promesse, elle ne la décide pas.
+| Ce qui est écrit | Ce qu'il dit | Où il vit |
+| --- | --- | --- |
+| `409` | le protocole a refusé | la ligne de statut |
+| `salle_indisponible` | le domaine a refusé, et pourquoi | le corps de la réponse |
+
+- Les confondre rend le procès-verbal ambigu : 409 ici, `capacite_depassee` là.
+- Le cas porte un identifiant, `R-04`, cité par le procès-verbal ; ni durée ni nom.
+
+---
+
+## Trois règles d'écriture du cas
+
+- Nommer le besoin, pas la fonction : un client réserve cette plage.
+- Écrire le Alors en positif : refuser la `500` laisse passer un `201` sur une plage prise.
+- Deux observations au plus par cas, sinon ce n'est plus un cas, c'est une campagne.
+
+---
+
+## Automatiser, ou garder la main
+
+Un fichier `.feature` ne fait rien seul : un outil le relie à du code, ligne par ligne.
+
+| On automatise quand | Cela reste manuel quand |
+| --- | --- |
+| le résultat attendu ne bouge plus | la fonctionnalité est neuve, rien à affirmer |
+| le cas sera rejoué à chaque livraison | ce qui demande un œil : un message, un rendu |
+| ses données se construisent par script | elles dépendent d'un tiers absent |
+| aucun jugement humain ne tranche | le cas ne se rejouera qu'une fois |
+
+Un fichier que personne n'exécute vieillit plus mal qu'un test : il ressemble à une preuve.
+
+---
+
+## Trois parties, une fonction pytest
+
+| Cas de recette | Fonction pytest |
+| --- | --- |
+| Étant donné | la préparation qui construit la salle et les réservations posées |
+| Quand | l'appel |
+| Alors | l'assertion |
+
+- La notation ajoute la lisibilité pour le métier, elle n'ajoute aucune preuve.
+- Automatiser un cas ne l'accepte pas : l'automatisation rejoue une promesse.
 
 ---
 
 ## Des données qui provoquent le cas
 
-- la faute la plus fréquente tient en une ligne : jouer le cas de la capacité avec un effectif de six dans une salle de huit, ce qui est vert et ne prouve rien;
-- la méthode tient en deux gestes : lire la borne, puis placer les données de part et d'autre;
-- capacité 8 et effectif 8 : à la borne, la réservation passe en 201 ; effectif 9 : au-dessus, le refus 409 porte `capacite_depassee` ; effectif 0 : la validation refuse en 422, autre règle et autre juge;
-- trois fois le même champ, trois règles différentes, et c'est ce qu'un jeu bien construit rend visible;
-- pas de tirage aléatoire, pas d'aujourd'hui, pas de dépendance à la base de développement : une plage déjà commencée porte une date passée explicite;
-- le même jeu sert d'une campagne à l'autre, sans quoi deux procès-verbaux ne se comparent plus;
-- le jeu porte un nom et une version, et aucun jeu de recette ne contient de donnée personnelle réelle : le champ `demandeur` porte un nom de groupe.
+![La règle de capacité se joue de part et d'autre de la borne ; six dans une salle de huit n'exerce que le chemin normal](assets/deck/m4c10-bornes.svg)
+
+- Trois fois le même champ, trois règles différentes, et trois juges.
+
+---
+
+## Un jeu de données construit, nommé, versionné
+
+| Ce qu'on refuse | Ce qu'on écrit à la place |
+| --- | --- |
+| un tirage aléatoire | la valeur de la borne, écrite en dur |
+| "aujourd'hui" ou "bientôt" | une date passée explicite, une date future explicite |
+| la base de développement | le jeu de recette, nommé et versionné |
+
+- Le même jeu sert d'une campagne à l'autre, sinon rien ne se compare.
+- Aucune donnée personnelle réelle : le champ `demandeur` porte un nom de groupe.
 
 ---
 
 ## Consigner une anomalie en cinq lignes
 
-- un écart constaté n'est pas encore une anomalie, c'est une observation, et quatre éléments en font un fait utilisable;
-- ce qui était attendu, ce qui a été observé, sur quel cas et avec quelles données, donc la façon de le reproduire, et ce que cela change pour quelqu'un;
-- l'anomalie s'écrit alors en cinq lignes : attendu, observé, cas, reproduction, effet, et un autre la reproduit sans vous;
-- la dernière ligne est celle qui rend la gravité constatable au lieu de discutable : deux groupes se voient attribuer la même salle au même moment;
-- un procès-verbal sans cette ligne laisse la gravité en discussion, et la discussion tranche par la voix la plus forte.
+Quatre éléments font d'une observation un fait utilisable : l'attendu, l'observé, le cas et ses données, l'effet.
+
+```text
+Attendu     : une seconde réservation sur une plage déjà réservée rend 409 avec le code salle_indisponible.
+Observé     : la seconde réservation rend 201, et deux réservations coexistent sur la même plage.
+Cas         : R-05, jeu de recette du 11 janvier 2027, livraison taguée tp-01.
+Reproduction: deux appels POST /reservations successifs avec le même salle_id et la même plage.
+Effet       : deux groupes se voient attribuer la même salle au même moment.
+```
+
+La dernière ligne rend la gravité constatable au lieu de discutable.
 
 ---
 
@@ -1136,27 +3002,55 @@ Ce qu'une suite verte ne dit pas, et qui décide qu'une livraison convient.
 
 | Gravité | Ce que cela veut dire | Effet sur la livraison |
 | --- | --- | --- |
-| bloquante | un usage prévu est impossible, ou une promesse acceptée est fausse | la livraison ne passe pas |
+| bloquante | un usage prévu est impossible, ou une promesse est fausse | la livraison ne passe pas |
 | majeure | l'usage reste possible, mais faux ou coûteux | passe avec réserve, correction planifiée |
 | mineure | une gêne réelle, un contournement simple | passe, la correction attend |
 | cosmétique | présentation, libellé, ponctuation | sans effet sur la décision |
 
-- la gravité n'est pas la priorité : la gravité dit ce que l'écart coûte, la priorité dit quand on le corrige, et elle dépend du coût du correctif ou du lot en cours;
-- une faute dans un message est cosmétique et se corrige en une minute, donc tout de suite ; un défaut rare mais faux dans une règle du contrat est bloquant et passe avant le reste;
-- trois issues seulement : corrigée, acceptée en réserve avec un porteur et une échéance, refusée parce que ce n'était pas un défaut;
-- une réserve sans porteur n'est pas une réserve, c'est un oubli;
-- et le cas qui a révélé un défaut corrigé redevient un cas de recette : c'est ainsi qu'un cahier de non-régression se remplit.
+- La gravité dit ce que l'écart coûte, la priorité dit quand on le corrige.
+- Une réserve sans porteur n'est pas une réserve, c'est un oubli.
 
 ---
 
-## Le procès-verbal de recette
+## Le procès-verbal tient sur une page
 
-- une page : la livraison taguée, l'environnement et le jeu de données nommés;
-- le tableau des cas, avec identifiant, critère visé et verdict;
-- les anomalies avec leur fait, leur gravité et leur décision;
-- la gravité dit ce que l'écart coûte, la priorité dit quand on le corrige;
-- pour une API, la requête et la réponse en deux lignes, jamais une capture;
-- trois décisions : acceptée, acceptée avec réserves, refusée.
+![Le cycle de recette, du scénario à la décision, puis le retour vers la suite de tests et le cahier de recette](assets/deck/m4c10-cycle-recette.svg)
+
+- Il est lu par celui qui décide, pas archivé par acquit de conscience.
+- Six mois plus tard, la seule pièce qui explique pourquoi cette version est en service.
+
+---
+
+## Six rubriques, et l'absence se remarque
+
+- L'identification de la livraison : un tag ou un commit, jamais la version d'hier.
+- L'environnement et le jeu de données, nommés et versionnés.
+- Le tableau des cas, les anomalies avec gravité et décision, les limites.
+- La décision de recette, et son auteur.
+
+---
+
+## Le modèle tient en cinq colonnes
+
+| Cas | Verdict | Anomalie | Gravité | Décision |
+| --- | --- | --- | --- | --- |
+| R-01 | conforme | aucune | - | - |
+| R-04 | écart | seconde réservation acceptée sur une plage déjà réservée | bloquante | corrigée |
+
+- Pour une API, un cas est un appel : la requête et la réponse en deux lignes de texte.
+- Une capture ne se diff, se relit mal et vieillit au premier changement de version.
+
+---
+
+## Trois décisions, deux signatures
+
+| Décision | Ce qu'elle engage |
+| --- | --- |
+| acceptée | rien ne reste ouvert |
+| acceptée avec réserves | les réserves, qui les porte, jusqu'à quand |
+| refusée | ce qui empêche la livraison |
+
+Signé par la seule équipe technique, il vaudrait auto-relecture : le fait et la décision viennent de deux personnes.
 
 ---
 
@@ -1166,45 +3060,67 @@ Ce qu'une suite verte ne dit pas, et qui décide qu'une livraison convient.
 
 Énoncés et corrigés : [exercices 20 et 21](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/10-recette.md#10-exercices).
 
-- 20 : cinq critères d'acceptation d'une réservation, tranchables par oui ou non.
-- 21 : un procès-verbal à partir de trois écarts, avec gravité et décision.
+- 20\. Cinq critères d'acceptation d'une réservation, tranchables par oui ou par non.
+- 21\. Un procès-verbal à partir de trois écarts, avec gravité et décision.
 
 
 ---
 
 <!-- _class: section -->
 
-# 11. Organiser et fiabiliser une suite de tests
+# 11 - Organiser et fiabiliser une suite de tests
 
 Où ranger chaque test, comment en lancer une partie, à quelles conditions croire le résultat.
 
 ---
 
+## Une suite qui ne protège plus
+
+- Trop longue, elle est évitée : on ne la lance plus.
+- Rouge en permanence, elle n'est plus lue : elle ne dit plus rien.
+- Instable, elle fait relancer au lieu de lire.
+- Trois réponses : ranger, sélectionner, rendre déterministe.
+
+---
+
 ## Une arborescence qui dit le niveau
 
-- `tests/unit` : la fonction et ses types, sans base ni réseau;
-- `tests/integration` : le code et une base SQLite réelle;
-- `tests/api` : l'application, sa validation et une base de test;
-- déplacer un fichier ne change pas la découverte, mais rend la campagne ciblée;
-- un test à cheval sur deux niveaux se coupe en deux plutôt que de choisir;
-- une fixture dont plusieurs niveaux dépendent monte dans `tests/conftest.py`.
+![Une suite rangée en trois dossiers, unit, integration et api, ce que chacun laisse réel et la commande pytest qui le cible](assets/deck/m4c11-trois-niveaux.svg)
+
+- Le critère de rangement n'est pas le nom : c'est ce que le test laisse réel.
+- Déplacer un fichier ne change rien à la découverte : `test_*.py` reste collecté.
+- Ce que le rangement change : une campagne ciblée, et une ligne d'échec qui dit quel défaut chercher.
+
+---
+
+## Deux fichiers, un même nom
+
+- Sans `__init__.py`, pytest importe chaque module sous son seul nom de fichier.
+- Deux `test_reservations.py` à deux niveaux se disputent ce nom.
+- Un `__init__.py` par dossier donne `api.test_reservations`.
+- L'autre issue, plus lisible : des noms de fichiers uniques.
 
 ---
 
 ## Ce qui n'a pas de place claire
 
-- un test de repository qui vérifie aussi que le refus d'unicité remonte en 409 traverse la base et la route, et n'appartient proprement à aucun des deux dossiers;
-- la première réponse est de le couper en deux, et c'est presque toujours la bonne : la moitié basse vérifie la base, la moitié haute que le refus devient un 409 lisible;
-- quand il doit rester entier, parce que l'enchaînement est ce qui est en jeu, il va dans le dossier du plus haut niveau qu'il exerce;
-- une fixture dont plusieurs niveaux ont besoin monte dans `tests/conftest.py`, celle qu'un seul niveau emploie reste dans le `conftest.py` de ce dossier;
-- sans `__init__.py`, pytest importe chaque module sous son seul nom de fichier : deux `test_reservations.py` à deux niveaux se disputent le même nom et la collecte échoue;
-- un `__init__.py` par dossier de niveau fait entrer le chemin dans le nom (`api.test_reservations`), et l'autre issue, plus lisible, est de rendre les noms de fichiers uniques.
+- Un test qui vérifie la base et le refus en 409 traverse deux niveaux.
+- La première réponse : le couper en deux, une moitié par niveau.
+- S'il doit rester entier, il va au plus haut niveau qu'il exerce.
+
+---
+
+## Le conftest suit le même critère
+
+- Ce que plusieurs niveaux emploient monte dans `tests/conftest.py`.
+- Ce qu'un seul niveau emploie reste dans le `conftest.py` de ce dossier.
+- Une fixture d'API à la racine est chargée par des tests qui n'en veulent pas.
 
 ---
 
 ## Un nom de test qui documente
 
-- trois informations se répartissent sur trois supports : le dossier dit le niveau, le nom dit la règle vérifiée, le marqueur dit à quelle campagne le test appartient.
+- Trois informations, trois supports : le dossier, le nom, le marqueur.
 
 | Nom | Ce qui manque ou déborde |
 | --- | --- |
@@ -1213,62 +3129,161 @@ Où ranger chaque test, comment en lancer une partie, à quelles conditions croi
 | `test_api_integration_reservation_salle_pleine_409` | le niveau est déjà dans le dossier, le code dans l'assertion |
 | `test_refuse_une_reservation_si_la_salle_est_deja_prise` | sujet, condition et verdict, rien de plus |
 
-- le nom porte le verbe du verdict (`refuse`, `rend`, `conserve`), la condition et le sujet;
-- il ne porte ni le niveau, ni le nom de la fixture, ni un numéro d'ordre : tout cela est déjà écrit ailleurs, et la forme longue se relit sans contexte.
+---
+
+## Le nom porte le verdict
+
+- Le verbe du verdict (`refuse`, `rend`, `conserve`), la condition, le sujet.
+- Ni niveau, ni nom de fixture, ni numéro d'ordre : tout cela est écrit ailleurs.
+- Une forme longue se relit sans contexte, c'est ce qu'on lui demande.
 
 ---
 
 ## Une liste de marqueurs close
 
-- un marqueur est une étiquette posée sur un test, que la ligne de commande sait filtrer : il ne déplace rien et ne change pas la collecte, il ajoute une dimension de sélection;
-- `markers` déclare la liste et son sens, et `addopts = "--strict-markers"` transforme en erreur un marqueur non déclaré;
-- sans lui, `@pytest.mark.lnet` passe pour un marqueur quelconque, la sélection `-m "not lent"` l'ignore, et le test lent se retrouve dans la campagne rapide sans que personne ne l'ait décidé;
-- `python -m pytest -m "not lent"` lance tout sauf le lent, `-m api` ne lance qu'un niveau, `-k chevauchement` filtre sur le nom sans rien déclarer;
-- une liste close, pas une liste courte : chaque nouveau marqueur doit répondre à la question quelle campagne il sépare, sinon c'est un commentaire déguisé;
-- `xfail`, `skip`, `skipif`, `parametrize` et `usefixtures` sont fournis par pytest et n'ont pas à être déclarés.
+![Deux tests restent dans leur dossier, chacun porte une étiquette, et deux commandes pytest sélectionnent des parties différentes de la même suite](assets/deck/m4c11-marqueurs.svg)
+
+- Un marqueur ne déplace rien : il ajoute une dimension de sélection.
+- Une liste close, pas une liste courte : chaque marqueur dit quelle campagne il sépare.
+
+---
+
+## Le réglage, et ce qu'il empêche
+
+```toml
+# pyproject.toml
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers"
+markers = [
+    "lent: démarre le serveur ou attend une ressource extérieure",
+    "api: traverse une route par le client de test",
+]
+```
+
+- `markers` déclare la liste et son sens, `--strict-markers` refuse un marqueur absent.
+- Sans lui, `@pytest.mark.lnet` passe inaperçu et le test lent revient dans la campagne rapide.
+
+---
+
+## Trois sélections, une seule suite
+
+```bash
+python -m pytest -m "not lent"      # tout sauf ce qui démarre le serveur
+python -m pytest -m api             # le seul niveau d'API
+python -m pytest -k chevauchement   # sur le nom, sans rien déclarer
+```
+
+- `xfail`, `skip`, `skipif`, `parametrize` et `usefixtures` sont fournis par pytest.
 
 ---
 
 ## L'ordre, la date, l'aléatoire
 
-- un test qui passe seul et échoue dans la suite est pire qu'un test absent : il apprend à relancer au lieu de lire;
-- l'ordre : un test qui attend deux lignes de `GET /salles` suppose qu'un test précédent en a créé deux, et il ne vérifie plus la route mais l'histoire de la campagne;
-- la date : un cas écrit avec une date future en dur échouera le jour où cette date sera passée, sans qu'une ligne ait changé;
-- toute la solidité d'un tel test tient dans sa fabrique : une date écrite en dur dépend du calendrier, un décalage par rapport à un instant figé ne dépend de rien;
-- l'aléatoire : une fabrique qui tire un nom ou un effectif produit un échec qui se reproduit une fois sur cinquante, sans cause identifiable;
-- un test n'a pas besoin de variété, il a besoin d'une valeur choisie, et d'une deuxième valeur choisie pour l'autre cas.
+![Le verdict dépend de trois choses que le test ne commande pas, l'ordre de la campagne, la date du jour et un tirage aléatoire](assets/deck/m4c11-sources-hasard.svg)
+
+- Déterministe veut dire : même résultat quel que soit l'ordre, l'heure, l'état laissé.
+- Ce que le test ne commande pas décide du verdict, donc l'échec n'a pas de cause à corriger.
+
+---
+
+## Trois hasards, trois symptômes
+
+| Source | Ce que le test suppose | Ce qui casse |
+| --- | --- | --- |
+| l'ordre | qu'un test précédent a créé deux salles | lancé seul, il échoue |
+| la date | qu'une date écrite en dur est encore future | le jour où elle est passée |
+| l'aléatoire | qu'un tirage retombe sur la même valeur | une fois sur cinquante |
+
+---
+
+## La fabrique porte la solidité du test
+
+```python
+# tests/api/test_reservations.py
+def test_refuse_annulation_apres_le_debut(client, reservation_passee):
+    reponse = client.delete(f"/reservations/{reservation_passee['id']}")
+    assert reponse.status_code == 409
+```
+
+- La fabrique écrit `debut="2027-01-11T09:00:00+01:00"` : le test dépend du calendrier.
+- Elle exprime un décalage depuis un instant figé : il ne dépend plus de rien.
+- Un test n'a pas besoin de variété : une valeur choisie, et une deuxième pour l'autre cas.
 
 ---
 
 ## Répéter, mélanger, isoler
 
-- `python -m pytest --ff` fait passer d'abord ce qui avait échoué : l'ordre n'est plus celui du disque, et une dépendance d'ordre se manifeste tout de suite;
-- sa limite est celle du cache : il ne déplace que ce qui a échoué la fois d'avant, donc une première campagne doit l'amorcer;
-- un fichier seul, `python -m pytest tests/api/test_reservations.py`, isole une dépendance entre fichiers;
-- un test seul, `-k annulation`, la désigne au test près;
-- mélanger réellement l'ordre demande un greffon comme `pytest-randomly` : c'est une dépendance de plus dans `requirements-dev.txt`, donc une décision et non un réflexe.
+```bash
+python -m pytest --ff
+python -m pytest tests/api/test_reservations.py
+python -m pytest -k annulation
+```
+
+- `--ff` fait passer d'abord ce qui avait échoué : l'ordre n'est plus celui du disque.
+- Sa limite est le cache : il ne déplace que ce qui a échoué la fois d'avant.
+- Mélanger vraiment demande `pytest-randomly` : une dépendance de plus, donc une décision.
 
 ---
 
-## Séparer le rapide du lent
+## Deux campagnes, pas une
 
-- une suite qu'on évite de lancer ne protège plus, et on l'évite pour deux raisons : elle est trop longue, ou on ne croit plus à ce qu'elle dit;
-- la campagne par défaut est celle qu'on lance pendant qu'on écrit : tests unitaires, intégrations sur base en mémoire, tests d'API sur le client de test;
-- la campagne complète est celle qu'on lance avant de pousser, et que l'intégration continue exécute;
-- `python -m pytest -m "not lent"` puis `python -m pytest`, et le marqueur `lent` porte donc une décision, pas une mesure;
-- `python -m pytest --durations=10` affiche les dix tests les plus longs et donne de quoi décider;
-- le plus lent n'est pas forcément à marquer : celui qui prend du temps pour vérifier une règle métier reste dans la campagne par défaut.
+```bash
+python -m pytest -m "not lent"   # pendant qu'on écrit
+python -m pytest                 # avant de pousser, et en intégration continue
+```
+
+- La campagne par défaut rend un verdict sans rien démarrer : elle se lance souvent.
+- La campagne complète contient tout, y compris ce qui démarre le serveur : avant de pousser.
+
+---
+
+## Le marqueur porte une décision, pas une mesure
+
+- `lent` isole ce qui démarre le serveur ou attend une ressource extérieure.
+- `python -m pytest --durations=10` affiche les dix tests les plus longs.
+- Le plus lent n'est pas forcément à marquer : une règle métier reste dans la campagne par défaut.
 
 ---
 
 ## Un test instable se répare ou sort
 
-- instable : le verdict dépend de ce que le test ne commande pas;
-- défaut réel : la condition qui déclenche l'échec existe aussi en production;
-- reproduire l'échec à entrée contrôlée départage les deux coupables;
-- d'abord supprimer la source : fabrique déterministe, horloge figée, base neuve;
-- la quarantaine porte un motif et `strict=True` pour se lever toute seule;
-- une suite rouge en permanence n'est plus lue, donc ne protège plus.
+![Deux causes possibles d'un échec intermittent, départagées en reproduisant l'échec à entrée contrôlée, puis la quarantaine et sa sortie](assets/deck/m4c11-instable.svg)
+
+- Instable : le verdict dépend de ce que le test ne commande pas.
+- Défaut réel : la condition qui déclenche l'échec existe aussi en production.
+- Reproduire à entrée contrôlée départage les deux coupables.
+
+---
+
+## La quarantaine, avec sa sortie
+
+```python
+import pytest
+
+
+@pytest.mark.xfail(
+    reason="annulation tardive : comparaison de dates naive, correctif suivi",
+    strict=True,
+)
+def test_refuse_annulation_apres_le_debut(client, reservation_passee):
+    ...
+```
+
+- `strict=True` fait échouer la suite si le test se met à passer : le correctif se signale.
+- Ce qui n'est pas admis est de laisser échouer : une suite rouge n'est plus lue.
+
+> Un test qu'on relance au lieu de le lire ne protège déjà plus.
+
+---
+
+## Le trajet d'un push
+
+![Les étapes d'un workflow minimal, du push à la machine ubuntu jusqu'au verdict de pytest, sur une autre machine que le poste de développement](assets/deck/m4c11-workflow.svg)
+
+- Le workflow répond à une question : la suite passe-t-elle ailleurs que sur ma machine ?
+- Deux choses et rien de plus : installer les dépendances, lancer les tests.
 
 ---
 
@@ -1289,7 +3304,13 @@ jobs:
       - run: python -m pytest
 ```
 
-Deux choses et rien de plus : installer les dépendances, lancer les tests.
+---
+
+## Trois points, vérifiables au premier passage
+
+- L'installation nomme les deux fichiers, que l'un chaîne l'autre ou non.
+- `pythonpath = ["."]` dispense d'installer le projet, sinon la machine d'intégration échoue.
+- Une suite vide rend un code de sortie non nul : un dépôt vert n'est pas un dépôt testé.
 
 ---
 
@@ -1299,20 +3320,22 @@ Deux choses et rien de plus : installer les dépendances, lancer les tests.
 
 Énoncés et corrigés : [exercices 22 et 23](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/11-organiser-fiabiliser-suite.md#11-exercices).
 
-- 22 : ranger la suite du TP-02 dans les trois dossiers, sans changer un test.
-- 23 : la commande unique, le marqueur `lent`, deux passes pour le déterminisme.
-
+- 22\. Ranger la suite du TP-02 en trois dossiers, sans changer un test.
+- 23\. La commande unique, le marqueur `lent`, deux passes.
 
 ---
 
 ## Le TP-02, sa suite et ses preuves
 
-- le rendu est le dépôt du TP précédent mis à jour, pas un projet neuf;
-- une commande unique au README, avec la sortie de votre dernière campagne;
-- `preuves/plan-de-test.md` : une page, six colonnes, un scénario par ligne;
-- `preuves/rapport-couverture.md` : le tableau, deux manques utiles, deux qui ne le sont pas;
-- `preuves/cahier-de-recette.md` : cinq critères tranchables, avec leur verdict;
-- `preuves/tests-non-ecrits.md` : trois familles écartées et ce qui les justifie.
+- Le rendu est le dépôt du TP précédent mis à jour, pas un projet neuf.
+- Une commande unique au README, avec la sortie de votre dernière campagne.
+
+| Preuve | Ce qu'elle contient |
+| --- | --- |
+| `preuves/plan-de-test.md` | une page, six colonnes, un scénario par ligne |
+| `preuves/rapport-couverture.md` | le tableau, deux manques utiles, deux qui ne le sont pas |
+| `preuves/cahier-de-recette.md` | cinq critères tranchables, avec leur verdict |
+| `preuves/tests-non-ecrits.md` | trois familles écartées et ce qui les justifie |
 
 Énoncé : [TP-02, suite de tests de l'API de réservation](https://github.com/DiginamicAcademy/cours-tests-logiciels-python/blob/main/12-TP-02-suite-tests.md)
 
@@ -1326,19 +3349,23 @@ Vingt questions, une seule bonne réponse par question.
 
 ## Ce qu'on emporte du module
 
-- une suite part d'un risque, pas d'un outil : un plan, des scénarios, des niveaux;
-- pytest exécute, les fixtures préparent, les doublures isolent;
-- une route se teste comme un contrat : codes, champs, corps d'erreur;
-- la couverture dit ce qui n'a pas été exercé, jamais ce qui est bon;
-- une recette engage quelqu'un qui n'a pas écrit le code;
-- une commande unique, un déterminisme prouvé, un premier workflow vert.
+- Une suite part d'un risque, pas d'un outil.
+- Une route se teste comme un contrat : codes, champs, corps d'erreur.
+- La couverture dit ce qui n'a pas été exercé, jamais ce qui est bon.
+
+---
+
+## Ce qu'on emporte, côté outillage
+
+- pytest exécute, les fixtures préparent, les doublures isolent.
+- Une recette engage quelqu'un qui n'a pas écrit le code.
+- Une commande unique, un déterminisme prouvé, un workflow vert.
 
 ---
 
 ## La suite du parcours
 
-- module 5 : qualité logicielle, intégration continue et monitoring;
-- le style, le typage et le lint rejoignent la suite dans le pipeline;
-- la suite écrite ici devient la base des contrôles qui suivent;
-- puis la construction de l'image et sa publication dans un registre;
+- module 5 : qualité logicielle, intégration continue et monitoring ;
+- le style, le typage et le lint rejoignent la suite dans le pipeline ;
+- puis la construction de l'image et sa publication dans un registre ;
 - le corrigé du TP-02, tagué, devient le socle du TP-03.
