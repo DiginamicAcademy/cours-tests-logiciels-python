@@ -48,7 +48,7 @@ footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 
 # Tests logiciels avec Python
 
-## I. Du risque au verdict
+## Du risque au verdict
 
 ---
 
@@ -61,7 +61,7 @@ Il prouve qu'un scénario précis produit le résultat attendu, et rien de plus.
 ---
 
 <!-- _footer: "**API** : interface de programmation : ce qu'un programme expose a un autre, sous contrat." -->
-## I. Le programme du module
+## Le programme du module
 
 - 01\. Stratégie de test et analyse de risques
 - 02\. Scénarios, cas limites et tables de décision
@@ -79,7 +79,7 @@ Il prouve qu'un scénario précis produit le résultat attendu, et rien de plus.
 ---
 
 <!-- _footer: "**SQLite** : moteur SQL sans serveur : la base est un fichier." -->
-## II. D'où l'on part
+## D'où l'on part
 
 Le module 3 a laissé une API de réservation qui fonctionne : deux ressources, des routes vérifiées, une base SQLite, et un client de test qui ne démarre aucun serveur.
 
@@ -91,7 +91,7 @@ Ce module ne réécrit pas cette API. Il apprend à prouver qu'elle fait ce qu'e
 
 ---
 
-## III. Où l'on va
+## Où l'on va
 
 À la fin du module, vous saurez répondre à trois questions sur une suite de tests, sans hésiter.
 
