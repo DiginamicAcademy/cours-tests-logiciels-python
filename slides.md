@@ -17,6 +17,7 @@ style: |
   table { font-size: 0.85em; }
   section img { max-height: 360px; }
   section pre { font-size: 0.9em; }
+  section footer { font-size: 0.42em; color: #8d8a95; bottom: 34px; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
@@ -59,6 +60,7 @@ Il prouve qu'un scénario précis produit le résultat attendu, et rien de plus.
 
 ---
 
+<!-- _footer: "**API** : interface de programmation : ce qu'un programme expose a un autre, sous contrat." -->
 ## I. Le programme du module
 
 - 01\. Stratégie de test et analyse de risques
@@ -76,6 +78,7 @@ Il prouve qu'un scénario précis produit le résultat attendu, et rien de plus.
 
 ---
 
+<!-- _footer: "**SQLite** : moteur SQL sans serveur : la base est un fichier." -->
 ## II. D'où l'on part
 
 Le module 3 a laissé une API de réservation qui fonctionne : deux ressources, des routes vérifiées, une base SQLite, et un client de test qui ne démarre aucun serveur.
@@ -226,6 +229,7 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 
 ---
 
+<!-- _footer: "**API** : interface de programmation : ce qu'un programme expose a un autre, sous contrat." -->
 ## X. Deux familles, deux bénéficiaires
 
 | Famille | Ce qui casse | Qui paie |
@@ -503,6 +507,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
+<!-- _footer: "**JSON** : format texte a six types de valeur, celui que l'API echange." -->
 ## XVII. Un corps qui ne ressemble pas au contrat
 
 - Six situations, et aucune ne s'invente : chacune se lit dans le modèle déclaré.
@@ -582,6 +587,7 @@ def chevauche(
 
 ---
 
+<!-- _footer: "**SQLite** : moteur SQL sans serveur : la base est un fichier." -->
 ## II. Ce que chaque cible laisse réel
 
 | Cible | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise |
@@ -622,6 +628,7 @@ def test_deux_plages_qui_se_touchent_ne_se_chevauchent_pas() -> None:
 
 ---
 
+<!-- _footer: "**pytest** : outil de test Python : il decouvre les fichiers test_*.py et execute leurs fonctions." -->
 ## IV. L'intégration affirme la contrainte
 
 ```python
@@ -674,6 +681,7 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
 
 ---
 
+<!-- _footer: "**JSON** : format texte a six types de valeur, celui que l'API echange." -->
 ## VI. L'API affirme le refus au client
 
 Le test part de l'extérieur : il envoie un corps JSON (JavaScript Object Notation), lit un code de statut, et s'arrête là.
@@ -1092,6 +1100,7 @@ def test_fin_avant_debut_refusee():
 
 ---
 
+<!-- _footer: "**fixture** : preparation reutilisable qu'un test recoit en parametre ; pytest l'ouvre avant et la libere apres." -->
 ## XIV. `conftest.py`, la fixture sans import
 
 ```python
@@ -1530,6 +1539,7 @@ L'indépendance est une propriété que la fixture garantit, pas une discipline 
 
 ---
 
+<!-- _footer: "**SQLModel** : bibliotheque qui reunit modele Pydantic et table SQLAlchemy." -->
 ## XXII. La fixture qui branche l'application sur la base de test
 
 ```python
@@ -1560,6 +1570,7 @@ Le moteur reste une seule connexion partagée : sans `StaticPool`, une base en m
 
 ---
 
+<!-- _footer: "**SQLModel** : bibliotheque qui reunit modele Pydantic et table SQLAlchemy." -->
 ## XXIII. Ce que le client rend, et ce qu'il rend intact
 
 ```python
@@ -1786,6 +1797,7 @@ class EnvoiEnregistre:
 
 ---
 
+<!-- _footer: "**HTTP** : protocole requete et reponse sans etat, ou une methode dit l'intention." -->
 ## XII. Où le faux s'arrête
 
 ![Le faux couvre la route jusqu'à l'appel de l'interface, le client HTTP reste hors de sa portée](assets/deck/m4c06-chemin-remplace.svg)
@@ -1887,6 +1899,7 @@ doublure.envoyer_confirmation(destinataire="Camille")  # TypeError : signature
 
 ---
 
+<!-- _footer: "**HTTP** : protocole requete et reponse sans etat, ou une methode dit l'intention." -->
 ## XIX. Ce qui n'est plus prouvé
 
 - L'adaptateur n'a pas tourné : ni adresse visée, ni corps HTTP.
@@ -2039,6 +2052,7 @@ def get_session() -> Iterator[Session]:
 
 ---
 
+<!-- _footer: "**FastAPI** : cadre d'API web pour Python, bati sur Starlette et Pydantic." -->
 ## IX. Ce que le with fait vraiment
 
 ![Le yield suspend la dépendance, la route travaille, puis le with ferme la session](assets/deck/m4c07-cycle-session.svg)
@@ -2142,6 +2156,7 @@ import app.models  # noqa: F401 - charge les tables dans les métadonnées
 
 ---
 
+<!-- _footer: "**PRAGMA** : instruction SQLite qui regle un comportement du moteur pour la connexion." -->
 ## XIX. Les cinq angles morts du moteur de test
 
 | Hors de portée | Ce qui passe alors sans erreur |
@@ -2156,6 +2171,7 @@ Le taire transforme une suite verte en certificat qu'elle n'a pas signé.
 
 ---
 
+<!-- _footer: "**PRAGMA** : instruction SQLite qui regle un comportement du moteur pour la connexion." -->
 ## XX. Où le dire : dans le conftest.py
 
 ```python
