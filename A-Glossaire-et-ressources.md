@@ -1,4 +1,4 @@
-[← Chapitre précédent](12-TP-02-suite-tests.md) · [Sommaire](Readme.md)
+[← Chapitre précédent](13-TP-02-corrige.md) · [Sommaire](Readme.md)
 
 # A - Glossaire et ressources
 
@@ -62,4 +62,4 @@ entre parenthèses est celui qui les travaille.
 
 ---
 
-[← Chapitre précédent](12-TP-02-suite-tests.md) · [Sommaire](Readme.md)
+[← Chapitre précédent](13-TP-02-corrige.md) · [Sommaire](Readme.md)

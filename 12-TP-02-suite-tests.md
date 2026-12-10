@@ -1,4 +1,4 @@
-[← Chapitre précédent](11-organiser-fiabiliser-suite.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
+[← Chapitre précédent](11-organiser-fiabiliser-suite.md) · [Sommaire](Readme.md) · [Chapitre suivant →](13-TP-02-corrige.md)
 
 # TP-02 - Suite de tests de l'API de réservation
 
@@ -428,4 +428,4 @@ Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifi�
 
 ---
 
-[← Chapitre précédent](11-organiser-fiabiliser-suite.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
+[← Chapitre précédent](11-organiser-fiabiliser-suite.md) · [Sommaire](Readme.md) · [Chapitre suivant →](13-TP-02-corrige.md)

@@ -1210,3 +1210,7 @@ Le TP-03, `cours-qualite-logicielle-cicd/11-TP-03-industrialisation.md`, part de
 8. Les marqueurs `api` et `lent`, déclarés tous les deux. `-m "not lent"` sélectionne aujourd'hui la totalité de la suite, et sélectionnera demain tout sauf le test qui démarre le serveur. C'est la place que le TP-03 remplit, à son jalon de sonde.
 
 Ce que le TP-03 changera dans cette suite, en revanche, est nommé d'avance : le test qui démarre `uvicorn` et interroge la sonde portera le marqueur `lent`, il sera le premier à exécuter le `lifespan`, et il refermera les deux lignes de `app/main.py` que cette suite laisse découvertes. Aucun autre test de ce fichier n'a besoin de changer pour cela.
+
+---
+
+[← Chapitre précédent](12-TP-02-suite-tests.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
