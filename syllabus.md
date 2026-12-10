@@ -14,12 +14,12 @@
 
 ## Public visé
 
-Personnes inscrites à une formation préparant le titre professionnel TP - Concepteur développeur d'applications (RNCP37873, niveau 6). Le module s'adresse aux apprenants de ce titre et travaille le bloc RNCP37873BC03.
+Personnes inscrites à une formation préparant le titre professionnel TP - Concepteur développeur d'applications (RNCP37873, niveau 6). Le module s'adresse aux apprenants de ce titre. Il travaille deux compétences du bloc RNCP37873BC03.
 
 ## Prérequis
 
 - Avoir suivi le module Python pour les API ou justifier d'un niveau équivalent : savoir écrire une API REST avec FastAPI, la brancher sur une base SQLite avec SQLModel et lire un contrat OpenAPI.
-- Disposer du socle de code du TP-01 du module précédent, sur lequel le TP-02 s'appuie.
+- Disposer du socle de code du TP-01 du module précédent, sur lequel le TP-02 s'appuie. Le socle retenu supprime le créneau : la réservation porte ses propres bornes, et le contrat tient en deux ressources et six routes.
 - Utiliser Python 3.12 ou une version plus récente.
 - Disposer des droits d'installation de logiciels avec pip.
 - Disposer d'un terminal et d'un éditeur de texte. Docker reste facultatif et hors du périmètre des exercices.
@@ -88,6 +88,7 @@ Le module alterne des apports théoriques courts, des démonstrations commentée
 ## Moyens
 
 - Une salle équipée ou une connexion en visioconférence, selon le mode retenu.
+- Un formateur ou une formatrice pour animer les séances, corriger les exercices et accompagner le TP-02.
 - Un poste de travail avec Python 3.12 ou une version plus récente, pip, un terminal et un éditeur de texte.
 - L'accès au dépôt du cours, aux chapitres, aux diapositives et au socle de l'API de réservation.
 - Un outil d'évaluation en ligne / LMS pour le QCM.
@@ -111,7 +112,7 @@ Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée
 ### Chapitres
 
 - **01 - Stratégie de test et analyse de risques.** Ce chapitre distingue ce qu'un test prouve de ce qu'il suppose, situe le coût d'un défaut détecté tard et classe les risques en risque produit et risque projet. Il fait remplir un plan de test à six colonnes. Portée : objectif 1, décider ce qui mérite un test à partir d'une analyse de risque.
-- **02 - Scénarios, cas limites et tables de décision.** Il organise un comportement en scénarios nominal, alternatifs et d'erreur, découpe un domaine en classes d'équivalence, place les valeurs limites et construit puis réduit une table de décision. Portée : objectif 2, écrire des scénarios qui couvrent les cas limites.
+- **02 - Scénarios, cas limites et tables de décision.** Il organise un comportement en scénarios nominal, alternatifs et d'erreur, découpe un domaine en classes d'équivalence, place les valeurs limites, construit puis réduit une table de décision et éprouve les cas d'abus. Portée : objectif 2, écrire des scénarios qui couvrent les cas limites.
 - **03 - Pyramide des tests et niveaux de recette.** Il nomme cinq cibles de test, montre ce que chacune met en jeu et aide à choisir le niveau le plus bas qui couvre le risque. Il distingue recette métier, recette utilisateur et non-régression, et délimite ce qui ne s'automatise pas. Portée : objectif 3, pour le choix du niveau de test, et objectif 1, pour la décision de ne pas automatiser.
 - **04 - pytest : assertions, organisation et paramétrage.** Il couvre la découverte des tests, la formulation d'assertions lisibles, l'organisation des fichiers et la configuration du projet, puis le paramétrage et les marqueurs. Portée : objectif 2, pour la traduction des scénarios en tests pytest, et objectif 5, pour une suite lisible.
 - **05 - Fixtures et fabriques de données.** Il transforme les préparations répétées en fixtures, choisit leur portée, décide ce qui se partage dans conftest.py, écrit des fabriques surchargeables et garantit le nettoyage après chaque test. Portée : objectifs 2 et 5, pour des tests préparés sans recopie, lisibles et indépendants.
@@ -133,5 +134,5 @@ Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée
 ## Mise à jour
 
 - Dernière mise à jour du syllabus : 10 décembre 2026.
-- Version du cours : v0.1.1.
+- Version du cours : v0.1.3.
 - Référentiel RNCP consulté le 10 décembre 2026 : https://www.francecompetences.fr/recherche/rncp/37873/
