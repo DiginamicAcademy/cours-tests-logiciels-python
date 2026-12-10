@@ -235,7 +235,7 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 | projet | rien chez l'usager, mais la livraison bloque ou ralentit | l'équipe, sur un temps qu'elle n'a pas choisi |
 
 Un risque produit passe en premier : aucun autre acteur ne le voit avant l'incident.
-<div class="glossaire"><strong>API</strong> : interface de programmation : ce qu'un programme expose à un autre, sous contrat.</div>
+<div class="glossaire"><strong>API</strong> : Application Programming Interface, l'interface de programmation qu'un programme expose à un autre sous contrat.</div>
 
 ---
 
@@ -517,7 +517,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 | type convertible | 201 | la chaîne "12" devient l'entier 12 en mode permissif |
 | `null` sur un champ obligatoire | 422 | refusé, pour une autre raison qu'une absence |
 | chaîne trop longue | 422 | une borne de longueur, donc une classe d'équivalence |
-<div class="glossaire"><strong>JSON</strong> : format texte à six types de valeur, celui que l'API échange.</div>
+<div class="glossaire"><strong>JSON</strong> : JavaScript Object Notation, format texte à six types de valeur que l'API échange.</div>
 
 ---
 
@@ -1799,7 +1799,7 @@ class EnvoiEnregistre:
 
 - Le chemin reste réel jusqu'au client HTTP : seul le transport est remplacé.
 - L'adaptateur se teste plus bas, sur `patch("app.services.notification.httpx.post")`.
-<div class="glossaire"><strong>HTTP</strong> : protocole requête et réponse sans état, où une méthode dit l'intention.</div>
+<div class="glossaire"><strong>HTTP</strong> : HyperText Transfer Protocol, protocole de requête et de réponse sans état où une méthode dit l'intention.</div>
 
 ---
 
