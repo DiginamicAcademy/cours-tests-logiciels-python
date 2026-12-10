@@ -106,7 +106,7 @@ code, et c'est la route qui le prouve.
 
 ```python
 # tests/integration/test_reservations_base.py
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -123,8 +123,8 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
     session.add(
         Reservation(
             salle_id=salle.id,
-            debut=datetime(2027, 3, 4, 9, 0),
-            fin=datetime(2027, 3, 4, 10, 0),
+            debut=datetime(2027, 3, 4, 9, 0, tzinfo=timezone.utc),
+            fin=datetime(2027, 3, 4, 10, 0, tzinfo=timezone.utc),
             demandeur="Groupe A",
             effectif=6,
         )
@@ -134,8 +134,8 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
     session.add(
         Reservation(
             salle_id=salle.id,
-            debut=datetime(2027, 3, 4, 9, 0),
-            fin=datetime(2027, 3, 4, 11, 0),
+            debut=datetime(2027, 3, 4, 9, 0, tzinfo=timezone.utc),
+            fin=datetime(2027, 3, 4, 11, 0, tzinfo=timezone.utc),
             demandeur="Groupe B",
             effectif=4,
         )
@@ -161,10 +161,23 @@ def test_une_plage_deja_prise_rend_409(client) -> None:
     }
     assert client.post("/reservations", json=corps).status_code == 201
 
-    reponse = client.post("/reservations", json=corps)
+    # Un début différent, et une plage qui recouvre la première : la contrainte
+    # d'unicité (salle_id, debut) ne peut pas l'arrêter, seul le chevauchement
+    # décide. C'est le cas que ce test annonce, et le seul que la route tranche.
+    chevauchant = {
+        **corps,
+        "debut": "2027-03-04T09:30:00+01:00",
+        "fin": "2027-03-04T10:30:00+01:00",
+        "demandeur": "Groupe B",
+    }
+    reponse = client.post("/reservations", json=chevauchant)
 
     assert reponse.status_code == 409
 ```
+
+Ces deux blocs prennent leur `session` et leur `client` dans un `conftest.py`, et ne
+s'exécutent pas sans lui : le chapitre 05 y pose la fixture `client` sur une base de test, et
+le chapitre 07 donne le fichier entier, avec la fixture `session` qui la sous-tend.
 
 Trois tests, une règle, trois affirmations différentes. L'unitaire affirme la
 comparaison, chevauchement partiel compris. L'intégration affirme que la base refuse le

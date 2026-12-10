@@ -86,11 +86,12 @@ def test_normaliser_un_demandeur_entoure_d_espaces():
     assert normaliser_demandeur("  Robin Hotton  ") == "Robin Hotton"
 ```
 
-Toutes les instructions du corps sont exécutées, sauf celle du `if`, et la mesure
-de lignes a donc déjà son maximum. C'est la mesure de branches qui voit le défaut :
-une branche partielle est une ligne de condition qui pouvait sauter vers plusieurs
-destinations et dont une seule a été atteinte, notée par une flèche entre la ligne
-de condition et la destination jamais prise.
+Toutes les instructions du corps sont exécutées, sauf `nom = "anonyme"`, celle que garde le
+`if` : le rapport de lignes signale donc une instruction manquante, et c'est la mesure de
+branches qui dit pourquoi, l'issue du `if` n'ayant jamais été prise. Une branche partielle
+est une ligne de condition qui pouvait sauter vers plusieurs destinations et dont une seule
+a été atteinte, notée par une flèche entre la ligne de condition et la destination jamais
+prise.
 
 La question n'est pas comment couvrir la branche, mais si l'issue non prise peut
 arriver : si elle le peut, il manque un test ; sinon la condition n'a pas de raison
@@ -104,7 +105,10 @@ structure d'un `# pragma: no branch`.
 ## II. Mesurer avec `coverage` et `pytest-cov`
 
 Deux noms pour une seule mesure : `coverage` est l'outil qui compte,
-`pytest-cov` le greffon qui le branche sur pytest. Choisissez l'un des deux
+`pytest-cov` le greffon qui le branche sur pytest. Le greffon ne vient pas avec
+pytest : il s'installe à part, par `pip install pytest-cov`, et sa ligne rejoint
+`requirements-dev.txt` à côté de `pytest` et `httpx`. Sans lui, la commande qui suit
+répond `unrecognized arguments: --cov=app`, et rien n'est mesuré. Choisissez l'un des deux
 chemins et tenez-vous y.
 
 ### A. La commande et le rapport
@@ -158,7 +162,9 @@ exclude_also = [
 
 `branch = true` demande la mesure de branches pour toute campagne, `show_missing`
 rend la colonne des manques permanente, `fail_under` fixe le seuil : sous le taux
-déclaré, la campagne échoue et l'intégration continue voit un rouge. `exclude_also`
+déclaré, la campagne échoue et l'intégration continue voit un rouge. Le 80 posé ici
+n'a de sens qu'après une première mesure : sur votre socle, relevez le taux, puis posez
+le seuil juste en dessous, comme la fin de section le détaille. `exclude_also`
 allonge la liste des lignes qu'on ne veut pas compter. Écrite à sa place,
 `exclude_lines` ne l'allonge pas mais la remplace : les exclusions par défaut de
 l'outil, dont `pragma: no cover` et `if TYPE_CHECKING:`, disparaissent alors de la

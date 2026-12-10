@@ -417,7 +417,7 @@ Le troisième ne vérifie aucune route métier, il vérifie la fixture. Il passe
 Employez-la sur trois cas, sans recopier le corps valide dans aucun des trois :
 
 1. une réservation de neuf heures à midi est acceptée ;
-2. la même salle, sur un créneau qui recouvre le premier, est refusée en `409` ;
+2. la même salle, sur une plage qui recouvre la première, est refusée en `409` ;
 3. une réservation dont la `fin` précède le `debut` est refusée en `422`.
 
 <details>
@@ -512,7 +512,7 @@ def test_fin_avant_debut_refusee(client, salle):
 
 **Ce que chaque cas vérifie, et pourquoi il s'écrit ainsi.** Le premier passe par la fabrique : le corps valide vient de `reservation_valide`, et l'assertion porte sur les deux champs que le socle garantit, la salle et l'horaire demandé. L'horaire se compare en instants, par `datetime.fromisoformat`, et non en chaînes de caractères : l'API peut rendre le même moment écrit en UTC, et deux écritures d'un même instant ne sont pas égales comme textes.
 
-Le deuxième emploie deux mécanismes, et c'est délibéré. La première réservation est créée par `creer_reservation`, parce qu'on attend qu'elle réussisse. La seconde part directement sur le client, parce qu'on attend qu'elle échoue : la fabrique assertant un `201`, elle ne peut pas servir à provoquer un refus. **Une fabrique est faite pour le chemin qui doit réussir, un corps construit à la main pour le chemin qui doit échouer.** Le premier créneau va de neuf heures à midi, le second de dix heures à treize : c'est leur recouvrement qui déclenche le `409`, et non un corps malformé. Un second début identique au premier aurait été attrapé par une autre règle, la contrainte d'unicité `(salle_id, debut)`, et le test aurait alors prouvé autre chose que ce qu'il annonce.
+Le deuxième emploie deux mécanismes, et c'est délibéré. La première réservation est créée par `creer_reservation`, parce qu'on attend qu'elle réussisse. La seconde part directement sur le client, parce qu'on attend qu'elle échoue : la fabrique assertant un `201`, elle ne peut pas servir à provoquer un refus. **Une fabrique est faite pour le chemin qui doit réussir, un corps construit à la main pour le chemin qui doit échouer.** La première plage va de neuf heures à midi, la seconde de dix heures à treize : c'est leur recouvrement qui déclenche le `409`, et non un corps malformé. Un second début identique au premier aurait été attrapé par une autre règle, la contrainte d'unicité `(salle_id, debut)`, et le test aurait alors prouvé autre chose que ce qu'il annonce.
 
 Le troisième cas n'utilise aucune création : le refus arrive avant l'insertion, sur une validation de forme. Y ajouter `creer_reservation` aurait créé une réservation inutile, puis demandé à la base de la porter pendant le test.
 

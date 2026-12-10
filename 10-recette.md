@@ -169,14 +169,14 @@ suffisent.
   code, un champ, un message, un état.
 
 ```text
-Cas R-04 - Réserver une plage libre
+Cas R-03 - Réserver une plage libre
 Étant donné une salle "Atelier" de capacité 8
   et cette salle libre le 11 janvier 2027 de 9 heures à 11 heures
 Quand un client réserve cette plage pour 6 personnes
 Alors la réponse porte le code 201
   et son corps cite la plage réservée
 
-Cas R-05 - Refuser une seconde réservation
+Cas R-04 - Refuser une seconde réservation
 Étant donné la salle "Atelier" déjà réservée le 11 janvier 2027, de 9 à 11 heures
 Quand un second client réserve la même plage
 Alors la réponse porte le code 409
@@ -188,7 +188,7 @@ protocole, et le code métier, qui appartient au domaine et vit dans le corps.
 Confondre les deux rend un procès-verbal ambigu, où l'on écrit 409 d'un côté et
 `capacite_depassee` de l'autre.
 
-Le cas porte un identifiant, ici `R-04`, parce que le procès-verbal le citera et
+Le cas porte un identifiant, ici `R-03`, parce que le procès-verbal le citera et
 que deux personnes doivent pouvoir parler du même cas. Il ne porte ni durée ni
 nom de personne : ce sont des détails de campagne, et ils changent d'une
 exécution à l'autre.
@@ -282,7 +282,7 @@ la reproduit sans vous.
 ```text
 Attendu     : une seconde réservation sur une plage déjà réservée rend 409 avec le code salle_indisponible.
 Observé     : la seconde réservation rend 201, et deux réservations coexistent sur la même plage.
-Cas         : R-05, jeu de recette du 11 janvier 2027, livraison taguée tp-01.
+Cas         : R-04, jeu de recette du 11 janvier 2027, livraison taguée tp-01.
 Reproduction: deux appels POST /reservations successifs avec le même salle_id et la même plage.
 Effet       : deux groupes se voient attribuer la même salle au même moment.
 ```

@@ -116,7 +116,7 @@ salle : celui-ci vient de la fixture `salle` du chapitre 05, qui rend une salle
 enregistrée avec son `id`. Écrit en dur, il ne désignerait aucune ligne et la route
 répondrait `404`.
 
-Écrivez plutôt `from app.services.notification import service_par_defaut` dans le
+Écrivez `from app.services.notification import service_par_defaut` dans le
 routeur, et ce remplacement n'aura plus aucun effet : le nom est lié au chargement
 du module. C'est l'erreur la plus fréquente, et elle est silencieuse : le test
 passe, l'appel réel a eu lieu.
@@ -176,14 +176,21 @@ plus être annulée, et le refus rend 409 `annulation_tardive`.
 ```python
 # app/routers/reservations.py
 from app.erreurs import ErreurMetier
+from app.services.horloge import en_utc
+
+
+class AnnulationTardive(ErreurMetier):
+    """Le refus daté : la plage de la réservation a déjà commencé."""
+
+    code = "annulation_tardive"
 
 
 @router.delete("/reservations/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
 def annuler_reservation(reservation_id: int, session: Session = Depends(get_session)) -> None:
     reservation = session.get(Reservation, reservation_id)
     # la 404 d'une réservation inconnue est écrite juste avant
-    if reservation.debut <= horloge.maintenant():
-        raise ErreurMetier("annulation_tardive", "Une réservation dont la plage a commencé ne peut plus être annulée.")
+    if en_utc(reservation.debut) <= en_utc(horloge.maintenant()):
+        raise AnnulationTardive("Une réservation dont la plage a commencé ne peut plus être annulée.")
     session.delete(reservation)
     session.commit()
 ```
@@ -197,6 +204,29 @@ horodatage avec fuseau, `DateTime(timezone=True)` y range l'heure sans son déca
 et rend une date naïve, même quand l'écriture portait `+01:00`. C'est donc la valeur
 relue, et non celle qu'on a écrite, que la comparaison reçoit : le défaut est dans la
 donnée ou dans le modèle, et le corriger dans le test ne fait que déplacer l'erreur.
+
+**La correction, et elle est à la lecture.** Le geste ne se pose pas dans le test : il
+se pose là où la valeur est relue. Ce que la base rend est un instant en temps
+universel ; selon le pilote et la version de SQLModel, cet instant revient avec son
+fuseau ou sans lui. On le ramène donc au même repère avant toute comparaison.
+
+```python
+# app/services/horloge.py, à côté de maintenant()
+def en_utc(instant: datetime) -> datetime:
+    """Ramène un horodatage relu à un instant comparable, en temps universel."""
+    if instant.tzinfo is None:
+        return instant.replace(tzinfo=timezone.utc)
+    return instant.astimezone(timezone.utc)
+```
+
+La route compare ainsi `en_utc(reservation.debut) <= en_utc(horloge.maintenant())`, comme
+le bloc ci-dessus l'écrit. Le geste ne coûte rien quand le pilote rend déjà le fuseau, et il
+remet les deux côtés dans le même repère quand il ne le rend pas. Il ne répare pas l'instant
+pour autant : un pilote qui jetterait le décalage au stockage laisserait `en_utc` réétiqueter
+une heure locale en temps universel, avec une heure d'écart. La pile du cours range en temps
+universel et rend le fuseau, donc le geste y est une ceinture, pas un rattrapage. Rien ne
+change dans le test, et c'est le code qui lit, jamais le code qui vérifie, qui sait dans quel
+repère il lit.
 
 ```python
 # tests/api/test_reservations.py

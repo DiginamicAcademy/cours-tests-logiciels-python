@@ -187,6 +187,8 @@ def chevauche(debut_a, fin_a, debut_b, fin_b):
     return debut_a < fin_b and debut_b < fin_a
 ```
 
+Dans la route, les quatre bornes passent par `en_utc` avant d'entrer dans la fonction, celle de la demande comme celles qui viennent de la base : une borne relue ne porte pas toujours son fuseau, et comparée à une borne qui porte le sien elle lève `TypeError`. La section III.B donne le helper, et le chapitre 06 en a donné la raison.
+
 Le cas qui décide de tout est le contact : une réservation qui finit à 11:00 et une autre qui commence à 11:00 ne se chevauchent pas, un groupe quitte la salle quand l'autre entre. La comparaison est stricte des deux côtés, et un `<=` posé par mégarde refuse la moitié des réservations légitimes. Le test le montre, à condition de nommer chaque cas.
 
 ```python
@@ -254,6 +256,22 @@ def maintenant():
     """Heure courante de l'application, seule porte d'entrée de l'horloge."""
     return datetime.now().astimezone()
 ```
+
+Une seconde pièce complète le module, et c'est elle qui rend la comparaison possible. La route d'annulation compare la borne relue en base à l'heure courante, et cette borne ne porte pas toujours son fuseau : SQLite n'a pas de type horodatage avec fuseau, et selon la version de SQLModel la valeur relue revient avec son décalage ou sans lui. Comparée telle quelle à `maintenant()`, qui porte le sien, elle lève `TypeError: can't compare offset-naive and offset-aware datetimes` sur une des deux piles. Le chapitre 06 en a donné le geste, et il se pose à la lecture, jamais dans le test.
+
+```python
+# app/services/horloge.py, à côté de maintenant()
+from datetime import datetime, timezone
+
+
+def en_utc(instant: datetime) -> datetime:
+    """Ramène un horodatage relu à un instant comparable, en temps universel."""
+    if instant.tzinfo is None:
+        return instant.replace(tzinfo=timezone.utc)
+    return instant.astimezone(timezone.utc)
+```
+
+La route compare alors `en_utc(reservation.debut) <= en_utc(horloge.maintenant())`. Le geste ne coûte rien quand le pilote rend déjà le fuseau, et il remet les deux côtés dans le même repère quand il ne le rend pas. Il ne répare pas l'instant pour autant : un pilote qui jetterait le décalage au stockage laisserait `en_utc` réétiqueter une heure locale en temps universel, avec une heure d'écart. La pile du cours range en temps universel et rend le fuseau, donc le geste y est une ceinture, pas un rattrapage. Rien ne change dans le test, et c'est le code qui lit, jamais le code qui vérifie, qui sait dans quel repère il lit.
 
 Deux conventions l'accompagnent. Les modules appellent `horloge.maintenant()` en important le module et non la fonction : c'est ce qui permet de remplacer le nom à un seul endroit. Et le remplacement se fait dans le test qui en dépend, avec `monkeypatch`, jamais par une variable d'environnement lue à l'import.
 

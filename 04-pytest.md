@@ -211,7 +211,9 @@ markers = [
 parcours, ce qui accélère la campagne et pose le revers de la section I : un fichier rangé
 ailleurs n'est plus vu. `pythonpath` ajoute la racine au chemin d'import, ce que
 `python -m pytest` fait déjà depuis la racine, mais qui tient ici même si la commande part
-d'un autre outil. `addopts` applique `-ra` et `--strict-markers` à chaque campagne,
+d'un autre outil. `addopts` ajoute `-ra` et `--strict-markers` à chaque campagne : `-ra`
+réclame en fin de rapport le résumé de tout ce qui n'est pas passé, tests écartés et leurs
+raisons compris, et `--strict-markers` refuse un marqueur non déclaré au lieu de l'ignorer.
 `filterwarnings` traite les avertissements comme des échecs, et `markers` déclare les
 marqueurs.
 

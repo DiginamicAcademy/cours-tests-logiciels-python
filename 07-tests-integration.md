@@ -213,6 +213,14 @@ test écrit une salle, appelle la route, et lit le résultat sans se demander su
 travaille. Une session neuve par requête se défend aussi, en obligeant le test à valider
 lui-même ce qu'il prépare.
 
+Cette forme remplace celle du chapitre 05, et le changement est délibéré : là-bas le moteur
+s'appelait `MOTEUR` et `_session_de_test`, posée en remplacement de dépendance, ouvrait une
+session par requête ; ici le moteur devient `MOTEUR_TEST`, la fixture `session` ouvre la
+session et `client(session)` la partage avec la route. Deux formes à la fois dans une même
+suite se contredisent : la seconde ne voit pas ce que la première a écrit, ou l'inverse. Le
+nom du moteur change donc avec la stratégie, pour qu'aucun fichier ne puisse emprunter
+l'ancienne sans le dire.
+
 La ligne fragile de ce fichier est la dernière, `clear()`. Sans elle, le remplacement survit
 au test : `app` est un objet unique, importé une fois par le processus, et le dictionnaire
 reste chargé pour tous les fichiers exécutés ensuite. Un test qui construit `TestClient(app)`
@@ -324,6 +332,7 @@ from sqlmodel import Session
 
 from app.models.reservation import Reservation
 from app.models.salle import Salle
+from app.services.horloge import en_utc
 from app.services.reservations import reservations_de_la_salle
 
 DEBUT_DE_REFERENCE = datetime(2027, 1, 11, 9, 0, tzinfo=timezone.utc)
@@ -363,13 +372,18 @@ def test_reservations_de_la_salle_filtre_et_ordonne(session: Session) -> None:
 
     resultat = reservations_de_la_salle(session, turing.id)
 
-    assert [reservation.debut for reservation in resultat] == [
-        DEBUT_DE_REFERENCE,
-        DEBUT_DE_REFERENCE + timedelta(hours=2),
-        DEBUT_DE_REFERENCE + timedelta(hours=4),
+    assert [en_utc(reservation.debut) for reservation in resultat] == [
+        en_utc(DEBUT_DE_REFERENCE),
+        en_utc(DEBUT_DE_REFERENCE + timedelta(hours=2)),
+        en_utc(DEBUT_DE_REFERENCE + timedelta(hours=4)),
     ]
     assert all(reservation.salle_id == turing.id for reservation in resultat)
 ```
+
+`en_utc` ramène les deux côtés de la comparaison au même repère : la valeur relue ne porte
+pas toujours son fuseau, selon la version du pilote, et le chapitre 06 en a donné le geste.
+Sans lui, la liste des débuts se compare à des instants qui ne sont pas dans le même repère,
+et l'assertion échoue sur une différence de forme alors que le code testé est juste.
 
 **Ce que le test vérifie.** La liste des débuts attrape deux choses d'un coup : un `where`
 manquant, puisque la réservation de l'autre salle tombe à une heure absente de la liste
