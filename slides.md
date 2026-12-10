@@ -17,7 +17,7 @@ style: |
   table { font-size: 0.85em; }
   section img { max-height: 360px; }
   section pre { font-size: 0.9em; }
-  section footer { font-size: 0.68em; color: #c8c4d0; left: 70px; right: 70px; bottom: 32px; border-top: 1px solid #3a3542; padding-top: 6px; }
+  section .glossaire { position: absolute; left: 60px; right: 60px; bottom: 52px; font-size: 0.66em; color: #c8c4d0; border-top: 1px solid #3a3542; padding-top: 6px; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
@@ -227,7 +227,6 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 
 ---
 
-<!-- _footer: "**API** : interface de programmation : ce qu'un programme expose à un autre, sous contrat." -->
 ## X. Deux familles, deux bénéficiaires
 
 | Famille | Ce qui casse | Qui paie |
@@ -236,6 +235,7 @@ Un caractère de trop : la salle de huit places refuse huit personnes.
 | projet | rien chez l'usager, mais la livraison bloque ou ralentit | l'équipe, sur un temps qu'elle n'a pas choisi |
 
 Un risque produit passe en premier : aucun autre acteur ne le voit avant l'incident.
+<div class="glossaire"><strong>API</strong> : interface de programmation : ce qu'un programme expose à un autre, sous contrat.</div>
 
 ---
 
@@ -505,7 +505,6 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 ---
 
-<!-- _footer: "**JSON** : format texte à six types de valeur, celui que l'API échange." -->
 ## XVII. Un corps qui ne ressemble pas au contrat
 
 - Six situations, et aucune ne s'invente : chacune se lit dans le modèle déclaré.
@@ -518,6 +517,7 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 | type convertible | 201 | la chaîne "12" devient l'entier 12 en mode permissif |
 | `null` sur un champ obligatoire | 422 | refusé, pour une autre raison qu'une absence |
 | chaîne trop longue | 422 | une borne de longueur, donc une classe d'équivalence |
+<div class="glossaire"><strong>JSON</strong> : format texte à six types de valeur, celui que l'API échange.</div>
 
 ---
 
@@ -585,7 +585,6 @@ def chevauche(
 
 ---
 
-<!-- _footer: "**SQLite** : moteur SQL sans serveur : la base est un fichier." -->
 ## II. Ce que chaque cible laisse réel
 
 | Cible | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise |
@@ -599,6 +598,7 @@ def chevauche(
 Un niveau se définit par ce qu'il laisse réel, pas par ce qu'il vérifie. Unitaire, intégration et bout en bout comptent le réel engagé ; API et système disent ce que le test traverse.
 
 Ces cinq noms sont des cibles du parcours, pas les niveaux d'ISTQB (International Software Testing Qualifications Board).
+<div class="glossaire"><strong>SQLite</strong> : moteur SQL sans serveur : la base est un fichier.</div>
 
 ---
 
@@ -626,7 +626,6 @@ def test_deux_plages_qui_se_touchent_ne_se_chevauchent_pas() -> None:
 
 ---
 
-<!-- _footer: "**pytest** : outil de test Python : il découvre les fichiers test_*.py et exécute leurs fonctions." -->
 ## IV. L'intégration affirme la contrainte
 
 ```python
@@ -668,6 +667,7 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
     with pytest.raises(IntegrityError):
         session.commit()
 ```
+<div class="glossaire"><strong>pytest</strong> : outil de test Python : il découvre les fichiers test_*.py et exécute leurs fonctions.</div>
 
 ---
 
@@ -1097,7 +1097,6 @@ def test_fin_avant_debut_refusee():
 
 ---
 
-<!-- _footer: "**fixture** : préparation réutilisable qu'un test reçoit en paramètre ; pytest l'ouvre avant et la libère après." -->
 ## XIV. `conftest.py`, la fixture sans import
 
 ```python
@@ -1117,6 +1116,7 @@ def client() -> TestClient:
 - `def test_liste_des_salles_vide(client):` l'obtient par son nom.
 - Une fixture est appelée à chaque test.
 - Un `client = TestClient(app)` en tête de fichier serait construit à l'import.
+<div class="glossaire"><strong>fixture</strong> : préparation réutilisable qu'un test reçoit en paramètre ; pytest l'ouvre avant et la libère après.</div>
 
 ---
 
@@ -1536,7 +1536,6 @@ L'indépendance est une propriété que la fixture garantit, pas une discipline 
 
 ---
 
-<!-- _footer: "**SQLModel** : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy." -->
 ## XXII. La fixture qui branche l'application sur la base de test
 
 ```python
@@ -1564,6 +1563,7 @@ def _session_de_test():
 ```
 
 Le moteur reste une seule connexion partagée : sans `StaticPool`, une base en mémoire rouverte serait vide.
+<div class="glossaire"><strong>SQLModel</strong> : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy.</div>
 
 ---
 
@@ -1793,13 +1793,13 @@ class EnvoiEnregistre:
 
 ---
 
-<!-- _footer: "**HTTP** : protocole requête et réponse sans état, où une méthode dit l'intention." -->
 ## XII. Où le faux s'arrête
 
 ![Le faux couvre la route jusqu'à l'appel de l'interface, le client HTTP reste hors de sa portée](assets/deck/m4c06-chemin-remplace.svg)
 
 - Le chemin reste réel jusqu'au client HTTP : seul le transport est remplacé.
 - L'adaptateur se teste plus bas, sur `patch("app.services.notification.httpx.post")`.
+<div class="glossaire"><strong>HTTP</strong> : protocole requête et réponse sans état, où une méthode dit l'intention.</div>
 
 ---
 
@@ -2047,7 +2047,6 @@ def get_session() -> Iterator[Session]:
 
 ---
 
-<!-- _footer: "**FastAPI** : cadre d'API web pour Python, bâti sur Starlette et Pydantic." -->
 ## IX. Ce que le with fait vraiment
 
 ![Le yield suspend la dépendance, la route travaille, puis le with ferme la session](assets/deck/m4c07-cycle-session.svg)
@@ -2055,6 +2054,7 @@ def get_session() -> Iterator[Session]:
 - FastAPI appelle la fonction à chaque requête et s'arrête au `yield`.
 - Il reprend une fois la réponse construite : le `with` ferme alors la session.
 - Une exception dans la route passe par le même `with` : ce qui n'est pas validé est annulé.
+<div class="glossaire"><strong>FastAPI</strong> : cadre d'API web pour Python, bâti sur Starlette et Pydantic.</div>
 
 ---
 
@@ -2151,7 +2151,6 @@ import app.models  # noqa: F401 - charge les tables dans les métadonnées
 
 ---
 
-<!-- _footer: "**PRAGMA** : instruction SQLite qui règle un comportement du moteur pour la connexion." -->
 ## XIX. Les cinq angles morts du moteur de test
 
 | Hors de portée | Ce qui passe alors sans erreur |
@@ -2163,6 +2162,7 @@ import app.models  # noqa: F401 - charge les tables dans les métadonnées
 | le changement de moteur | la suite reste verte pendant que le SQL, lui, ne passe plus |
 
 Le taire transforme une suite verte en certificat qu'elle n'a pas signé.
+<div class="glossaire"><strong>PRAGMA</strong> : instruction SQLite qui règle un comportement du moteur pour la connexion.</div>
 
 ---
 
