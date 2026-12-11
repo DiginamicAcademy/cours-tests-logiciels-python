@@ -107,7 +107,7 @@ Le mode mixte permet de suivre la formation en présentiel, à distance ou selon
 
 ## Ressources
 
-Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée indique ce qu'elle apporte et les objectifs pédagogiques qu'elle sert.
+Les chapitres, le TP et son corrigé ci-dessous composent le support du module. Chaque entrée indique ce qu'elle apporte et les objectifs pédagogiques qu'elle sert.
 
 ### Chapitres
 
@@ -126,6 +126,7 @@ Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée
 ### Travaux pratiques
 
 - **TP-02 - Suite de tests de l'API de réservation.** Il transforme deux tests de fumée en une suite qui couvre les règles et les bornes de l'API de réservation, rangée par niveau et accompagnée d'un plan de test, d'un rapport de couverture commenté, d'un cahier de recette, d'une note sur les tests non écrits et d'un branchement sur un service d'intégration continue. Portée : objectifs 1 à 5, réunis dans un rendu unique.
+- **TP-02 - Corrigé.** Il donne la suite de tests complète, fichier par fichier, dans l'ordre où elle se construit, et précise ce que chaque test prouve et ce qu'il ne prouve pas. Portée : objectifs 1 à 5, comme modèle de relecture et de comparaison avec votre propre rendu.
 
 ### Annexe
 
@@ -133,6 +134,6 @@ Les chapitres et le TP ci-dessous composent le support du module. Chaque entrée
 
 ## Mise à jour
 
-- Dernière mise à jour du syllabus : 10 décembre 2026.
-- Version du cours : v0.1.3.
-- Référentiel RNCP consulté le 10 décembre 2026 : https://www.francecompetences.fr/recherche/rncp/37873/
+- Dernière mise à jour du syllabus : 11 décembre 2026.
+- Version du cours : v0.1.5.
+- Référentiel RNCP consulté le 11 décembre 2026 : https://www.francecompetences.fr/recherche/rncp/37873/
