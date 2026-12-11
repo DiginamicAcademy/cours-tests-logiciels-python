@@ -17,7 +17,7 @@ style: |
   table { font-size: 0.85em; }
   section img { max-height: 360px; }
   section pre { font-size: 0.9em; }
-  section .glossaire { position: absolute; left: 60px; right: 60px; bottom: 52px; font-size: 0.66em; color: #c8c4d0; border-top: 1px solid #3a3542; padding-top: 6px; }
+  section .glossaire { position: absolute; left: 150px; right: 90px; bottom: 31px; font-size: 0.6em; line-height: 1.2; color: #c8c4d0; text-align: center; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
@@ -116,8 +116,13 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 client = TestClient(app)
+```
 
+---
 
+## La même route, tenue par une assertion
+
+```python
 def test_reservation_acceptee_sur_une_plage_libre():
     reponse = client.post(
         "/reservations",
@@ -134,6 +139,17 @@ def test_reservation_acceptee_sur_une_plage_libre():
 
 - Il affirme une chose : cette salle, cette plage, cet effectif, la route rend 201.
 - Il n'affirme ni l'enregistrement, ni l'apparition dans `GET /salles/1/reservations`.
+
+<!--
+Dérouler le test comme une commande passée au guichet : un corps, une réponse,
+un code lu.
+Demander ce que ce test ne dit pas, et faire énumérer : ni l'enregistrement, ni
+la liste des réservations, ni l'en-tête de localisation.
+Faire remarquer que le corps de la requête est écrit en clair, et que trois
+tests de ce genre recopieront le même dictionnaire.
+Piège : la réussite ne prouve rien sur la persistance, une réponse peut être
+fabriquée sans écriture.
+-->
 
 ---
 
@@ -186,6 +202,17 @@ if effectif > 1_000_000:
 
 - Si le test de l'effectif trop grand reste vert, il **ne surveille pas** la capacité.
 - La campagne rend alors `4 passed` : les tests qui ont tenu, pas les défauts évités.
+
+<!--
+Montrer la règle écrite, puis la ligne de sabotage qui la remplace, et annoncer
+qu'on la rétablit aussitôt.
+Faire remarquer que tant que le test reste vert avec le sabotage en place, on ne
+sait pas ce qu'il surveille.
+Demander au groupe de prévoir le résultat de la campagne avant de la lancer,
+puis de le comparer : c'est la seule façon de découvrir un test qui ne mord pas.
+Piège : le sabotage et son rétablissement vont dans le même commit, sinon il
+part en production ; et 4 passed compte les tests tenus, pas les défauts évités.
+-->
 
 ---
 
@@ -416,25 +443,21 @@ def test_un_effectif_superieur_a_la_capacite_rend_409(): ...
 
 - La salle de test fixe sa capacité à 20 et porte deux réservations le 3 février 2027.
 
-| Envoi | Attente | Code | Ce qui décide |
-| --- | --- | --- | --- |
-| 11:00 à 12:00, effectif 5 | accepté | 201 | aucune règle ne s'oppose |
-| 10:00 à 11:00, effectif 5 | accepté | 201 | les plages se touchent, sans se recouvrir |
-| 09:30 à 11:00, effectif 5 | refusé | 409 | recouvrement d'une demi-heure |
-| 09:00 à 10:00, effectif 5 | refusé | 409 | doublon exact |
-| 15:00 à 15:30, effectif 5 | refusé | 409 | plage incluse dans une autre |
+| Envoi | Attente | Code | Ce qui décide | Envoi | Attente | Code | Ce qui décide |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 11:00 à 12:00, effectif 5 | accepté | 201 | aucune règle ne s'oppose | 09:00 à 10:00, effectif 5 | refusé | 409 | doublon exact |
+| 10:00 à 11:00, effectif 5 | accepté | 201 | les plages se touchent, sans se recouvrir | 15:00 à 15:30, effectif 5 | refusé | 409 | plage incluse dans une autre |
+| 09:30 à 11:00, effectif 5 | refusé | 409 | recouvrement d'une demi-heure |  |  |  |  |
 
 ---
 
 ## IX. Durée, capacité, existence
 
-| Envoi | Attente | Code | Ce qui décide |
-| --- | --- | --- | --- |
-| 12:00 à 12:00, effectif 5 | refusé | 422 | durée nulle |
-| 13:00 à 12:30, effectif 5 | refusé | 422 | fin antérieure au début |
-| 09:00 à 18:00, effectif 5 | refusé | 422 | au-delà des 8 heures ajoutées |
-| 11:00 à 12:00, effectif 21 | refusé | 409 | effectif au-delà de la capacité |
-| 11:00 à 12:00, salle 99 | refusé | 404 | l'identifiant 99 n'existe pas |
+| Envoi | Attente | Code | Ce qui décide | Envoi | Attente | Code | Ce qui décide |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 12:00 à 12:00, effectif 5 | refusé | 422 | durée nulle | 11:00 à 12:00, effectif 21 | refusé | 409 | effectif au-delà de la capacité |
+| 13:00 à 12:30, effectif 5 | refusé | 422 | fin antérieure au début | 11:00 à 12:00, salle 99 | refusé | 404 | l'identifiant 99 n'existe pas |
+| 09:00 à 18:00, effectif 5 | refusé | 422 | au-delà des 8 heures ajoutées |  |  |  |  |
 
 - Une capacité modifiée invalide deux lignes, et **rien ne le signale**.
 
@@ -483,13 +506,11 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 - Le tarif : 24,00 euros l'heure, moitié de plus le week-end, moins 20 pour cent adhérent.
 - Le tarif réduit plafonne à 15,00 euros l'heure.
 
-| Règle | Adhérent | Tarif réduit | Week-end | Prix horaire |
-| --- | --- | --- | --- | --- |
-| R1 | non | non | non | 24,00 |
-| R2 | non | non | oui | 36,00 |
-| R3 | oui | non | non | 19,20 |
-| R4 | oui | non | oui | 28,80 |
-| R5 | - | oui | - | 15,00 |
+| Règle | Adhérent | Tarif réduit | Week-end | Prix horaire | Règle | Adhérent | Tarif réduit | Week-end | Prix horaire |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 | non | non | non | 24,00 | R4 | oui | non | oui | 28,80 |
+| R2 | non | non | oui | 36,00 | R5 | - | oui | - | 15,00 |
+| R3 | oui | non | non | 19,20 |  |  |  |  |  |
 
 - La fusion de R5 tient à un nombre, le plafond, **pas à l'élégance** de la table.
 
@@ -508,14 +529,11 @@ def se_recouvrent(debut_a, fin_a, debut_b, fin_b) -> bool:
 
 - Six situations, et aucune ne s'invente : chacune se lit dans le modèle déclaré.
 
-| Envoi | Code | Ce que le client apprend |
-| --- | --- | --- |
-| JSON illisible | 422 | échec de décodage, la route n'est pas appelée |
-| champ obligatoire absent | 422 | `["body", "salle_id"]`, l'emplacement du champ |
-| champ en trop | 201 | Pydantic l'ignore : il disparaît sans un mot |
-| type convertible | 201 | la chaîne "12" devient l'entier 12 en mode permissif |
-| `null` sur un champ obligatoire | 422 | refusé, pour une autre raison qu'une absence |
-| chaîne trop longue | 422 | une borne de longueur, donc une classe d'équivalence |
+| Envoi | Code | Ce que le client apprend | Envoi | Code | Ce que le client apprend |
+| --- | --- | --- | --- | --- | --- |
+| JSON illisible | 422 | échec de décodage, la route n'est pas appelée | type convertible | 201 | la chaîne "12" devient l'entier 12 en mode permissif |
+| champ obligatoire absent | 422 | `["body", "salle_id"]`, l'emplacement du champ | `null` sur un champ obligatoire | 422 | refusé, pour une autre raison qu'une absence |
+| champ en trop | 201 | Pydantic l'ignore : il disparaît sans un mot | chaîne trop longue | 422 | une borne de longueur, donc une classe d'équivalence |
 <div class="glossaire"><strong>JSON</strong> : JavaScript Object Notation, format texte à six types de valeur que l'API échange.</div>
 
 ---
@@ -583,17 +601,26 @@ def chevauche(
 - Le nom de la fonction ne le dit pas, et c'est une décision de borne.
 - Cette décision ne se relit qu'au test qui la fixe.
 
+<!--
+Montrer la fonction seule, sans route et sans base, et demander au groupe où la
+règle de chevauchement est écrite dans le projet.
+Faire remarquer que la comparaison est stricte : deux plages qui se touchent ne
+se recouvrent pas, et c'est une décision de borne, pas un détail de syntaxe.
+Demander quel test fixe cette décision, et pourquoi le nom de la fonction ne
+suffit pas à la décrire.
+Piège : déplacer cette fonction dans la route ferait passer la règle du côté du
+transport, où elle ne se testerait plus au même prix.
+-->
+
 ---
 
 ## II. Ce que chaque cible laisse réel
 
-| Cible | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise |
-| --- | --- | --- | --- |
-| unitaire | la fonction et ses types | base, réseau, horloge, client | la fonction, une branche |
-| intégration | le code et une base SQLite | le client, le réseau | la requête, la contrainte |
-| API | l'application, la validation, une base de test | le client extérieur | la route et son contrat |
-| système | l'application déployée, sa configuration | l'utilisateur | le déploiement, le câblage, les migrations |
-| bout en bout | toute la chaîne, le client compris | rien | le parcours, sans dire où |
+| Cible | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise | Cible | Ce qui est réel | Ce qui est remplacé | Ce qu'un échec localise |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| unitaire | la fonction et ses types | base, réseau, horloge, client | la fonction, une branche | système | l'application déployée, sa configuration | l'utilisateur | le déploiement, le câblage, les migrations |
+| intégration | le code et une base SQLite | le client, le réseau | la requête, la contrainte | bout en bout | toute la chaîne, le client compris | rien | le parcours, sans dire où |
+| API | l'application, la validation, une base de test | le client extérieur | la route et son contrat |  |  |  |  |
 
 Un niveau se définit par ce qu'il laisse réel, pas par ce qu'il vérifie. Unitaire, intégration et bout en bout comptent le réel engagé ; API et système disent ce que le test traverse.
 
@@ -624,6 +651,16 @@ def test_deux_plages_qui_se_touchent_ne_se_chevauchent_pas() -> None:
 - Il échoue pour **une seule raison possible** : la comparaison a changé.
 - Aucune base, aucune variable, aucun port ne peut en être la cause.
 
+<!--
+Montrer un test qui n'ouvre rien : ni base, ni client, ni variable de module.
+Faire remarquer que l'échec ne peut venir que de la comparaison elle-même, ce
+qui rend le diagnostic immédiat.
+Demander au groupe ce que ce test ne dirait plus s'il fallait une fixture pour
+l'écrire, et laisser constater le prix d'un niveau choisi trop haut.
+Piège : la borne du milieu, dix heures contre dix heures, se lit mal ; faire
+verbaliser que les deux plages se touchent exactement et que le strict tranche.
+-->
+
 ---
 
 ## IV. L'intégration affirme la contrainte
@@ -643,7 +680,24 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
     salle = Salle(nom="Arago", capacite=8)
     session.add(salle)
     session.commit()
+```
 
+<!--
+Montrer la mise en place avant la démonstration : une salle neuve, puis sa
+validation, avant toute réservation.
+Faire remarquer que la session arrive en paramètre et vient d'une fixture, jamais
+d'un appel direct au moteur.
+Demander pourquoi la salle est créée avant la réservation, et laisser répondre :
+la clé étrangère exige une ligne qui existe déjà.
+Piège : sur une base non vide, la première réservation peut déjà violer une
+contrainte, et le test échoue pour une autre raison que celle qu'il annonce.
+-->
+
+---
+
+## La première réservation, celle qui doit passer
+
+```python
     session.add(
         Reservation(
             salle_id=salle.id,
@@ -654,7 +708,24 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
         )
     )
     session.commit()
+```
 
+<!--
+Montrer la première réservation écrite avec la session de test, puis sa
+validation.
+Faire remarquer que la plage est choisie pour laisser la place à la seconde, et
+que cet espacement est une intention, pas un hasard.
+Demander ce qui se passerait si cette réservation échouait, et faire répondre :
+le test n'atteindrait jamais le refus qu'il annonce.
+Piège : une mise en place non vérifiée rend le test de refus muet sur ses propres
+conditions.
+-->
+
+---
+
+## La même plage, une autre fin, et le refus attendu
+
+```python
     session.add(
         Reservation(
             salle_id=salle.id,
@@ -668,6 +739,17 @@ def test_la_base_refuse_deux_reservations_au_meme_debut(session) -> None:
         session.commit()
 ```
 <div class="glossaire"><strong>pytest</strong> : outil de test Python : il découvre les fichiers test_*.py et exécute leurs fonctions.</div>
+
+<!--
+Le formateur rejoue le même début de plage avec une autre fin, puis attend le
+refus de la base.
+Faire remarquer que ce n'est pas la route qui refuse mais la contrainte écrite
+dans le schéma : le test situe le refus à son endroit.
+Demander ce que prouverait ce test si la contrainte n'existait pas, et faire
+constater que rien ne serait levé.
+Piège : sans contrainte d'unicité posée explicitement, les deux lignes passent,
+et le test reste vert pour une mauvaise raison.
+-->
 
 ---
 
@@ -702,6 +784,17 @@ def test_une_plage_deja_prise_rend_409(client) -> None:
 ```
 
 Le chevauchement partiel ne se prouve **qu'ici**, sur la route.
+
+<!--
+Dérouler le test comme un client extérieur : créer une salle, poser une
+réservation, rejouer le même corps.
+Faire remarquer que la seconde requête réutilise le dictionnaire de la première,
+ce qui rend le recouvrement exact et non supposé.
+Demander au groupe pourquoi ce test ne peut pas s'écrire en unitaire, et faire
+répondre : le recouvrement naît du passage par la route et par la base.
+Piège : si le premier appel n'est pas vérifié à 201, un échec du premier envoi
+ferait passer le 409 pour la bonne raison.
+-->
 
 ---
 
@@ -950,6 +1043,17 @@ def verifie_capacite_nulle():
 
 `python -m pytest` rend `1 passed`, avec deux fonctions dans le fichier.
 
+<!--
+Montrer le fichier, puis le résultat de la collecte : une seule fonction
+retenue sur les deux écrites.
+Faire remarquer le nom de la seconde, qui commence par vérifie, et rappeler que
+pytest ne collecte que le préfixe test.
+Demander au groupe comment détecter ce genre de trou dans une suite qui passe,
+et mener vers la couverture plutôt que vers la relecture.
+Piège : une fonction d'aide nommée test est collectée et exécutée ; le nom se
+choisit en fonction de la collecte, pas du goût.
+-->
+
 ---
 
 ## III. Ce qui est ignoré en silence
@@ -1007,6 +1111,17 @@ def test_creation_salle_rend_la_salle_creee():
 
 - Deux tests, deux créations : le prix, payé une fois dans une préparation partagée.
 
+<!--
+Montrer les deux tests côte à côte et demander combien de propriétés le premier
+énonce.
+Faire remarquer que le premier échec masque les suivants : un nom qui annonce
+trois choses ne localise aucune des trois.
+Demander ce que coûte la deuxième création de salle, et laisser constater deux
+requêtes là où une préparation partagée suffirait.
+Piège : le nom du test est le premier message d'échec qu'on lira ; un nom large
+fabrique un diagnostic faux.
+-->
+
 ---
 
 ## VII. Ce que l'échec affiche
@@ -1052,6 +1167,17 @@ def test_fin_avant_debut_refusee():
     with pytest.raises(ValidationError):
         ReservationCreate(**CORPS)
 ```
+
+<!--
+Montrer le renversement : le test passe quand l'exception tombe, et échoue quand
+rien ne tombe.
+Faire remarquer que ce mécanisme ne vaut que pour une exception levée par le
+code appelé, jamais pour un code de statut rendu par une route.
+Demander au groupe comment un 404 s'observe, et faire répondre par le code de
+la réponse, lu et comparé.
+Piège : écrire un raises autour d'un appel qui rend une réponse ne lève jamais ;
+le test échoue alors pour une raison incompréhensible au premier abord.
+-->
 
 ---
 
@@ -1111,6 +1237,16 @@ def client() -> TestClient:
 - Un `client = TestClient(app)` en tête de fichier serait construit à l'import.
 <div class="glossaire"><strong>fixture</strong> : préparation réutilisable qu'un test reçoit en paramètre ; pytest l'ouvre avant et la libère après.</div>
 
+<!--
+Montrer le fichier conftest et faire remarquer qu'aucun test ne l'importe.
+Demander comment un test obtient le client, et faire nommer le paramètre :
+l'injection se fait par le nom, pas par un import.
+Faire remarquer que la fixture est appelée à chaque test, donc l'objet est neuf,
+là où une construction en tête de fichier serait faite une fois pour toutes.
+Piège : le conftest ne vaut que pour son dossier et ses sous-dossiers ; un test
+placé ailleurs ne le voit pas et échoue sur un nom introuvable.
+-->
+
 ---
 
 ## XIV. Ce qui monte, ce qui reste
@@ -1140,17 +1276,26 @@ markers = [
 
 > Une option tapée à la main n'existe **que pour la personne qui l'a tapée**.
 
+<!--
+Montrer le fichier de réglage et faire nommer ce que chaque clé évite de
+retaper.
+Demander au groupe ce qui se passe pour un collègue qui clone le dépôt sans
+connaître les options, et faire répondre : il obtient les mêmes règles.
+Faire remarquer que transformer les avertissements en erreurs rend visible ce
+qui était ignoré jusqu'ici, et que la première campagne peut rougir.
+Piège : addopts s'applique à toute campagne lancée depuis ce dossier, y compris
+en intégration continue ; une option ajoutée ici s'impose à tous.
+-->
+
 ---
 
 ## XVI. Ce que chaque réglage change
 
-| Réglage | Effet |
-| --- | --- |
-| `testpaths` | la collecte démarre dans `tests/` ; ailleurs, plus rien n'est vu |
-| `pythonpath` | la racine entre dans le chemin d'import, même lancé par un autre outil |
-| `addopts` | `-ra` et `--strict-markers` à chaque campagne |
-| `filterwarnings` | un avertissement devient un échec |
-| `markers` | chaque marqueur déclaré et son sens |
+| Réglage | Effet | Réglage | Effet |
+| --- | --- | --- | --- |
+| `testpaths` | la collecte démarre dans `tests/` ; ailleurs, plus rien n'est vu | `filterwarnings` | un avertissement devient un échec |
+| `pythonpath` | la racine entre dans le chemin d'import, même lancé par un autre outil | `markers` | chaque marqueur déclaré et son sens |
+| `addopts` | `-ra` et `--strict-markers` à chaque campagne |  |  |
 
 Ces règles valent pour toute campagne lancée depuis ce dossier, y compris l'intégration continue.
 
@@ -1201,6 +1346,17 @@ def test_capacite_refusee(capacite):
 - Le rapport affiche `test_capacite_refusee[capacite nulle]`.
 - `marks=` marque un seul cas, sans marquer les autres.
 
+<!--
+Montrer le décorateur, lancer la campagne, puis faire lire les identifiants
+dans le rapport.
+Demander ce que donnerait le même cas sans nom, et faire constater la valeur
+brute entre crochets, illisible sur un tuple.
+Faire remarquer que pytest.param nomme à côté de la valeur, là où une liste ids
+se décale au premier ajout.
+Piège : un identifiant en double, ou une liste ids plus courte que les valeurs,
+corrompt la lecture du rapport sans produire d'erreur.
+-->
+
 ---
 
 ## XX. Le paramétrage a une limite
@@ -1229,6 +1385,17 @@ def test_creation_puis_annulation_libere_la_plage(client):
 - Un marqueur **ne change pas l'exécution**, il rend le test sélectionnable.
 - Le dossier range par niveau, le marqueur dit ce que le test coûte.
 - Un marqueur vaut pour une fonction, une classe, ou un fichier par `pytestmark`.
+
+<!--
+Montrer les deux marqueurs et faire remarquer que rien ne change à l'exécution :
+l'affichage est identique.
+Demander ce qu'apporte l'étiquette si elle ne change pas le comportement, et
+faire nommer la sélection : lancer les rapides avant de pousser.
+Faire remarquer que le dossier range et que le marqueur dit ce que le test
+coûte : deux informations différentes, sur deux plans différents.
+Piège : un marqueur non déclaré passe sans bruit tant que la campagne ne le
+sélectionne pas ; le mode strict est ce qui le rend visible.
+-->
 
 ---
 
@@ -1311,6 +1478,17 @@ def salle(client):
 
 `client` est la fixture du socle, branchée sur une base vide ; la section V la relit en entier.
 
+<!--
+Montrer la fixture comme une fonction ordinaire qui rend un objet, le
+décorateur étant la seule différence.
+Demander qui appelle cette fonction, et laisser constater que personne : c'est
+pytest qui l'ouvre avant le test et la libère après.
+Faire remarquer que la fixture demande client, donc les dépendances se
+construisent dans l'ordre du graphe, pas dans l'ordre du fichier.
+Piège : une assertion dans une fixture échoue comme une erreur de préparation et
+non comme un échec de test ; le rapport se lit autrement.
+-->
+
 ---
 
 ## IV. Ce que la fixture promet au test qui la nomme
@@ -1341,6 +1519,17 @@ def test_reservation_enregistree(client, salle):
 ```
 
 Une fixture peut en demander une autre : `salle` reçoit `client`, et la construction suit les dépendances.
+
+<!--
+Montrer le test débarrassé de la création de salle, et le comparer à celui du
+chapitre précédent.
+Faire remarquer que le nom salle arrive en paramètre au même titre que client,
+sans aucun import.
+Demander ce qui se passe si deux tests demandent la salle et qu'un seul la
+modifie, et faire nommer la portée par défaut.
+Piège : une fixture de portée par défaut rend un objet neuf à chaque test ; la
+partager fait dépendre la suite de l'ordre d'exécution.
+-->
 
 ---
 
@@ -1445,6 +1634,17 @@ def reservation_valide(salle_id: int, **surcharges: object) -> dict[str, object]
 
 La fixture sert ce qui est toujours identique, la fabrique ce qui varie d'un cas à l'autre.
 
+<!--
+Montrer la fabrique comme une fonction qui rend un corps valide, avec des
+surcharges en argument.
+Faire remarquer que le corps par défaut n'est écrit qu'une fois, et que chaque
+test ne dit plus que ce qui l'intéresse.
+Demander ce qui se passe quand le contrat gagne un champ obligatoire, et faire
+constater que la fabrique est le seul endroit à corriger.
+Piège : la surcharge accepte n'importe quel nom de champ, une faute de frappe
+passe donc sans erreur ; faire relire les noms au moment du test.
+-->
+
 ---
 
 ## XV. Ce qui dépend d'une autre ligne reste obligatoire
@@ -1477,6 +1677,17 @@ def creer_salle(client):
 ```
 
 La fixture rend une fonction : le test décide combien de fois il l'appelle et avec quoi.
+
+<!--
+Montrer la fixture qui ne rend pas une salle mais une fonction, et demander
+pourquoi.
+Faire remarquer que le test décide ainsi combien de salles il crée et avec
+quelles surcharges.
+Demander ce qui se passerait si la fixture créait la salle elle-même, et faire
+constater qu'un test de refus n'aurait plus sa place.
+Piège : l'assertion posée dans la fabrique fait échouer le test appelant, et
+l'échec est attribué à ce test, pas à la fabrique.
+-->
 
 ---
 
@@ -1541,16 +1752,32 @@ MOTEUR = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
+```
 
+Le moteur reste une seule connexion partagée : **sans `StaticPool`, une base en mémoire rouverte serait vide**.
+<div class="glossaire"><strong>SQLModel</strong> : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy.</div>
 
+<!--
+Montrer un moteur sqlite en mémoire, et faire nommer ce que la mémoire
+implique : aucune trace sur disque, tout disparaît à la fin.
+Demander pourquoi le pool statique est indispensable ici, et faire répondre :
+sans lui, chaque connexion ouvre une base neuve, donc vide.
+Faire remarquer que le réglage de fil est propre à sqlite, et n'est pas une
+précaution générale à recopier partout.
+Piège : une base en mémoire sans pool partagé donne des tables absentes et des
+erreurs introuvables ; c'est le piège classique de ce montage.
+-->
+
+---
+
+## La dépendance qui rend la session de test
+
+```python
 def _session_de_test():
     """Dépendance de session branchée sur la base de test."""
     with Session(MOTEUR) as session:
         yield session
 ```
-
-Le moteur reste une seule connexion partagée : **sans `StaticPool`, une base en mémoire rouverte serait vide**.
-<div class="glossaire"><strong>SQLModel</strong> : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy.</div>
 
 ---
 
@@ -1569,6 +1796,18 @@ def client():
 ```
 
 `clear()` n'est pas décoratif : `app` est unique dans le processus, et le remplacement survivrait au test.
+
+<!--
+Montrer la fixture client en entier : création du schéma, remplacement de la
+dépendance, yield, puis nettoyage.
+Faire remarquer l'ordre : le remplacement est posé avant le yield, donc avant le
+premier test qui s'en servira.
+Demander ce qui resterait si le nettoyage du remplacement disparaissait, et
+faire répondre : un remplacement qui survit à la fin du test, l'application
+étant unique dans le processus.
+Piège : l'ordre des deux nettoyages compte ; retirer les tables avant de rendre
+la main laisse la suite sur une base vide sans le dire.
+-->
 
 ---
 
@@ -1595,6 +1834,17 @@ def moteur_sur_fichier(tmp_path):
 ```
 
 Deux tests écrivent dans deux fichiers distincts, et le fichier reste là pour être inspecté après coup.
+
+<!--
+Montrer tmp_path arrive en paramètre comme une fixture ordinaire, sans aucun
+import.
+Demander ce que ce répertoire a de particulier, et faire répondre : un par test,
+et il reste sur disque pour l'inspection après la campagne.
+Faire remarquer que la base sur fichier ouvre ce que la base en mémoire
+interdit : deux connexions, un verrou, une persistance.
+Piège : une url sqlite construite à la main avec un chemin absolu casse sur un
+autre système ; passer par l'objet de chemin évite le problème.
+-->
 
 ---
 
@@ -1641,13 +1891,11 @@ Isoler une dépendance lente, instable ou absente, et mesurer ce que le remplace
 
 Une doublure prend la place d'un collaborateur le temps d'un test. Ce qui les sépare est **ce qu'elles rendent au test**.
 
-| Doublure | Ce qu'elle rend au test | Dans le socle |
-| --- | --- | --- |
-| bouchon factice | rien, elle remplit une place | une session jamais lue |
-| bouchon | une valeur fixée d'avance | une horloge figée à neuf heures |
-| faux | un comportement complet, en plus simple | `EnvoiEnregistre` |
-| espion | la trace des appels, puis l'original | un enrobage qui note |
-| simulacre | un verdict sur l'interaction | `MagicMock` et ses assertions |
+| Doublure | Ce qu'elle rend au test | Dans le socle | Doublure | Ce qu'elle rend au test | Dans le socle |
+| --- | --- | --- | --- | --- | --- |
+| bouchon factice | rien, elle remplit une place | une session jamais lue | espion | la trace des appels, puis l'original | un enrobage qui note |
+| bouchon | une valeur fixée d'avance | une horloge figée à neuf heures | simulacre | un verdict sur l'interaction | `MagicMock` et ses assertions |
+| faux | un comportement complet, en plus simple | `EnvoiEnregistre` |  |  |  |
 
 ---
 
@@ -1722,6 +1970,17 @@ def test_annulation_refusee_apres_le_debut(client, salle, monkeypatch):
 
 - Le temps se fige des deux côtés, la donnée et l'horloge.
 
+<!--
+Montrer les deux côtés figés : la donnée qui porte une heure, et l'horloge qui
+en porte une autre.
+Demander ce que le test dirait si seule la donnée était figée, et faire
+constater qu'il dépendrait du jour où on le lance.
+Faire remarquer que le remplacement vise la fonction dans son module d'origine,
+et non le module appelant, ce qui est la source d'erreur habituelle.
+Piège : un test vert le vendredi et rouge le lundi coûte plus cher qu'un test
+absent ; figer l'horloge est la seule sortie.
+-->
+
 ---
 
 ## VIII. Le décalage ne survit pas au stockage
@@ -1761,6 +2020,16 @@ def service_par_defaut() -> ServiceNotification:
 
 - Le vrai service est une dataclass gelée : `httpx.post`, un délai, `raise_for_status()`.
 
+<!--
+Montrer le Protocol comme la liste de ce que la route attend, et rien de plus.
+Faire remarquer que le service par défaut est une fonction et non un objet, ce
+qui permet de remplacer le service au moment de l'appel.
+Demander pourquoi l'interface ne mentionne ni adresse ni délai, et faire
+répondre : ce sont des détails d'implémentation, pas de contrat.
+Piège : élargir l'interface à tout ce que le vrai service sait faire ramène la
+dépendance dans les tests.
+-->
+
 ---
 
 ## XI. Le faux service
@@ -1778,6 +2047,16 @@ class EnvoiEnregistre:
 ```
 
 - Il tient l'interface entière, et retient au lieu d'envoyer.
+
+<!--
+Montrer le faux service comme une classe courte qui tient la même interface.
+Faire remarquer qu'il retient au lieu d'envoyer, et que c'est tout ce dont les
+assertions ont besoin.
+Demander ce que le test peut affirmer de plus, et faire nommer la liste des
+appels avec leurs arguments.
+Piège : un faux qui n'implémente pas toute l'interface casse au premier usage
+d'une autre route, et l'erreur apparaît loin de sa cause.
+-->
 
 ---
 
@@ -1808,6 +2087,17 @@ def test_adaptateur_http_envoie_le_corps_attendu():
 
 - L'adresse visée et le corps envoyé sont ce qu'on vérifie, et rien ne sort sur le réseau.
 
+<!--
+Montrer le remplacement posé sur la fonction http dans le module de production,
+pas dans le module de test.
+Demander pourquoi la cible est nommée par son chemin complet, et faire répondre :
+c'est l'emplacement où le nom est cherché qui compte, pas celui d'où il vient.
+Faire remarquer que l'adresse et le corps sont vérifiés, et que rien ne sort sur
+le réseau.
+Piège : remplacer la fonction globalement réussit mais ne prouve rien sur le
+module appelé ; la cible doit être celle que le code utilise.
+-->
+
 ---
 
 ## XIV. Ce qu'on affirme d'un appel
@@ -1832,8 +2122,24 @@ CHARGE = {  # corps de réservation valide, privé de l'identifiant de salle
     "demandeur": "Camille",
     "effectif": 4,
 }
+```
 
+<!--
+Montrer le corps de référence, écrit une fois, et faire remarquer qu'il ne
+porte pas d'identifiant de salle.
+Demander pourquoi cet identifiant manque, et laisser répondre : c'est la fixture
+qui le fournit, la salle n'existe qu'à l'exécution.
+Faire remarquer que le même corps sert à plusieurs tests, ce qui évite trois
+copies qui divergent.
+Piège : ajouter un champ obligatoire au contrat sans toucher à ce corps fait
+échouer tous les tests d'un coup, et c'est le comportement voulu.
+-->
 
+---
+
+## Le même cas, du faux service à l'assertion
+
+```python
 def test_reservation_notifiee(client, salle, monkeypatch):
     envoi = EnvoiEnregistre()
     monkeypatch.setattr(notification, "service_par_defaut", lambda: envoi)
@@ -1845,6 +2151,17 @@ def test_reservation_notifiee(client, salle, monkeypatch):
     assert demandeur == "Camille"
     assert str(reponse.json()["id"]) in message
 ```
+
+<!--
+Montrer le test qui remplace le service, déclenche la route, puis affirme sur
+les appels enregistrés.
+Faire remarquer que le remplacement vise le nom dans son module, et que la
+lambda rend un objet neuf à chaque appel.
+Demander ce qui serait affirmé avec un simulacre à la place, et faire nommer la
+différence : le simulacre affirme l'interaction, ici on affirme le contenu.
+Piège : la longueur est affirmée avant le contenu ; l'échec de longueur masque
+alors un contenu faux.
+-->
 
 ---
 
@@ -1941,6 +2258,16 @@ def reservations_de_la_salle(session: Session, salle_id: int) -> list[Reservatio
 - La session arrive en paramètre : c'est elle qui décide du niveau du test.
 - Une route ajoute la validation du corps et le code de statut, et se juge côté client.
 
+<!--
+Montrer la signature et faire remarquer qu'elle porte la session en paramètre.
+Demander ce que cela change pour le test, et faire répondre : le test choisit la
+base, donc il choisit le niveau réel engagé.
+Faire remarquer que la fonction ne connaît ni route ni validation, ce qui la
+rend testable sans client.
+Piège : une fonction qui ouvre sa propre session rend le test dépendant de la
+configuration, et le niveau annoncé devient flou.
+-->
+
 ---
 
 ## III. Ce que la doublure laisse intact
@@ -1999,6 +2326,16 @@ def session() -> Iterator[Session]:
 - Elle ne suppose rien du code traversé.
 - Une seule stratégie pour toute la suite : deux familles qui cohabitent se contredisent.
 
+<!--
+Montrer la remise à zéro, puis faire nommer ce qu'elle coûte à chaque test.
+Demander ce qui se passerait si un test laissait une ligne, et faire constater
+que le suivant ne pourrait pas le voir.
+Faire remarquer qu'une seule stratégie doit tenir pour toute la suite, sans quoi
+deux familles se contredisent.
+Piège : la reconstruction du schéma est lente sur une grosse suite ; la
+transaction par test est l'autre voie, et les deux ne se mélangent pas.
+-->
+
 ---
 
 ## VII. La transaction par test ne s'annule pas toute seule
@@ -2033,6 +2370,17 @@ def get_session() -> Iterator[Session]:
 ```
 
 - Le moteur porte `check_same_thread=False` : SQLite refuse sinon un objet d'un autre fil.
+
+<!--
+Montrer la dépendance comme un générateur, et faire remarquer que le bloc
+contextuel porte la durée de vie.
+Demander ce qui ferme la session, et faire répondre : la fin de la requête, pas
+la fin du test.
+Faire remarquer que ce point d'entrée unique est ce qui rend le remplacement
+possible sans toucher au code des routes.
+Piège : une session gardée pour plusieurs requêtes porte un état de cache, et le
+test lit alors ce qu'une requête précédente a laissé.
+-->
 
 ---
 
@@ -2072,6 +2420,17 @@ def client(session: Session) -> Iterator[TestClient]:
     yield TestClient(app)
     app.dependency_overrides.clear()
 ```
+
+<!--
+Montrer le dictionnaire de remplacement : sa clé est l'objet d'origine, sa
+valeur la nouvelle dépendance.
+Demander ce que le nettoyage protège, et faire répondre : les tests suivants,
+puisque l'application est unique dans le processus.
+Faire remarquer que la fixture interne rend la session déjà ouverte, ce qui
+permet d'affirmer sur la base après l'appel.
+Piège : un remplacement posé sans nettoyage reste pour tous les tests suivants,
+et l'ordre d'exécution devient significatif.
+-->
 
 ---
 
@@ -2142,13 +2501,11 @@ import app.models  # noqa: F401 - charge les tables dans les métadonnées
 
 ## XIX. Les cinq angles morts du moteur de test
 
-| Hors de portée | Ce qui passe alors sans erreur |
-| --- | --- |
-| le schéma réel | `create_all` construit depuis les classes : une migration oubliée ne se voit pas |
-| les clés étrangères | sans `PRAGMA foreign_keys = ON`, une réservation orpheline passe |
-| le verrou, l'accès concurrent | une connexion, un fil : deux écritures simultanées jamais jouées |
-| le fichier | ni verrou, ni écriture sur disque, ni perte au mauvais moment |
-| le changement de moteur | la suite reste verte pendant que le SQL, lui, ne passe plus |
+| Hors de portée | Ce qui passe alors sans erreur | Hors de portée | Ce qui passe alors sans erreur |
+| --- | --- | --- | --- |
+| le schéma réel | `create_all` construit depuis les classes : une migration oubliée ne se voit pas | le fichier | ni verrou, ni écriture sur disque, ni perte au mauvais moment |
+| les clés étrangères | sans `PRAGMA foreign_keys = ON`, une réservation orpheline passe | le changement de moteur | la suite reste verte pendant que le SQL, lui, ne passe plus |
+| le verrou, l'accès concurrent | une connexion, un fil : deux écritures simultanées jamais jouées |  |  |
 
 Le taire transforme une suite verte en **certificat qu'elle n'a pas signé**.
 <div class="glossaire"><strong>PRAGMA</strong> : instruction SQLite qui règle un comportement du moteur pour la connexion.</div>
@@ -2170,6 +2527,17 @@ elle ne connaît ni verrou, ni accès concurrent, ni deux connexions indépendan
 
 - Cinq lignes, que le prochain lecteur du `conftest.py` ouvrira en premier.
 - Chacun sait alors ce qui a été vérifié, au lieu de croire que le schéma l'a été.
+
+<!--
+Montrer la docstring du conftest et faire lire ce qu'elle énumère : ce que la
+base de test ne prouve pas.
+Demander à qui ce texte s'adresse, et faire répondre : au prochain lecteur,
+souvent soi-même six mois plus tard.
+Faire remarquer que ces limites sont écrites une fois, là où elles seront lues
+en premier.
+Piège : une limite notée seulement dans un ticket se perd ; écrite en tête du
+fichier, elle voyage avec le code.
+-->
 
 ---
 
@@ -2197,14 +2565,11 @@ Ce qu'un client a le droit d'attendre d'une route, affirmé depuis l'extérieur 
 
 - Deux ressources, six routes, aucune ressource intermédiaire.
 
-| Méthode | Chemin | Succès | Refus |
-| --- | --- | --- | --- |
-| `GET` | `/salles` | 200 | - |
-| `POST` | `/salles` | 201 + `Location` | 422 |
-| `GET` | `/salles/{salle_id}/reservations` | 200 | 404 |
-| `POST` | `/reservations` | 201 + `Location` | 404, 409, 422 |
-| `GET` | `/reservations/{reservation_id}` | 200 | 404 |
-| `DELETE` | `/reservations/{reservation_id}` | 204 | 404, 409 |
+| Méthode | Chemin | Succès | Refus | Méthode | Chemin | Succès | Refus |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET` | `/salles` | 200 | - | `POST` | `/reservations` | 201 + `Location` | 404, 409, 422 |
+| `POST` | `/salles` | 201 + `Location` | 422 | `GET` | `/reservations/{reservation_id}` | 200 | 404 |
+| `GET` | `/salles/{salle_id}/reservations` | 200 | 404 | `DELETE` | `/reservations/{reservation_id}` | 204 | 404, 409 |
 
 - Une salle s'écrit `nom` et `capacite` ; une réservation, cinq champs.
 
@@ -2212,13 +2577,11 @@ Ce qu'un client a le droit d'attendre d'une route, affirmé depuis l'extérieur 
 
 ## II. Ce qui tient au contrat, ce qui change
 
-| Tient au contrat | Change sans prévenir |
-| --- | --- |
-| la méthode et le chemin exacts | le nom de la fonction de route |
-| le code de statut et sa famille | l'ordre des clauses dans le code |
-| l'en-tête `Location` sur un 201 | l'identifiant attribué à la ressource |
-| le jeu de champs et le type de chacun | la formulation des messages |
-| le code métier d'un refus | l'ordre des lignes d'une collection |
+| Tient au contrat | Change sans prévenir | Tient au contrat | Change sans prévenir |
+| --- | --- | --- | --- |
+| la méthode et le chemin exacts | le nom de la fonction de route | le jeu de champs et le type de chacun | la formulation des messages |
+| le code de statut et sa famille | l'ordre des clauses dans le code | le code métier d'un refus | l'ordre des lignes d'une collection |
+| l'en-tête `Location` sur un 201 | l'identifiant attribué à la ressource |  |  |
 
 - Un test de contrat affirme la colonne de gauche, **jamais celle de droite**.
 - Sans tri promis, une assertion sur l'ordre casse au premier changement d'index.
@@ -2246,6 +2609,16 @@ def test_reservation_creee_repond_201(client, salle):
 
 - Renommer `debut` dans la réponse le laisse vert : **il n'a jamais lu le corps**.
 
+<!--
+Montrer le corps de référence et le test minimal qui l'envoie.
+Demander ce que ce test affirme, et faire nommer la seule chose : un code de
+statut.
+Faire remarquer que renommer un champ dans la réponse le laisse vert, puisque le
+corps n'est jamais lu.
+Piège : un test qui n'ouvre pas la réponse ne distingue pas une route correcte
+d'une route qui rend un corps vide avec le bon code.
+-->
+
 ---
 
 ## IV. Affirmer l'ensemble des clés
@@ -2262,6 +2635,17 @@ def test_reservation_creee_rend_son_contrat(client, salle):
 
 - L'égalité d'ensembles attrape le renommage, la disparition et l'apparition d'un champ.
 - Un contrat qui s'élargit est une décision : elle se prend en modifiant l'assertion.
+
+<!--
+Montrer l'égalité d'ensembles et faire remarquer qu'elle attrape trois défauts
+d'un coup : renommage, disparition, apparition.
+Demander pourquoi un sous-ensemble ne suffirait pas, et faire répondre : un
+champ en trop passerait sans bruit.
+Faire remarquer que l'en-tête de localisation est vérifié en cohérence avec
+l'identifiant rendu, pas contre une valeur fixe.
+Piège : un contrat qui s'élargit est une décision ; l'assertion se modifie
+exprès, elle ne se relâche jamais pour faire passer la suite.
+-->
 
 ---
 
@@ -2302,6 +2686,17 @@ def test_annulation_rend_204_sans_corps(client, salle):
 - `reponse.content` est la réponse brute : un corps ajouté par confort échoue ici.
 - Jamais de `.json()` sur un 204 : **le message parle de JSON, le défaut est le test**.
 
+<!--
+Montrer le 204 et faire remarquer que ce code signifie une absence de corps,
+pas un corps vide par accident.
+Demander ce qu'affirme le test quand il lit le contenu brut, et faire répondre
+que rien n'a été ajouté pour faire joli.
+Faire remarquer que l'ordre compte : l'annulation doit être possible, donc la
+plage doit être à venir.
+Piège : appeler la lecture json sur cette réponse lève une erreur de décodage
+dont le message parle de JSON alors que le défaut est dans le test.
+-->
+
 ---
 
 ## VIII. Trois refus, trois décisions
@@ -2336,6 +2731,17 @@ def test_plage_deja_prise_rend_409(client, salle):
 ```
 
 - Un test de `409` qui ne construit pas cet état **mesure autre chose que ce qu'il annonce**.
+
+<!--
+Montrer que le 409 se construit : une première réservation acceptée, puis une
+seconde qui recouvre la première.
+Demander ce qui manquerait si la première n'était pas vérifiée à 201, et faire
+répondre : le refus pourrait venir d'autre chose, et le test mentirait.
+Faire remarquer que le corps du refus est lu, code métier et message, et non
+seulement le statut.
+Piège : un test de 409 qui ne construit pas cet état mesure autre chose que ce
+qu'il annonce ; l'échec le dira, mais tard.
+-->
 
 ---
 
@@ -2459,6 +2865,17 @@ class ServiceIndisponible(ErreurMetier):
 - L'exception passe par `ErreurMetier` : le gestionnaire enregistré une fois rend le corps.
 - Ce service ne sait rien du transport, et n'a pas à le savoir.
 
+<!--
+Montrer l'exception métier comme une classe courte, deux attributs et rien
+d'autre.
+Demander qui traduit le statut en réponse, et faire répondre : le gestionnaire
+enregistré une fois, pas la route.
+Faire remarquer que la classe ne connaît ni requête ni réponse, ce qui la rend
+testable sans client.
+Piège : hériter directement d'une exception du transport fait dépendre le
+service de son cadre, et la même erreur ne se réutilise plus ailleurs.
+-->
+
 ---
 
 ## XX. Pourquoi `502` et pas `500`
@@ -2488,6 +2905,17 @@ class DisponibiliteSalle(BaseModel):
 - La validation tient en un appel, `DisponibiliteSalle.model_validate(charge)`.
 - Un champ manquant lève une erreur avant que votre code ne lise quoi que ce soit.
 
+<!--
+Montrer le modèle comme une description de la forme attendue, sans aucun code
+de traitement.
+Demander ce qui se passe quand le service tiers rend un champ en moins, et faire
+répondre : la construction lève, avant toute lecture.
+Faire remarquer que la validation tient en un appel, après quoi le reste du code
+peut supposer la forme.
+Piège : valider après avoir lu les champs revient à ne pas valider ; l'ordre de
+ces deux gestes est tout le sujet.
+-->
+
 ---
 
 ## XXII. Nommer les champs fautifs
@@ -2509,6 +2937,16 @@ def lire_disponibilite(charge: dict) -> DisponibiliteSalle:
 
 - Le message nomme les champs manquants : un refus exploitable, pas un refus décoratif.
 
+<!--
+Montrer la conversion de l'erreur de validation en exception métier, et faire
+remarquer que le message nomme les champs fautifs.
+Demander pourquoi ce message compte, et faire répondre : sans lui l'incident se
+diagnostique à l'aveugle, chez le client.
+Faire remarquer la clause qui conserve la cause dans la trace.
+Piège : joindre les champs sans troncature produit un message énorme sur une
+charge très fausse ; le message sert au diagnostic, pas au contrat.
+-->
+
 ---
 
 ## XXIII. Le test porte sur l'adaptateur
@@ -2526,6 +2964,16 @@ def test_charge_tronquee_est_refusee_en_502():
 - Aucune route du contrat ne l'appelle : on vérifie le contrat là où il est écrit.
 - La phrase n'est pas affirmée : le message sert au diagnostic, pas au contrat.
 - Sans base ni client : un test qui n'a besoin de rien ne casse pas ailleurs.
+
+<!--
+Montrer le test qui n'appelle aucune route et n'ouvre aucune base.
+Demander ce que cela permet, et faire répondre : l'échec ne peut venir que de
+l'adaptateur lui-même.
+Faire remarquer que le message n'est pas affirmé en entier, seulement le nom du
+champ manquant.
+Piège : affirmer la phrase entière fait échouer le test au premier changement de
+formulation, sans qu'aucun comportement n'ait bougé.
+-->
 
 ---
 
@@ -2578,6 +3026,16 @@ def test_places_restantes_sur_une_salle_a_moitie_pleine(salle):
 - La fixture `salle` du chapitre 05 vaut huit places.
 - À quatre prises, la seconde affectation ne sert jamais.
 
+<!--
+Montrer la fonction, puis le rapport, et faire pointer la ligne du plafonnement.
+Demander quel cas ferait exécuter cette ligne, et faire répondre : une salle plus
+petite que le nombre de places prises.
+Faire remarquer que le test présent est vert et que le trou ne se voit que dans
+le rapport.
+Piège : la couverture de lignes ne dit pas si la ligne manquante peut arriver ;
+c'est la question à poser avant d'écrire le test.
+-->
+
 ---
 
 ## III. La branche qu'aucun test n'a prise
@@ -2601,6 +3059,17 @@ def test_normaliser_un_demandeur_entoure_d_espaces():
 - Un `if` sans `else` peut être couvert en lignes et partiel en branches.
 - La question n'est pas comment couvrir, mais **si l'issue non prise peut arriver**.
 
+<!--
+Montrer la garde et faire remarquer que le test actuel ne traverse jamais
+l'issue du nom vide.
+Demander ce que rendrait un demandeur fait uniquement d'espaces, et faire
+répondre : le nom anonyme.
+Faire remarquer qu'une condition sans alternative peut être couverte en lignes et
+partielle en branches, ce qui explique les deux colonnes du rapport.
+Piège : la question n'est pas de couvrir pour couvrir, mais de savoir si l'issue
+non prise peut arriver en production.
+-->
+
 ---
 
 ## IV. Produire le rapport
@@ -2617,14 +3086,11 @@ python -m pytest --cov=app --cov-branch --cov-report=term-missing
 
 ## V. Lire les colonnes
 
-| Colonne | Ce qu'elle compte | Ce qu'on en fait |
-| --- | --- | --- |
-| `Name` | le fichier mesuré | trier par ce qui compte, pas par l'alphabet |
-| `Stmts` | les instructions du fichier | le dénominateur du taux de lignes |
-| `Miss` | celles jamais exécutées | à confronter au plan de test |
-| `BrPart` | les conditions à issue incomplète | après les `Miss`, jamais avant |
-| `Cover` | le taux, lignes seules ou avec branches | jamais lu seul |
-| `Missing` | numéros de lignes, plages et flèches | la seule colonne qui dit où regarder |
+| Colonne | Ce qu'elle compte | Ce qu'on en fait | Colonne | Ce qu'elle compte | Ce qu'on en fait |
+| --- | --- | --- | --- | --- | --- |
+| `Name` | le fichier mesuré | trier par ce qui compte, pas par l'alphabet | `BrPart` | les conditions à issue incomplète | après les `Miss`, jamais avant |
+| `Stmts` | les instructions du fichier | le dénominateur du taux de lignes | `Cover` | le taux, lignes seules ou avec branches | jamais lu seul |
+| `Miss` | celles jamais exécutées | à confronter au plan de test | `Missing` | numéros de lignes, plages et flèches | la seule colonne qui dit où regarder |
 
 On commence par `Missing` : une colonne nomme un endroit du code là où un pourcentage ne nomme rien.
 
@@ -2647,6 +3113,17 @@ exclude_also = [
 
 - `branch = true` pour toute campagne, `show_missing` pour les manques.
 - `exclude_also` allonge les exclusions, `exclude_lines` les remplace.
+
+<!--
+Montrer le réglage et faire nommer ce qu'il fixe : où mesurer, comment
+rapporter, quand échouer.
+Demander ce qui se passe si le seuil n'existe que dans la ligne de commande, et
+faire répondre : il dépend de la personne qui la tape.
+Faire remarquer la différence entre la liste qui allonge les exclusions et celle
+qui les remplace, souvent confondues.
+Piège : exclure une ligne fait monter le chiffre sans rien tester ; toute
+exclusion doit être écrite et datée.
+-->
 
 ---
 
@@ -2689,6 +3166,16 @@ def verifier_effectif(salle: dict, effectif: int) -> None:
 
 - La levée de `CapaciteDepassee` est un refus 409 : **ce scénario est-il au plan ?**
 
+<!--
+Montrer la classe d'erreur et la levée, puis poser la question du plan de test
+à haute voix.
+Demander si le scénario est prévu, et faire constater qu'une instruction non
+couverte est souvent une règle non testée.
+Faire remarquer que le rapport pointe la ligne, pas le scénario manquant.
+Piège : couvrir cette ligne par un test de circonstance protège la ligne sans
+protéger la règle ; c'est le scénario qu'il faut écrire.
+-->
+
 ---
 
 ## X. Le cas instructif : la chaîne d'espaces
@@ -2723,6 +3210,17 @@ def verifier_annulation(reservation: Reservation, maintenant: datetime) -> None:
 
 - Tous les tests annulent une plage à venir : la sortie silencieuse seule est exercée.
 - La condition reste partielle, et la levée du refus apparaît dans les manques.
+
+<!--
+Montrer la condition et faire remarquer qu'une seule issue est exercée par la
+suite actuelle.
+Demander quel test produirait l'autre, et faire répondre : une réservation dont
+la plage a commencé.
+Faire remarquer que la couverture de branches nomme ce manque alors que la
+couverture de lignes le tait.
+Piège : comparer une date naïve à une date avertie lève une erreur de type, et
+l'échec parle de types au lieu de parler de la règle.
+-->
 
 ---
 
@@ -2762,6 +3260,16 @@ def test_creation_renvoie_201(client, salle):
 - Route, validation, service et écriture sont exercés ; seul le statut est vérifié.
 - Ni l'identifiant rendu, ni l'en-tête `Location` : un corps vide passerait.
 
+<!--
+Montrer le test qui traverse toute la chaîne et n'affirme que le code de statut.
+Demander ce qui pourrait casser sans qu'il rougisse, et faire lister :
+identifiant, en-tête de localisation, contenu du corps.
+Faire remarquer que la couverture est élevée et la valeur de preuve faible : ce
+sont deux mesures différentes.
+Piège : une assertion faible traverse la route et donne l'illusion d'un test
+d'API ; le contrat s'affirme champ par champ.
+-->
+
 ---
 
 ## XV. Le scénario absent
@@ -2783,14 +3291,11 @@ def test_creation_renvoie_201(client, salle):
 
 ## XVII. Ce que chaque geste fait au chiffre
 
-| Geste | Effet sur le chiffre | Effet sur la suite |
-| --- | --- | --- |
-| ajouter le test d'une promesse du contrat | monte un peu | protège une promesse |
-| ajouter un test sans assertion | monte autant | ne protège rien, brouille les rouges |
-| poser un `pragma` sur du code atteignable | monte | masque le manque pour de bon |
-| découper une fonction pour changer le rapport | bouge | ajoute du code que personne ne demande |
-| retirer une branche impossible | bouge peu | raccourcit le code et la relecture |
-| baisser le seuil | baisse | acceptable si c'est écrit et daté |
+| Geste | Effet sur le chiffre | Effet sur la suite | Geste | Effet sur le chiffre | Effet sur la suite |
+| --- | --- | --- | --- | --- | --- |
+| ajouter le test d'une promesse du contrat | monte un peu | protège une promesse | découper une fonction pour changer le rapport | bouge | ajoute du code que personne ne demande |
+| ajouter un test sans assertion | monte autant | ne protège rien, brouille les rouges | retirer une branche impossible | bouge peu | raccourcit le code et la relecture |
+| poser un `pragma` sur du code atteignable | monte | masque le manque pour de bon | baisser le seuil | baisse | acceptable si c'est écrit et daté |
 
 ---
 
@@ -2912,6 +3417,17 @@ Alors la réponse porte le code 201
 
 - L'état doit être constructible : sinon le cas ne s'exécute pas.
 - Une seule action par cas : trois gestes ne disent pas lequel a produit le résultat.
+
+<!--
+Montrer la notation et faire remarquer que trois étiquettes suffisent : un état,
+une action, un résultat attendu.
+Demander au groupe de réécrire le même cas sans les étiquettes, puis de comparer
+la clarté des deux versions.
+Faire remarquer que l'état doit être constructible, sinon le cas ne s'exécute pas
+et reste une intention.
+Piège : plusieurs gestes dans l'action rendent le diagnostic impossible ; une
+seule action par cas.
+-->
 
 ---
 
@@ -3168,6 +3684,16 @@ markers = [
 - `markers` déclare la liste et son sens, `--strict-markers` refuse un marqueur absent.
 - Sans lui, `@pytest.mark.lnet` **passe inaperçu** et le test lent revient dans la campagne rapide.
 
+<!--
+Montrer la déclaration des marqueurs et faire remarquer le rôle du mode strict.
+Demander ce qui se passe pour un marqueur mal orthographié, et faire répondre :
+il passe inaperçu et le test lent revient dans la campagne rapide.
+Faire remarquer que la déclaration donne le sens et que l'option impose la
+sévérité : les deux vont ensemble.
+Piège : sans le mode strict, une faute de frappe dans un nom de marqueur ne
+produit aucune erreur, et la campagne ralentit sans prévenir.
+-->
+
 ---
 
 ## X. Trois sélections, une seule suite
@@ -3279,6 +3805,15 @@ def test_refuse_annulation_apres_le_debut(client, reservation_passee):
 
 > Un test qu'on relance au lieu de le lire ne protège déjà plus.
 
+<!--
+Montrer le marqueur de quarantaine, puis faire lire la raison écrite à côté.
+Demander ce que le mode strict apporte en plus, et faire répondre : il signale le
+moment où le test se met à passer, donc l'arrivée du correctif.
+Faire remarquer qu'une quarantaine sans raison ni suivi ne se lève jamais.
+Piège : un test laissé en échec chronique n'est plus lu ; la quarantaine n'est
+acceptable que si sa sortie est nommée.
+-->
+
 ---
 
 ## XIX. Le trajet d'un push
@@ -3306,6 +3841,17 @@ jobs:
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - run: python -m pytest
 ```
+
+<!--
+Montrer le workflow minimal et faire nommer chaque étape : récupérer, installer,
+lancer.
+Demander ce qui manque pour que la campagne soit utile, et faire lister les
+dépendances de test, la version de Python, le cache.
+Faire remarquer que le fichier ne dit rien de la base : ici sqlite suffit, mais
+la question se posera au premier service externe.
+Piège : sans le fichier de dépendances de développement, la campagne échoue à
+l'installation et le rouge ne parle pas du code.
+-->
 
 ---
 
